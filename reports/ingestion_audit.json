@@ -1,0 +1,255 @@
+{
+  "generated_at": "2026-12-15T16:39:10.134294+00:00",
+  "tesseract_version": "unavailable",
+  "documents": [
+    {
+      "file": "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf",
+      "sha256": "b9299765c9202d92ee5e3204ee0793ed09d3781dbe1a9e4edf0d2d0a4e304a92",
+      "pages": 6,
+      "raw_chars": 11203,
+      "clean_chars": 10601,
+      "chunks": 17,
+      "ocr_pages": [],
+      "redline_spans_removed": 0,
+      "earlier_wording_blocks_omitted": 0,
+      "extraction_methods": [
+        "pdf_text"
+      ],
+      "warnings": []
+    },
+    {
+      "file": "02_SEBI_2025-09-30_Glide-Path.pdf",
+      "sha256": "ac933526ebabaa3fe329d4eb561c9a13f0f37400a82eeb3d4ed9fffc502f4e1a",
+      "pages": 3,
+      "raw_chars": 4583,
+      "clean_chars": 4284,
+      "chunks": 8,
+      "ocr_pages": [],
+      "redline_spans_removed": 0,
+      "earlier_wording_blocks_omitted": 0,
+      "extraction_methods": [
+        "pdf_text"
+      ],
+      "warnings": []
+    },
+    {
+      "file": "03_NSE_2025-05-05_Implementation-Standards.pdf",
+      "sha256": "78689c4614ced66f14c785b82822d489a770fd2c5b4cdeadfc836600ba83989c",
+      "pages": 6,
+      "raw_chars": 12425,
+      "clean_chars": 12450,
+      "chunks": 22,
+      "ocr_pages": [
+        1,
+        2,
+        3,
+        4,
+        6
+      ],
+      "redline_spans_removed": 0,
+      "earlier_wording_blocks_omitted": 0,
+      "extraction_methods": [
+        "ocr_verified",
+        "pdf_text"
+      ],
+      "warnings": []
+    },
+    {
+      "file": "04_NSE_2025-07-22_Retail-Algo-Covering-Circular.pdf",
+      "sha256": "e659ea8507ccfcfb9c950034daaedc8dc5be556217934faac18b0048b5a8a56b",
+      "pages": 1,
+      "raw_chars": 1260,
+      "clean_chars": 1210,
+      "chunks": 3,
+      "ocr_pages": [],
+      "redline_spans_removed": 0,
+      "earlier_wording_blocks_omitted": 0,
+      "extraction_methods": [
+        "pdf_text"
+      ],
+      "warnings": []
+    },
+    {
+      "file": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf",
+      "sha256": "cfcf2bd64317203958db57ccddbfc4fc6195580b6ba9ecf6b464a01dfe7ec021",
+      "pages": 16,
+      "raw_chars": 39214,
+      "clean_chars": 38036,
+      "chunks": 61,
+      "ocr_pages": [],
+      "redline_spans_removed": 0,
+      "earlier_wording_blocks_omitted": 0,
+      "extraction_methods": [
+        "pdf_text"
+      ],
+      "warnings": []
+    },
+    {
+      "file": "06_NSE_2025-07-22_Annexure-2_Empanelment-Criteria.docx",
+      "sha256": "e1076f1a50ad48796aee863e7e531cfde12fa42076245504ea66afe479a9ef2b",
+      "pages": 1,
+      "raw_chars": 1992,
+      "clean_chars": 1992,
+      "chunks": 3,
+      "ocr_pages": [],
+      "redline_spans_removed": 0,
+      "earlier_wording_blocks_omitted": 0,
+      "extraction_methods": [
+        "docx"
+      ],
+      "warnings": []
+    },
+    {
+      "file": "07_NSE_2025-07-22_Annexure-9_Client-Terms.docx",
+      "sha256": "8b1fdace591e0f7d1af1bc8addfad3edcd83b094b8d2f319dc03d392047ad801",
+      "pages": 1,
+      "raw_chars": 7246,
+      "clean_chars": 7246,
+      "chunks": 12,
+      "ocr_pages": [],
+      "redline_spans_removed": 0,
+      "earlier_wording_blocks_omitted": 0,
+      "extraction_methods": [
+        "docx"
+      ],
+      "warnings": []
+    },
+    {
+      "file": "08_NSE_2025-09-19_Corrigendum.pdf",
+      "sha256": "f3f8967c33d2b81ce4b3365b2d46f57ba2ec2cf4c30eaa3506ec3e4dd28cd869",
+      "pages": 4,
+      "raw_chars": 7781,
+      "clean_chars": 7356,
+      "chunks": 13,
+      "ocr_pages": [],
+      "redline_spans_removed": 0,
+      "earlier_wording_blocks_omitted": 0,
+      "extraction_methods": [
+        "pdf_text"
+      ],
+      "warnings": []
+    },
+    {
+      "file": "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf",
+      "sha256": "24a66ec9182659b95c8511b03b53ec60aa915709e9b99d6a8502593578d54331",
+      "pages": 3,
+      "raw_chars": 6681,
+      "clean_chars": 6468,
+      "chunks": 11,
+      "ocr_pages": [],
+      "redline_spans_removed": 0,
+      "earlier_wording_blocks_omitted": 0,
+      "extraction_methods": [
+        "pdf_text"
+      ],
+      "warnings": []
+    },
+    {
+      "file": "10_NSE_2025-04-29_Trading-Software-Circular.pdf",
+      "sha256": "dd932131daff8210bd5c1c010c2f2c0b6318ed15372a9072878ffb1e9bf2957e",
+      "pages": 53,
+      "raw_chars": 125160,
+      "clean_chars": 118597,
+      "chunks": 196,
+      "ocr_pages": [],
+      "redline_spans_removed": 0,
+      "earlier_wording_blocks_omitted": 0,
+      "extraction_methods": [
+        "pdf_text"
+      ],
+      "warnings": []
+    },
+    {
+      "file": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+      "sha256": "6c3385a4986a808d409d92cd81ab2b3426f0cb2d460f2f6d610ba9f9d07627b8",
+      "pages": 74,
+      "raw_chars": 174970,
+      "clean_chars": 164546,
+      "chunks": 276,
+      "ocr_pages": [],
+      "redline_spans_removed": 0,
+      "earlier_wording_blocks_omitted": 0,
+      "extraction_methods": [
+        "pdf_text"
+      ],
+      "warnings": []
+    },
+    {
+      "file": "12_NSE_2026-11-20_Static-IP-Undertaking.pdf",
+      "sha256": "fd519ee6b05d378ff08a1c4f5570114d251a81d64d0fa0659052ddb0fabaedc2",
+      "pages": 3,
+      "raw_chars": 4608,
+      "clean_chars": 4456,
+      "chunks": 9,
+      "ocr_pages": [],
+      "redline_spans_removed": 0,
+      "earlier_wording_blocks_omitted": 0,
+      "extraction_methods": [
+        "pdf_text"
+      ],
+      "warnings": []
+    },
+    {
+      "file": "13_SEBI_RA-Regulations_as-of-2025-11-25.pdf",
+      "sha256": "7a601500f89feaa003f04946f1fc0172147b53e65c9bfa41ebec7ca06cb492e5",
+      "pages": 38,
+      "raw_chars": 104426,
+      "clean_chars": 85934,
+      "chunks": 143,
+      "ocr_pages": [],
+      "redline_spans_removed": 0,
+      "earlier_wording_blocks_omitted": 29,
+      "extraction_methods": [
+        "pdf_text"
+      ],
+      "warnings": []
+    },
+    {
+      "file": "14_SEBI_RA-Regulations_as-of-2026-10-10.pdf",
+      "sha256": "6742f804494b7304adb860fa1c27d050e54c260efa2da37fb972d41e9de64bbf",
+      "pages": 38,
+      "raw_chars": 104693,
+      "clean_chars": 85943,
+      "chunks": 140,
+      "ocr_pages": [],
+      "redline_spans_removed": 0,
+      "earlier_wording_blocks_omitted": 29,
+      "extraction_methods": [
+        "pdf_text"
+      ],
+      "warnings": []
+    },
+    {
+      "file": "15_SEBI_2026-02-06_RA-Master-Circular.pdf",
+      "sha256": "a5f6855f6c036b7f29ea82db4bcdc62fbf35c17fd79a65fd3bbfc52d9c2a2742",
+      "pages": 107,
+      "raw_chars": 188057,
+      "clean_chars": 179393,
+      "chunks": 307,
+      "ocr_pages": [],
+      "redline_spans_removed": 0,
+      "earlier_wording_blocks_omitted": 0,
+      "extraction_methods": [
+        "pdf_text"
+      ],
+      "warnings": []
+    },
+    {
+      "file": "16_SEBI_2026-06_Trading-Software-and-2FA.pdf",
+      "sha256": "f7452a67f9478074a682e0a53f09def149f9f74e589611163e2ac4d375fecded",
+      "pages": 244,
+      "raw_chars": 461814,
+      "clean_chars": 298626,
+      "chunks": 503,
+      "ocr_pages": [],
+      "redline_spans_removed": 3945,
+      "earlier_wording_blocks_omitted": 0,
+      "extraction_methods": [
+        "pdf_text"
+      ],
+      "warnings": [
+        "tracked_changes_uncertain"
+      ]
+    }
+  ]
+}

@@ -12,6 +12,19 @@ STATUS_VALUES = ("in_force", "superseded", "amended", "uncertain")
 FILENAME_PATTERN = re.compile(r"^(\d{2})_([A-Za-z]+)_(?:(\d{4}-\d{2}(?:-\d{2})?)_)?(.+)$")
 DATE_PATTERN = re.compile(r"\d{4}-\d{2}(?:-\d{2})?")
 LIST_FIELDS = ("supersedes", "superseded_by", "amends", "amended_by")
+AUTHORITY_ORDER = ("sebi_regulation", "sebi_circular", "nse_circular", "nse_faq")
+
+
+def compute_authority_tier(issuer: str, kind: str) -> int:
+    iss = issuer.upper()
+    k = kind.lower()
+    if iss == "SEBI" and k == "regulations":
+        return 1
+    if iss == "SEBI":
+        return 2
+    if iss == "NSE" and k == "faq":
+        return 4
+    return 3
 
 
 @dataclass
@@ -28,13 +41,42 @@ class DocMeta:
     amends: list[str] = field(default_factory=list)
     amended_by: list[str] = field(default_factory=list)
     effective_from: str = ""
+    authority_tier: int = 3
     notes: str = ""
+
+    def __post_init__(self) -> None:
+        if self.authority_tier not in (1, 2, 3, 4):
+            self.authority_tier = compute_authority_tier(self.issuer, self.kind)
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
 
     def newer_versions(self) -> list[str]:
         return [*self.amended_by, *self.superseded_by]
+
+    def effective_date_str(self) -> str:
+        return self.effective_from or self.date
+
+    def is_effective_on(self, as_of_date: str) -> bool:
+        if not as_of_date:
+            return True
+        eff = self.effective_date_str()
+        if not eff:
+            return True
+        return eff <= as_of_date
+
+    def effective_status(self, as_of_date: str = "", registry: dict[str, "DocMeta"] | None = None) -> str:
+        if as_of_date and not self.is_effective_on(as_of_date):
+            return "future"
+        if as_of_date and self.status == "superseded" and registry:
+            replacers = [registry[r] for r in self.superseded_by if r in registry]
+            if replacers and all(not rep.is_effective_on(as_of_date) for rep in replacers):
+                return "in_force"
+        if as_of_date and self.status == "amended" and registry:
+            amenders = [registry[r] for r in self.amended_by if r in registry]
+            if amenders and all(not am.is_effective_on(as_of_date) for am in amenders):
+                return "in_force"
+        return self.status
 
 
 def guess_kind(title: str) -> str:
@@ -61,13 +103,16 @@ def meta_from_filename(file: str) -> DocMeta:
     if date is None:
         found = DATE_PATTERN.search(title)
         date = found.group(0) if found else ""
+    kind = guess_kind(title)
+    iss = issuer.upper()
     return DocMeta(
         file=file,
         number=number,
         title=title.replace("-", " ").replace("_", " "),
-        issuer=issuer.upper(),
+        issuer=iss,
         date=date,
-        kind=guess_kind(title),
+        kind=kind,
+        authority_tier=compute_authority_tier(iss, kind),
     )
 
 
@@ -90,6 +135,10 @@ def merge_entry(base: DocMeta, entry: dict[str, Any]) -> DocMeta:
     for name in LIST_FIELDS:
         if name in entry:
             setattr(base, name, as_file_list(entry[name]))
+    if isinstance(entry.get("authority_tier"), int):
+        base.authority_tier = int(entry["authority_tier"])
+    else:
+        base.authority_tier = compute_authority_tier(base.issuer, base.kind)
     return base
 
 
@@ -108,6 +157,16 @@ def list_document_files(documents_dir: Path) -> list[str]:
     if not documents_dir.exists():
         return []
     return sorted(p.name for p in documents_dir.iterdir() if p.suffix.lower() in DOCUMENT_SUFFIXES)
+
+
+def validate_registry_links(registry: dict[str, DocMeta]) -> list[str]:
+    errors: list[str] = []
+    for file, meta in registry.items():
+        for field_name in LIST_FIELDS:
+            for ref in getattr(meta, field_name):
+                if ref not in registry:
+                    errors.append(f"{file}: {field_name} references unknown file {ref!r}")
+    return errors
 
 
 def load_registry(registry_path: Path | None, documents_dir: Path | None = None) -> dict[str, DocMeta]:

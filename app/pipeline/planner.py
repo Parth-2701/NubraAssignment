@@ -178,12 +178,14 @@ class Planner:
         blocks = []
         for chunk in passages:
             meta = registry.get(chunk.document)
+            eff_status = self.retriever.effective_status(chunk.document)
             relation = ""
             if meta is not None:
-                newer = meta.newer_versions()
+                newer = [n for n in meta.newer_versions() if self.retriever.effective_status(n) != "future"]
                 if newer:
                     relation = f"; amended/replaced by {', '.join(newer)}"
-            header = f"[{chunk.id}] {chunk.document} | page {chunk.page} | {chunk.issuer} {chunk.date} | status: {chunk.status}{relation}"
+            page_note = f"page {chunk.page} (estimated)" if chunk.page_estimated else f"page {chunk.page}"
+            header = f"[{chunk.id}] {chunk.document} | {page_note} | {chunk.issuer} {chunk.date} | status: {eff_status}{relation}"
             blocks.append(f"{header}\n{chunk.text[:MAX_PASSAGE_CHARS]}")
         return "\n\n".join(blocks)
 
@@ -199,8 +201,9 @@ class Planner:
         if chunk is None or not quote:
             trace.dropped_citations.append({"reason": "unknown passage or empty quote", **raw})
             return None
-        if chunk.status == "superseded":
-            trace.dropped_citations.append({"reason": f"{chunk.document} is superseded", **raw})
+        eff_status = self.retriever.effective_status(chunk.document)
+        if eff_status in {"superseded", "future"}:
+            trace.dropped_citations.append({"reason": f"{chunk.document} is {eff_status}", **raw})
             return None
         if self.retriever.quote_on_page(chunk.document, chunk.page, quote):
             return Citation(document=chunk.document, page=chunk.page, quote=quote)

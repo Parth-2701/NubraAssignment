@@ -1,0 +1,230 @@
+{
+  "generated_at": "2026-12-15T16:39:10.134294+00:00",
+  "documents": [
+    {
+      "file": "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf",
+      "sha256": "b9299765c9202d92ee5e3204ee0793ed09d3781dbe1a9e4edf0d2d0a4e304a92",
+      "pages": 6,
+      "page_estimated": false,
+      "status": "amended",
+      "authority_tier": 2,
+      "effective_from": "2026-04-01",
+      "date": "2025-02-04",
+      "chunks": 17,
+      "extraction_methods": [
+        "pdf_text"
+      ]
+    },
+    {
+      "file": "02_SEBI_2025-09-30_Glide-Path.pdf",
+      "sha256": "ac933526ebabaa3fe329d4eb561c9a13f0f37400a82eeb3d4ed9fffc502f4e1a",
+      "pages": 3,
+      "page_estimated": false,
+      "status": "in_force",
+      "authority_tier": 2,
+      "effective_from": "2025-10-01",
+      "date": "2025-09-30",
+      "chunks": 8,
+      "extraction_methods": [
+        "pdf_text"
+      ]
+    },
+    {
+      "file": "03_NSE_2025-05-05_Implementation-Standards.pdf",
+      "sha256": "78689c4614ced66f14c785b82822d489a770fd2c5b4cdeadfc836600ba83989c",
+      "pages": 6,
+      "page_estimated": false,
+      "status": "amended",
+      "authority_tier": 3,
+      "effective_from": "",
+      "date": "2025-05-05",
+      "chunks": 22,
+      "extraction_methods": [
+        "ocr_verified",
+        "pdf_text"
+      ]
+    },
+    {
+      "file": "04_NSE_2025-07-22_Retail-Algo-Covering-Circular.pdf",
+      "sha256": "e659ea8507ccfcfb9c950034daaedc8dc5be556217934faac18b0048b5a8a56b",
+      "pages": 1,
+      "page_estimated": false,
+      "status": "amended",
+      "authority_tier": 3,
+      "effective_from": "2025-08-01",
+      "date": "2025-07-22",
+      "chunks": 3,
+      "extraction_methods": [
+        "pdf_text"
+      ]
+    },
+    {
+      "file": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf",
+      "sha256": "cfcf2bd64317203958db57ccddbfc4fc6195580b6ba9ecf6b464a01dfe7ec021",
+      "pages": 16,
+      "page_estimated": false,
+      "status": "amended",
+      "authority_tier": 3,
+      "effective_from": "",
+      "date": "2025-07-22",
+      "chunks": 61,
+      "extraction_methods": [
+        "pdf_text"
+      ]
+    },
+    {
+      "file": "06_NSE_2025-07-22_Annexure-2_Empanelment-Criteria.docx",
+      "sha256": "e1076f1a50ad48796aee863e7e531cfde12fa42076245504ea66afe479a9ef2b",
+      "pages": 1,
+      "page_estimated": true,
+      "status": "amended",
+      "authority_tier": 3,
+      "effective_from": "",
+      "date": "2025-07-22",
+      "chunks": 3,
+      "extraction_methods": [
+        "docx"
+      ]
+    },
+    {
+      "file": "07_NSE_2025-07-22_Annexure-9_Client-Terms.docx",
+      "sha256": "8b1fdace591e0f7d1af1bc8addfad3edcd83b094b8d2f319dc03d392047ad801",
+      "pages": 1,
+      "page_estimated": true,
+      "status": "in_force",
+      "authority_tier": 3,
+      "effective_from": "",
+      "date": "2025-07-22",
+      "chunks": 12,
+      "extraction_methods": [
+        "docx"
+      ]
+    },
+    {
+      "file": "08_NSE_2025-09-19_Corrigendum.pdf",
+      "sha256": "f3f8967c33d2b81ce4b3365b2d46f57ba2ec2cf4c30eaa3506ec3e4dd28cd869",
+      "pages": 4,
+      "page_estimated": false,
+      "status": "in_force",
+      "authority_tier": 3,
+      "effective_from": "",
+      "date": "2025-09-19",
+      "chunks": 13,
+      "extraction_methods": [
+        "pdf_text"
+      ]
+    },
+    {
+      "file": "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf",
+      "sha256": "24a66ec9182659b95c8511b03b53ec60aa915709e9b99d6a8502593578d54331",
+      "pages": 3,
+      "page_estimated": false,
+      "status": "in_force",
+      "authority_tier": 4,
+      "effective_from": "",
+      "date": "2025-11-03",
+      "chunks": 11,
+      "extraction_methods": [
+        "pdf_text"
+      ]
+    },
+    {
+      "file": "10_NSE_2025-04-29_Trading-Software-Circular.pdf",
+      "sha256": "dd932131daff8210bd5c1c010c2f2c0b6318ed15372a9072878ffb1e9bf2957e",
+      "pages": 53,
+      "page_estimated": false,
+      "status": "superseded",
+      "authority_tier": 3,
+      "effective_from": "",
+      "date": "2025-04-29",
+      "chunks": 196,
+      "extraction_methods": [
+        "pdf_text"
+      ]
+    },
+    {
+      "file": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+      "sha256": "6c3385a4986a808d409d92cd81ab2b3426f0cb2d460f2f6d610ba9f9d07627b8",
+      "pages": 74,
+      "page_estimated": false,
+      "status": "in_force",
+      "authority_tier": 3,
+      "effective_from": "",
+      "date": "2026-04-30",
+      "chunks": 276,
+      "extraction_methods": [
+        "pdf_text"
+      ]
+    },
+    {
+      "file": "12_NSE_2026-11-20_Static-IP-Undertaking.pdf",
+      "sha256": "fd519ee6b05d378ff08a1c4f5570114d251a81d64d0fa0659052ddb0fabaedc2",
+      "pages": 3,
+      "page_estimated": false,
+      "status": "in_force",
+      "authority_tier": 3,
+      "effective_from": "2026-11-20",
+      "date": "2026-11-20",
+      "chunks": 9,
+      "extraction_methods": [
+        "pdf_text"
+      ]
+    },
+    {
+      "file": "13_SEBI_RA-Regulations_as-of-2025-11-25.pdf",
+      "sha256": "7a601500f89feaa003f04946f1fc0172147b53e65c9bfa41ebec7ca06cb492e5",
+      "pages": 38,
+      "page_estimated": false,
+      "status": "superseded",
+      "authority_tier": 1,
+      "effective_from": "",
+      "date": "2025-11-25",
+      "chunks": 143,
+      "extraction_methods": [
+        "pdf_text"
+      ]
+    },
+    {
+      "file": "14_SEBI_RA-Regulations_as-of-2026-10-10.pdf",
+      "sha256": "6742f804494b7304adb860fa1c27d050e54c260efa2da37fb972d41e9de64bbf",
+      "pages": 38,
+      "page_estimated": false,
+      "status": "in_force",
+      "authority_tier": 1,
+      "effective_from": "2026-11-09",
+      "date": "2026-10-10",
+      "chunks": 140,
+      "extraction_methods": [
+        "pdf_text"
+      ]
+    },
+    {
+      "file": "15_SEBI_2026-02-06_RA-Master-Circular.pdf",
+      "sha256": "a5f6855f6c036b7f29ea82db4bcdc62fbf35c17fd79a65fd3bbfc52d9c2a2742",
+      "pages": 107,
+      "page_estimated": false,
+      "status": "in_force",
+      "authority_tier": 2,
+      "effective_from": "2026-02-06",
+      "date": "2026-02-06",
+      "chunks": 307,
+      "extraction_methods": [
+        "pdf_text"
+      ]
+    },
+    {
+      "file": "16_SEBI_2026-06_Trading-Software-and-2FA.pdf",
+      "sha256": "f7452a67f9478074a682e0a53f09def149f9f74e589611163e2ac4d375fecded",
+      "pages": 244,
+      "page_estimated": false,
+      "status": "uncertain",
+      "authority_tier": 2,
+      "effective_from": "",
+      "date": "2026-06-01",
+      "chunks": 503,
+      "extraction_methods": [
+        "pdf_text"
+      ]
+    }
+  ]
+}

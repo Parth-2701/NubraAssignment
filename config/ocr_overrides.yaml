@@ -1,0 +1,30 @@
+documents:
+  03_NSE_2025-05-05_Implementation-Standards.pdf:
+    source_verification: "Visually verified against rendered PDF pages 1-6 and NSE consolidated reproduction in 11_NSE_2026-04-30_Trading-Software-Circular.pdf pp.41-43"
+    pages:
+      "1":
+        - find: "regarding\nafer\nparticipation"
+          replace: "regarding\n'Safer\nparticipation"
+          clause: "Covering letter"
+      "2":
+        - find: "static IP address(es) which will be"
+          replace: "static IP address(es) which will be mapped to the API Keys from which they will connect to the broker's trading platform via API."
+          clause: "A.1"
+      "3":
+        - find: "below the defined Threshold Order Per Second (TOPS),\nrequire registration with the Exchange and a generic algo ID shall be provided by the Exchange\nfor such Algos. Such algos shall satisfy necessary conditions related to Risk Management (Refer"
+          replace: "below the defined Threshold Order Per Second (TOPS), shall also be tagged as 'Algo'. However, such orders tagged as algos by the client wouldn't require registration with the Exchange and a generic algo ID shall be provided by the Exchange for such Algos. Such algos shall satisfy necessary conditions related to Risk Management (Refer Section 'H' for details)."
+          clause: "B.3"
+      "4":
+        - find: "3. \nthe broker. The broker will then notify the exchange and seek appropriate registration updation."
+          replace: "3. If a client desires to make any changes to the algorithm it is the client's responsibility to inform the broker. The broker will then notify the exchange and seek appropriate registration updation."
+          clause: "C.3"
+        - find: "4. \nthrough third parties /others."
+          replace: "4. Tech savvy retail investors' shall also include retail investors who get the Algos developed through third parties /others."
+          clause: "C.4"
+        - find: "Additionally, the broker may establish a technical arrangement with the algo\nmeans) with the algo\nsystems through the technology services provided by the algo provider."
+          replace: "Additionally, the broker may establish a technical arrangement with the algo provider to integrate the broker's trading systems (via API or other means) with the algo provider's technology platform. Clients will have the option to access the broker's trading systems through the technology services provided by the algo provider."
+          clause: "E.3"
+      "6":
+        - find: "empanelled Algo providers should be hosted\n servers."
+          replace: "empanelled Algo providers should be hosted on brokers' cloud servers."
+          clause: "I.h"

@@ -22,7 +22,8 @@ MAX_PER_DOCUMENT = 6
 DENSE_SCENARIO_WEIGHT = 1.0
 DENSE_QUERY_WEIGHT = 0.5
 MIN_QUOTE_CHARS = 15
-STATUS_WEIGHTS = {"in_force": 1.0, "amended": 0.85, "uncertain": 0.6, "superseded": 0.5}
+STATUS_WEIGHTS = {"in_force": 1.0, "amended": 0.85, "uncertain": 0.6, "superseded": 0.5, "future": 0.0}
+AUTHORITY_WEIGHTS = {1: 1.06, 2: 1.0, 3: 0.96, 4: 0.85}
 STOPWORDS = frozenset(
     "a an and are as at be by for from has have in is it its of on or that the this to was were will with"
     " shall may any such which who whom".split()
@@ -73,6 +74,10 @@ class Chunk:
     status: str = "in_force"
     issuer: str = ""
     title: str = ""
+    extraction_method: str = "pdf_text"
+    page_estimated: bool = False
+    authority_tier: int = 3
+    section_locator: str = ""
 
 
 def stem(token: str) -> str:
@@ -114,8 +119,11 @@ class Retriever:
         registry: dict[str, DocMeta] | None = None,
         embedder: Embedder | None = None,
         vectors: np.ndarray | None = None,
+        *,
+        as_of_date: str = "",
     ) -> None:
         self._registry = registry if registry is not None else registry_from_dict(data.get("registry", {}))
+        self._as_of_date = as_of_date
         self._pages: dict[str, dict[int, str]] = {
             file: {int(number): text for number, text in pages.items()} for file, pages in data["pages"].items()
         }
@@ -136,15 +144,18 @@ class Retriever:
         registry_path: Path | None = None,
         documents_dir: Path = DOCUMENTS_DIR,
         embedder: Embedder | None = None,
+        as_of_date: str | None = None,
     ) -> "Retriever":
+        settings = get_settings()
         if registry_path is None:
-            registry_path = get_settings().documents_config
+            registry_path = settings.documents_config
+        effective_date = settings.as_of_date if as_of_date is None else as_of_date
         if path.exists():
             data = json.loads(path.read_text(encoding="utf-8"))
         else:
             data = build_index_data(documents_dir, registry_path)
         registry = load_registry(registry_path, documents_dir) if registry_path.exists() else None
-        retriever = cls(data, registry)
+        retriever = cls(data, registry, as_of_date=effective_date)
         if embedder is not None:
             texts = [passage_text(c.title, c.text) for c in retriever.chunks]
             retriever.attach_dense(embedder, load_or_build_vectors(embedder, texts, path))
@@ -158,17 +169,32 @@ class Retriever:
     def hybrid(self) -> bool:
         return self._embedder is not None and self._vectors is not None
 
+    @property
+    def as_of_date(self) -> str:
+        return self._as_of_date
+
+    def effective_status(self, document: str) -> str:
+        meta = self._registry.get(document)
+        if meta is None:
+            return "in_force"
+        return meta.effective_status(self._as_of_date, self._registry)
+
     def _make_chunk(self, raw: dict[str, Any]) -> Chunk:
         meta = self._registry.get(raw["document"])
+        eff_status = meta.effective_status(self._as_of_date, self._registry) if meta else "in_force"
         return Chunk(
             id=raw["id"],
             document=raw["document"],
             page=int(raw["page"]),
             text=raw["text"],
             date=meta.date if meta else "",
-            status=meta.status if meta else "in_force",
+            status=eff_status,
             issuer=meta.issuer if meta else "",
             title=meta.title if meta else "",
+            extraction_method=str(raw.get("extraction_method", "pdf_text")),
+            page_estimated=bool(raw.get("page_estimated", False)),
+            authority_tier=meta.authority_tier if meta else 3,
+            section_locator=str(raw.get("section_locator", "")),
         )
 
     @property
@@ -204,11 +230,20 @@ class Retriever:
         if self.hybrid and queries:
             for index, ranked in enumerate(self._dense_rankings(queries)):
                 add_ranking(fused, ranked, DENSE_SCENARIO_WEIGHT if index == 0 else DENSE_QUERY_WEIGHT)
-        for position in fused:
-            fused[position] *= STATUS_WEIGHTS.get(self._chunks[position].status, 1.0)
+
+        weighted: dict[int, float] = {}
+        for position, score in fused.items():
+            chunk = self._chunks[position]
+            eff_status = self.effective_status(chunk.document)
+            if eff_status == "future":
+                continue
+            status_w = STATUS_WEIGHTS.get(eff_status, 1.0)
+            auth_w = AUTHORITY_WEIGHTS.get(chunk.authority_tier, 1.0)
+            weighted[position] = score * status_w * auth_w
+
         results: list[Chunk] = []
         per_document: dict[str, int] = defaultdict(int)
-        for position in sorted(fused, key=lambda p: -fused[p]):
+        for position in sorted(weighted, key=lambda p: -weighted[p]):
             chunk = self._chunks[position]
             if per_document[chunk.document] >= MAX_PER_DOCUMENT:
                 continue
@@ -228,6 +263,8 @@ class Retriever:
         return rankings
 
     def best_chunk_in(self, document: str, query: str) -> Chunk | None:
+        if self.effective_status(document) == "future":
+            return None
         positions = self._positions_by_document.get(document, [])
         if not positions:
             return None
@@ -244,6 +281,8 @@ class Retriever:
                 seen.add(chunk.id)
             meta = self._registry.get(chunk.document)
             for newer in meta.newer_versions() if meta else []:
+                if self.effective_status(newer) == "future":
+                    continue
                 match = self.best_chunk_in(newer, chunk.text)
                 if match and match.id not in seen:
                     expanded.append(match)
