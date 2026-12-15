@@ -9,10 +9,12 @@ from pathlib import Path
 import yaml
 
 from app.bootstrap import build_offline_stack
-from app.config import GLOBAL_HARD_CAP_USD, OPTIMIZER_MAX_BUDGET_USD, PIPELINE_STEPS, get_settings
+from app.config import GLOBAL_HARD_CAP_USD, OPTIMIZER_MAX_BUDGET_USD, PIPELINE_STEPS, get_settings, models_config_hash
+from app.evaluation.judge import METRIC_VERSION
 from app.evaluation.scenarios import load_scenarios
 from app.llm.budget import BudgetLedger
 from app.optimize.search import ModelSearch, best_effort, combo_label, write_csv
+from app.pipeline.steps import prompt_version_hash
 
 
 def parse_args(argv: list[str] | None) -> argparse.Namespace:
@@ -27,6 +29,7 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     p.add_argument("--screen-size", type=int, default=8)
     p.add_argument("--concurrency", type=int, default=4)
     p.add_argument("--per-answer-cap-usd", type=float, default=settings.max_cost_per_request_usd)
+    p.add_argument("--no-cache", action="store_true", help="disable persistent evaluation LLM cache")
     args = p.parse_args(argv)
     if args.budget_usd <= 0 or args.budget_usd > GLOBAL_HARD_CAP_USD:
         p.error(f"--budget-usd must be > 0 and <= {GLOBAL_HARD_CAP_USD:.2f}")
@@ -37,7 +40,7 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
 
 async def run(args: argparse.Namespace) -> int:
     settings = get_settings()
-    stack = build_offline_stack(settings, args.models)
+    stack = build_offline_stack(settings, args.models, cache_enabled=not getattr(args, "no_cache", False))
     scenarios = load_scenarios(args.eval)
     print(f"models available: {', '.join(m.id for m in stack.available)}; judge: {stack.judge.chain[0]}")
     print(f"scenarios: {len(scenarios)}; min quality {args.min_quality}; search budget ${args.budget_usd:.2f}")
@@ -79,6 +82,9 @@ async def run(args: argparse.Namespace) -> int:
                 "search_spend_usd": round(search.state.ledger.spent_usd, 6),
                 "cache_hits": stack.gateway.hits,
                 "cache_saved_usd": round(stack.gateway.saved_usd, 6),
+                "metric_version": METRIC_VERSION,
+                "models_hash": models_config_hash(stack.models),
+                "prompt_hash": prompt_version_hash(),
             },
         }
         args.selected_out.parent.mkdir(parents=True, exist_ok=True)

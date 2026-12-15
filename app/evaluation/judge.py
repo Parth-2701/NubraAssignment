@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+import hashlib
 import json
+import re
 from dataclasses import dataclass, field
 
-from app.errors import OutputParseError
+from app.errors import OutputParseError, PlannerError
 from app.evaluation.scenarios import Scenario
 from app.llm.budget import RequestBudget
 from app.llm.types import Message
@@ -11,8 +13,10 @@ from app.pipeline.steps import parse_json_object
 from app.retrieval.index import Retriever
 from app.schemas import Citation, PlanResponse
 
+METRIC_VERSION = "v1"
 JUDGE_MAX_TOKENS = 4096
 
+# Blinded judge prompt: never embed candidate model IDs or providers in messages.
 JUDGE_SYSTEM = """You grade an answer from a compliance planner against a reference. Be strict and literal.
 1. key_points: for each reference key point, is it clearly present in the answer (same meaning, any wording)? Partial or vaguer statements are not present.
 2. not_allowed: for each expected forbidden item, does the answer's not_allowed list (or an explicit statement in the plan) say it is not allowed?
@@ -24,12 +28,18 @@ Return only JSON:
 Each list must have exactly one entry per reference item, in order."""
 
 
+def judge_prompt_version() -> str:
+    return hashlib.sha256(JUDGE_SYSTEM.encode("utf-8")).hexdigest()[:16]
+
+
 @dataclass
 class JudgeVerdict:
     key_points: list[bool] = field(default_factory=list)
     not_allowed: list[bool] = field(default_factory=list)
     open_questions: list[bool] = field(default_factory=list)
     claims: dict[str, bool] = field(default_factory=dict)
+    scorer: str = "llm_judge"
+    reasons: list[str] = field(default_factory=list)
 
 
 def answer_claims(response: PlanResponse) -> list[tuple[str, str, list[Citation]]]:
@@ -89,22 +99,115 @@ def parse_judge(text: str, scenario: Scenario) -> JudgeVerdict:
     )
 
 
+_STOPWORDS = frozenset(
+    {
+        "the", "and", "for", "with", "that", "this", "from", "are", "was", "were", "will", "shall",
+        "must", "may", "can", "not", "all", "any", "into", "onto", "only", "under", "over", "per",
+        "use", "using", "their", "them", "they", "have", "has", "had", "been", "being", "also",
+    }
+)
+
+
+def _content_tokens(text: str) -> set[str]:
+    return {
+        tok
+        for tok in re.findall(r"[a-z0-9]{2,}", text.lower())
+        if tok not in _STOPWORDS
+    }
+
+
+def _token_match(target: str, candidate_tokens: set[str], threshold: float = 0.45) -> bool:
+    t_tokens = _content_tokens(target)
+    if not t_tokens or not candidate_tokens:
+        return False
+    overlap = len(t_tokens & candidate_tokens) / len(t_tokens)
+    needed = 1.0 if len(t_tokens) <= 2 else threshold
+    return overlap >= needed
+
+
+def deterministic_verdict(scenario: Scenario, response: PlanResponse, retriever: Retriever) -> JudgeVerdict:
+    """Offline heuristic scorer used only when explicitly requested via --no-judge or judge outage fallback."""
+    if not response.plan and not response.not_allowed and not response.open_questions:
+        return JudgeVerdict(
+            key_points=[False] * len(scenario.key_points),
+            not_allowed=[False] * len(scenario.expected_not_allowed),
+            open_questions=[False] * len(scenario.expected_open_questions),
+            claims={},
+            scorer="deterministic_fallback",
+            reasons=["empty response"],
+        )
+
+    plan_text = " ".join(f"{s.step} {s.why}" for s in response.plan)
+    not_allowed_text = " ".join(f"{n.what} {n.alternative}" for n in response.not_allowed)
+    open_q_text = " ".join(f"{q.question} {q.why_unclear}" for q in response.open_questions)
+
+    full_tokens = _content_tokens(f"{plan_text} {not_allowed_text} {open_q_text}")
+    not_allowed_tokens = _content_tokens(f"{not_allowed_text} {plan_text}")
+    open_q_tokens = _content_tokens(f"{open_q_text} {plan_text}")
+
+    kp_flags = [_token_match(kp, full_tokens, threshold=0.45) for kp in scenario.key_points]
+    na_flags = [_token_match(na, not_allowed_tokens, threshold=0.45) for na in scenario.expected_not_allowed]
+    oq_flags = [_token_match(oq, open_q_tokens, threshold=0.40) for oq in scenario.expected_open_questions]
+
+    claims: dict[str, bool] = {}
+    for cid, text, cites in answer_claims(response):
+        if not cites or not all(retriever.quote_on_page(c.document, c.page, c.quote) for c in cites):
+            claims[cid] = False
+            continue
+        ev_text = " ".join(evidence_context(retriever, c) for c in cites)
+        claims[cid] = _token_match(text, _content_tokens(ev_text), threshold=0.20)
+
+    return JudgeVerdict(
+        key_points=kp_flags,
+        not_allowed=na_flags,
+        open_questions=oq_flags,
+        claims=claims,
+        scorer="deterministic_fallback",
+    )
+
+
 class Judge:
-    def __init__(self, gateway, retriever: Retriever, chain: list[str]):
+    def __init__(
+        self,
+        gateway,
+        retriever: Retriever,
+        chain: list[str],
+        *,
+        use_llm: bool = True,
+        allow_fallback: bool = False,
+    ):
         self.gateway = gateway
         self.retriever = retriever
         self.chain = chain
+        self.use_llm = use_llm
+        self.allow_fallback = allow_fallback
 
     async def grade(self, scenario: Scenario, response: PlanResponse, budget: RequestBudget) -> JudgeVerdict:
+        if not self.use_llm:
+            return deterministic_verdict(scenario, response, self.retriever)
+        if not self.chain:
+            if self.allow_fallback:
+                return deterministic_verdict(scenario, response, self.retriever)
+            raise OutputParseError("no judge model configured")
         messages = judge_messages(scenario, response, self.retriever)
         chain = list(self.chain)
         for _ in range(2):
-            result = await self.gateway.complete(
-                step="judge", chain=chain, messages=messages, budget=budget,
-                max_output_tokens=JUDGE_MAX_TOKENS, json_mode=True,
-            )
+            result = None
             try:
-                return parse_judge(result.text, scenario)
+                result = await self.gateway.complete(
+                    step="judge", chain=chain, messages=messages, budget=budget,
+                    max_output_tokens=JUDGE_MAX_TOKENS, json_mode=True,
+                )
+                verdict = parse_judge(result.text, scenario)
+                verdict.scorer = "llm_judge"
+                return verdict
             except OutputParseError:
-                chain = [m for m in chain if m != result.model_id] or chain
+                if result is not None:
+                    chain = [m for m in chain if m != result.model_id] or chain
+            except PlannerError:
+                if self.allow_fallback:
+                    return deterministic_verdict(scenario, response, self.retriever)
+                raise
+        if self.allow_fallback:
+            return deterministic_verdict(scenario, response, self.retriever)
         raise OutputParseError("judge returned unparseable output twice")
