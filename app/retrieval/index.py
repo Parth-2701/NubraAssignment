@@ -432,14 +432,44 @@ class Retriever:
             self._normalized_pages[key] = normalize_for_match(self.page_text(document, page))
         return self._normalized_pages[key]
 
+    def _normalized_page_with_map(self, document: str, page: int) -> tuple[str, list[int]]:
+        raw = self.page_text(document, page)
+        norm_chars: list[str] = []
+        idx_map: list[int] = []
+        for idx, ch in enumerate(raw):
+            for nch in unicodedata.normalize("NFKC", ch).casefold():
+                if nch.isalnum():
+                    norm_chars.append(nch)
+                    idx_map.append(idx)
+        return "".join(norm_chars), idx_map
+
     def quote_on_page(self, document: str, page: int, quote: str) -> bool:
         needle = normalize_for_match(quote)
         if len(needle) < MIN_QUOTE_CHARS:
             return False
         return needle in self._normalized_page(document, page)
 
+    def extract_exact_quote(self, document: str, page: int, quote: str) -> str | None:
+        needle = normalize_for_match(quote)
+        if len(needle) < MIN_QUOTE_CHARS:
+            return None
+        norm, idx_map = self._normalized_page_with_map(document, page)
+        pos = norm.find(needle)
+        if pos == -1:
+            return None
+        raw = self.page_text(document, page)
+        start = idx_map[pos]
+        end = idx_map[pos + len(needle) - 1] + 1
+        while end < len(raw) and raw[end] in ".;:,'\"”’)]":
+            if raw[end] in ".;:,":
+                end += 1
+                break
+            end += 1
+        return " ".join(raw[start:end].split())
+
+    def find_quote_pages(self, document: str, quote: str) -> list[int]:
+        return [page for page in sorted(self._pages.get(document, {})) if self.quote_on_page(document, page, quote)]
+
     def find_quote_page(self, document: str, quote: str) -> int | None:
-        for page in sorted(self._pages.get(document, {})):
-            if self.quote_on_page(document, page, quote):
-                return page
-        return None
+        pages = self.find_quote_pages(document, quote)
+        return pages[0] if pages else None

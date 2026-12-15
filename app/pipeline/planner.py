@@ -10,12 +10,14 @@ from app.llm.budget import RequestBudget
 from app.llm.gateway import LLMGateway
 from app.llm.types import LLMResult, Message
 from app.pipeline import steps
-from app.retrieval.index import Chunk, Retriever
+from app.retrieval.index import Chunk, Retriever, tokenize
 from app.schemas import Citation, ModelUse, NotAllowed, OpenQuestion, PlanResponse, PlanStep, Usage
 
 MAX_PASSAGE_CHARS = 1800
 QUESTION_PASSAGES = 3
 MAX_REFINE_PASSAGES = 6
+SUFFICIENCY_MAX_EXTRA = 6
+SUFFICIENCY_MAX_QUERIES = 3
 
 
 def prefer(assignment: SelectedFile, step: str, model: str) -> SelectedFile:
@@ -39,6 +41,8 @@ class PlanTrace:
     dropped_citations: list[dict[str, Any]] = field(default_factory=list)
     dropped_claims: list[dict[str, Any]] = field(default_factory=list)
     repaired_pages: int = 0
+    repaired_quotes: int = 0
+    semantic_verification_status: str = "verified"
     warnings: list[str] = field(default_factory=list)
 
 
@@ -60,10 +64,13 @@ class Planner:
         started = time.perf_counter()
         models_used: list[ModelUse] = []
 
-        decomposition = await self._decompose(scenario, assignment, budget, models_used, deadline=deadline)
-        trace.queries = [scenario, *decomposition.queries]
+        decomposition = await self._decompose(scenario, assignment, budget, models_used, trace, deadline=deadline)
+        det_queries = steps.deterministic_decompose(scenario).queries
+        merged_queries = list(dict.fromkeys([scenario, *decomposition.queries, *det_queries]))
+        trace.queries = merged_queries[:14]
 
         passages = self._retrieve(trace.queries)
+        passages = self._ensure_evidence_sufficiency(decomposition, passages)
         trace.passages = [c.id for c in passages]
         by_id = {c.id: c for c in passages}
 
@@ -91,16 +98,30 @@ class Planner:
                     trace.dropped_citations = refined_trace.dropped_citations
                     trace.dropped_claims = refined_trace.dropped_claims
                     trace.repaired_pages = refined_trace.repaired_pages
-        plan, not_allowed = await self._verify(plan, not_allowed, by_id, assignment, budget, models_used, trace, deadline=deadline)
+                    trace.repaired_quotes = refined_trace.repaired_quotes
+
+        plan, not_allowed = await self._verify(
+            plan, not_allowed, by_id, assignment, budget, models_used, trace, deadline=deadline
+        )
 
         relied_on = sorted({c.document for item in [*plan, *not_allowed] for c in item.citations})
         open_questions = self._open_questions(draft)
+        if trace.semantic_verification_status == "unavailable" and (plan or not_allowed):
+            open_questions.append(
+                OpenQuestion(
+                    question="Semantic claim-support verification was unavailable; confirm cited quotes match your facts.",
+                    why_unclear="All retained claims passed deterministic document/page/quote verification, "
+                    "but the semantic verifier step could not complete.",
+                )
+            )
         if not plan and not not_allowed and not open_questions:
-            open_questions.append(OpenQuestion(
-                question="The documents found do not support a confident plan for this scenario.",
-                why_unclear=f"{len(trace.dropped_claims)} drafted claims were removed because their citations "
-                "could not be verified on the cited pages of the provided documents.",
-            ))
+            open_questions.append(
+                OpenQuestion(
+                    question="The documents found do not support a confident plan for this scenario.",
+                    why_unclear=f"{len(trace.dropped_claims)} drafted claims were removed because their citations "
+                    "could not be verified on the cited pages of the provided documents.",
+                )
+            )
         return PlanResponse(
             plan=plan,
             not_allowed=not_allowed,
@@ -146,21 +167,58 @@ class Planner:
             retry = await self._call(step, messages, retry_assignment, budget, max_tokens, models_used, deadline=deadline)
             return parse(retry.text)
 
-    async def _decompose(self, scenario, assignment, budget, models_used, deadline=None) -> steps.Decomposition:
-        return await self._call_parsed(
-            "decompose",
-            steps.decompose_messages(scenario),
-            assignment,
-            budget,
-            steps.DECOMPOSE_MAX_TOKENS,
-            models_used,
-            steps.parse_decomposition,
-            deadline=deadline,
-        )
+    async def _decompose(
+        self, scenario: str, assignment: SelectedFile, budget: RequestBudget, models_used: list[ModelUse],
+        trace: PlanTrace, deadline: float | None = None,
+    ) -> steps.Decomposition:
+        try:
+            return await self._call_parsed(
+                "decompose",
+                steps.decompose_messages(scenario),
+                assignment,
+                budget,
+                steps.DECOMPOSE_MAX_TOKENS,
+                models_used,
+                steps.parse_decomposition,
+                deadline=deadline,
+            )
+        except (AllModelsFailedError, ProviderError, OutputParseError) as exc:
+            trace.warnings.append(f"analyzer fallback used: {exc}")
+            return steps.deterministic_decompose(scenario)
 
     def _retrieve(self, queries: list[str]) -> list[Chunk]:
         found = self.retriever.search(queries, k=self.settings.retrieval_k)
         return self.retriever.expand_with_amendments(found)
+
+    def _ensure_evidence_sufficiency(self, decomposition: steps.Decomposition, passages: list[Chunk]) -> list[Chunk]:
+        if not passages:
+            return passages
+        covered_tokens = {tok for c in passages for tok in tokenize(c.text)}
+        missing_concepts: list[str] = []
+        for concept in [*decomposition.concerns, *decomposition.activities]:
+            ctoks = set(tokenize(concept))
+            if not ctoks:
+                continue
+            overlap = len(ctoks & covered_tokens) / len(ctoks)
+            if overlap < 0.4:
+                missing_concepts.append(concept)
+        if not missing_concepts:
+            return passages
+
+        known = {c.id for c in passages}
+        extra: list[Chunk] = []
+        for concept in missing_concepts[:SUFFICIENCY_MAX_QUERIES]:
+            for chunk in self.retriever.search([concept], k=3):
+                if chunk.id not in known:
+                    known.add(chunk.id)
+                    extra.append(chunk)
+                    if len(extra) >= SUFFICIENCY_MAX_EXTRA:
+                        break
+            if len(extra) >= SUFFICIENCY_MAX_EXTRA:
+                break
+        if not extra:
+            return passages
+        return [*passages, *self.retriever.expand_with_amendments(extra)]
 
     def _passages_for_questions(self, questions: list[dict[str, Any]], known: dict[str, Chunk]) -> list[Chunk]:
         found: dict[str, Chunk] = {}
@@ -185,11 +243,17 @@ class Planner:
                 if newer:
                     relation = f"; amended/replaced by {', '.join(newer)}"
             page_note = f"page {chunk.page} (estimated)" if chunk.page_estimated else f"page {chunk.page}"
-            header = f"[{chunk.id}] {chunk.document} | {page_note} | {chunk.issuer} {chunk.date} | status: {eff_status}{relation}"
+            loc_note = f" | {chunk.section_locator}" if chunk.section_locator else ""
+            header = (
+                f"[{chunk.id}] {chunk.document} | {page_note}{loc_note} | "
+                f"{chunk.issuer} {chunk.date} | status: {eff_status}{relation}"
+            )
             blocks.append(f"{header}\n{chunk.text[:MAX_PASSAGE_CHARS]}")
         return "\n\n".join(blocks)
 
-    async def _draft(self, scenario, decomposition, passages, assignment, budget, models_used, deadline=None) -> dict[str, Any]:
+    async def _draft(
+        self, scenario, decomposition, passages, assignment, budget, models_used, deadline=None
+    ) -> dict[str, Any]:
         messages = steps.draft_messages(scenario, decomposition, self._evidence_block(passages))
         return await self._call_parsed(
             "draft", messages, assignment, budget, steps.DRAFT_MAX_TOKENS, models_used, steps.parse_draft, deadline=deadline
@@ -205,12 +269,17 @@ class Planner:
         if eff_status in {"superseded", "future"}:
             trace.dropped_citations.append({"reason": f"{chunk.document} is {eff_status}", **raw})
             return None
-        if self.retriever.quote_on_page(chunk.document, chunk.page, quote):
-            return Citation(document=chunk.document, page=chunk.page, quote=quote)
-        page = self.retriever.find_quote_page(chunk.document, quote)
-        if page is not None:
+        exact = self.retriever.extract_exact_quote(chunk.document, chunk.page, quote)
+        if exact is not None:
+            if exact != quote:
+                trace.repaired_quotes += 1
+            return Citation(document=chunk.document, page=chunk.page, quote=exact)
+        pages = self.retriever.find_quote_pages(chunk.document, quote)
+        if pages:
+            best_page = min(pages, key=lambda p: abs(p - chunk.page))
+            repaired = self.retriever.extract_exact_quote(chunk.document, best_page, quote) or quote
             trace.repaired_pages += 1
-            return Citation(document=chunk.document, page=page, quote=quote)
+            return Citation(document=chunk.document, page=best_page, quote=repaired)
         trace.dropped_citations.append({"reason": "quote not found in document", **raw})
         return None
 
@@ -260,19 +329,30 @@ class Planner:
             return plan, not_allowed
         try:
             verdicts = await self._call_parsed(
-                "verify", steps.verify_messages(claims), assignment, budget, steps.VERIFY_MAX_TOKENS, models_used, steps.parse_verdicts, deadline=deadline
+                "verify",
+                steps.verify_messages(claims),
+                assignment,
+                budget,
+                steps.VERIFY_MAX_TOKENS,
+                models_used,
+                steps.parse_verdicts,
+                deadline=deadline,
             )
         except (AllModelsFailedError, ProviderError, OutputParseError) as exc:
-            trace.warnings.append(f"verification skipped: {exc}")
+            trace.semantic_verification_status = "unavailable"
+            trace.warnings.append(f"semantic verification unavailable: {exc}")
             return plan, not_allowed
-        kept_plan = [p for i, p in enumerate(plan) if verdicts.get(f"p{i}", True)]
-        kept_na = [n for i, n in enumerate(not_allowed) if verdicts.get(f"n{i}", True)]
+
+        kept_plan = [p for i, p in enumerate(plan) if verdicts.get(f"p{i}", False)]
+        kept_na = [n for i, n in enumerate(not_allowed) if verdicts.get(f"n{i}", False)]
         for i, p in enumerate(plan):
-            if not verdicts.get(f"p{i}", True):
-                trace.dropped_claims.append({"kind": "plan", "text": p.step, "reason": "verifier: unsupported"})
+            if not verdicts.get(f"p{i}", False):
+                reason = "verifier: unsupported" if f"p{i}" in verdicts else "verifier: missing verdict (fail-closed)"
+                trace.dropped_claims.append({"kind": "plan", "text": p.step, "reason": reason})
         for i, n in enumerate(not_allowed):
-            if not verdicts.get(f"n{i}", True):
-                trace.dropped_claims.append({"kind": "not_allowed", "text": n.what, "reason": "verifier: unsupported"})
+            if not verdicts.get(f"n{i}", False):
+                reason = "verifier: unsupported" if f"n{i}" in verdicts else "verifier: missing verdict (fail-closed)"
+                trace.dropped_claims.append({"kind": "not_allowed", "text": n.what, "reason": reason})
         return kept_plan, kept_na
 
     def _open_questions(self, draft) -> list[OpenQuestion]:
