@@ -18,7 +18,7 @@ RUN pip install --no-deps -e .
 COPY config ./config
 COPY documents ./documents
 COPY eval ./eval
-RUN build-index
+RUN build-index && python -c "from app.config import get_settings; from app.retrieval.rerank import make_reranker; make_reranker(get_settings())"
 COPY tests ./tests
 COPY scripts ./scripts
 

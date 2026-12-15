@@ -1,0 +1,3791 @@
+{
+  "generated_at": "2026-12-15T17:27:04.063731+00:00",
+  "embedding_model": "BAAI/bge-base-en-v1.5",
+  "reranker_model": "Xenova/ms-marco-MiniLM-L-6-v2",
+  "rerank_pool": 40,
+  "k": 20,
+  "results": {
+    "original_scenario_only": {
+      "bm25_only": {
+        "scenarios": 26,
+        "expected_citations": 123,
+        "recall_at_5": 0.5122,
+        "recall_at_10": 0.6829,
+        "recall_at_20": 0.7967,
+        "exact_page_recall_at_20": 0.6667,
+        "required_doc_recall_at_20": 0.9106,
+        "mrr": 0.5781,
+        "ndcg_at_10": 0.5349,
+        "supersession_current_recall_at_20": 1.0,
+        "avg_latency_ms": {
+          "bm25_ms": 8.44,
+          "dense_ms": 0.0,
+          "rrf_ms": 0.04,
+          "rerank_ms": 0.0,
+          "authority_ms": 0.02,
+          "total_ms": 8.51
+        },
+        "misses_count": 25,
+        "sample_misses": [
+          {
+            "scenario_id": "s02",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.60",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.5",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s06",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.48",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3",
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.15",
+              "16_SEBI_2026-06_Trading-Software-and-2FA.pdf p.71"
+            ]
+          },
+          {
+            "scenario_id": "s06",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3",
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.15",
+              "16_SEBI_2026-06_Trading-Software-and-2FA.pdf p.71"
+            ]
+          },
+          {
+            "scenario_id": "s07",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.48",
+            "top3": [
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.57",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.35",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.60"
+            ]
+          },
+          {
+            "scenario_id": "s08",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.46",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.15"
+            ]
+          },
+          {
+            "scenario_id": "s10",
+            "expected": "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.4",
+            "top3": [
+              "10_NSE_2025-04-29_Trading-Software-Circular.pdf p.46",
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.3",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.62"
+            ]
+          },
+          {
+            "scenario_id": "s10",
+            "expected": "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.4",
+            "top3": [
+              "10_NSE_2025-04-29_Trading-Software-Circular.pdf p.46",
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.3",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.62"
+            ]
+          },
+          {
+            "scenario_id": "s12",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.15",
+            "top3": [
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.2",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.2",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.41"
+            ]
+          },
+          {
+            "scenario_id": "s14",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.1",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.21",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.3"
+            ]
+          },
+          {
+            "scenario_id": "s16",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.7",
+            "top3": [
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.2",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.2",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s17",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.64",
+            "top3": [
+              "08_NSE_2025-09-19_Corrigendum.pdf p.3",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "08_NSE_2025-09-19_Corrigendum.pdf p.3"
+            ]
+          },
+          {
+            "scenario_id": "s17",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.64",
+            "top3": [
+              "08_NSE_2025-09-19_Corrigendum.pdf p.3",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "08_NSE_2025-09-19_Corrigendum.pdf p.3"
+            ]
+          },
+          {
+            "scenario_id": "s18",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.21",
+            "top3": [
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.2",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.57",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.44"
+            ]
+          },
+          {
+            "scenario_id": "s19",
+            "expected": "03_NSE_2025-05-05_Implementation-Standards.pdf p.5",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.78",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.16"
+            ]
+          },
+          {
+            "scenario_id": "s20",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.2",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.2",
+              "08_NSE_2025-09-19_Corrigendum.pdf p.2"
+            ]
+          }
+        ]
+      },
+      "dense_only": {
+        "scenarios": 26,
+        "expected_citations": 123,
+        "recall_at_5": 0.561,
+        "recall_at_10": 0.7236,
+        "recall_at_20": 0.8211,
+        "exact_page_recall_at_20": 0.7398,
+        "required_doc_recall_at_20": 0.9106,
+        "mrr": 0.7541,
+        "ndcg_at_10": 0.7172,
+        "supersession_current_recall_at_20": 0.75,
+        "avg_latency_ms": {
+          "bm25_ms": 0.0,
+          "dense_ms": 27.2,
+          "rrf_ms": 0.05,
+          "rerank_ms": 0.0,
+          "authority_ms": 0.02,
+          "total_ms": 27.29
+        },
+        "misses_count": 22,
+        "sample_misses": [
+          {
+            "scenario_id": "s01",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.10",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.2",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.2",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.3"
+            ]
+          },
+          {
+            "scenario_id": "s01",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.2",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.2",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.3"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.15",
+            "top3": [
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.71",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.72",
+              "04_NSE_2025-07-22_Retail-Algo-Covering-Circular.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.10",
+            "top3": [
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.71",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.72",
+              "04_NSE_2025-07-22_Retail-Algo-Covering-Circular.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.71",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.72",
+              "04_NSE_2025-07-22_Retail-Algo-Covering-Circular.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.60",
+            "top3": [
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.71",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.72",
+              "04_NSE_2025-07-22_Retail-Algo-Covering-Circular.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s03",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.64",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.2",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.40",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s03",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.4",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.2",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.40",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s06",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.48",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3",
+              "10_NSE_2025-04-29_Trading-Software-Circular.pdf p.33",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.40"
+            ]
+          },
+          {
+            "scenario_id": "s06",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3",
+              "10_NSE_2025-04-29_Trading-Software-Circular.pdf p.33",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.40"
+            ]
+          },
+          {
+            "scenario_id": "s08",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.15",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.3",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s10",
+            "expected": "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.4",
+            "top3": [
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.60",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.13",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.60"
+            ]
+          },
+          {
+            "scenario_id": "s10",
+            "expected": "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.4",
+            "top3": [
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.60",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.13",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.60"
+            ]
+          },
+          {
+            "scenario_id": "s12",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.15",
+            "top3": [
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.2",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s14",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.1",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.2",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.4"
+            ]
+          }
+        ]
+      },
+      "hybrid_rrf": {
+        "scenarios": 26,
+        "expected_citations": 123,
+        "recall_at_5": 0.6423,
+        "recall_at_10": 0.748,
+        "recall_at_20": 0.8374,
+        "exact_page_recall_at_20": 0.7642,
+        "required_doc_recall_at_20": 0.9593,
+        "mrr": 0.7865,
+        "ndcg_at_10": 0.7127,
+        "supersession_current_recall_at_20": 0.75,
+        "avg_latency_ms": {
+          "bm25_ms": 10.54,
+          "dense_ms": 26.44,
+          "rrf_ms": 0.07,
+          "rerank_ms": 0.0,
+          "authority_ms": 0.02,
+          "total_ms": 37.11
+        },
+        "misses_count": 20,
+        "sample_misses": [
+          {
+            "scenario_id": "s02",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.60",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.4"
+            ]
+          },
+          {
+            "scenario_id": "s03",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.4",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.2",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.3",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.40"
+            ]
+          },
+          {
+            "scenario_id": "s06",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.40",
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.14"
+            ]
+          },
+          {
+            "scenario_id": "s07",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.48",
+            "top3": [
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.57",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.36",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.61"
+            ]
+          },
+          {
+            "scenario_id": "s08",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.46",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s08",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.15",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s10",
+            "expected": "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.4",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.17",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.13"
+            ]
+          },
+          {
+            "scenario_id": "s10",
+            "expected": "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.4",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.17",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.13"
+            ]
+          },
+          {
+            "scenario_id": "s12",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.15",
+            "top3": [
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.2",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.2",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s14",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.1",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.21",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3"
+            ]
+          },
+          {
+            "scenario_id": "s16",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.7",
+            "top3": [
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.2",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.2",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s18",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.21",
+            "top3": [
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.9",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.4",
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.3"
+            ]
+          },
+          {
+            "scenario_id": "s20",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.52",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.6",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.42",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.3"
+            ]
+          },
+          {
+            "scenario_id": "s21",
+            "expected": "03_NSE_2025-05-05_Implementation-Standards.pdf p.6",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.4",
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.12",
+              "07_NSE_2025-07-22_Annexure-9_Client-Terms.docx p.1"
+            ]
+          },
+          {
+            "scenario_id": "s23",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.10",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.3",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.5",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.42"
+            ]
+          }
+        ]
+      },
+      "hybrid_rrf_authority": {
+        "scenarios": 26,
+        "expected_citations": 123,
+        "recall_at_5": 0.626,
+        "recall_at_10": 0.7398,
+        "recall_at_20": 0.8618,
+        "exact_page_recall_at_20": 0.7886,
+        "required_doc_recall_at_20": 0.9675,
+        "mrr": 0.8049,
+        "ndcg_at_10": 0.7051,
+        "supersession_current_recall_at_20": 1.0,
+        "avg_latency_ms": {
+          "bm25_ms": 9.0,
+          "dense_ms": 27.81,
+          "rrf_ms": 0.07,
+          "rerank_ms": 0.0,
+          "authority_ms": 0.04,
+          "total_ms": 36.96
+        },
+        "misses_count": 17,
+        "sample_misses": [
+          {
+            "scenario_id": "s02",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.60",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.4"
+            ]
+          },
+          {
+            "scenario_id": "s03",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.4",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.2",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.1",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.3"
+            ]
+          },
+          {
+            "scenario_id": "s06",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.40",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.51",
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.14"
+            ]
+          },
+          {
+            "scenario_id": "s07",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.48",
+            "top3": [
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.57",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.36",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.61"
+            ]
+          },
+          {
+            "scenario_id": "s08",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.15",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s10",
+            "expected": "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.4",
+            "top3": [
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.13",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.60",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.60"
+            ]
+          },
+          {
+            "scenario_id": "s10",
+            "expected": "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.4",
+            "top3": [
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.13",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.60",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.60"
+            ]
+          },
+          {
+            "scenario_id": "s12",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.15",
+            "top3": [
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.2",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.2",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s14",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.1",
+            "top3": [
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.21",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.3"
+            ]
+          },
+          {
+            "scenario_id": "s16",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.7",
+            "top3": [
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.2",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.2",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s18",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.21",
+            "top3": [
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.9",
+              "08_NSE_2025-09-19_Corrigendum.pdf p.1",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.4"
+            ]
+          },
+          {
+            "scenario_id": "s20",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.52",
+            "top3": [
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.42",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.3",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s21",
+            "expected": "03_NSE_2025-05-05_Implementation-Standards.pdf p.6",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.4",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.1",
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.12"
+            ]
+          },
+          {
+            "scenario_id": "s23",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.10",
+            "top3": [
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.42",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.3",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s23",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.17",
+            "top3": [
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.42",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.3",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1"
+            ]
+          }
+        ]
+      },
+      "hybrid_rrf_reranker": {
+        "scenarios": 26,
+        "expected_citations": 123,
+        "recall_at_5": 0.5772,
+        "recall_at_10": 0.7154,
+        "recall_at_20": 0.8618,
+        "exact_page_recall_at_20": 0.8293,
+        "required_doc_recall_at_20": 0.9593,
+        "mrr": 0.7547,
+        "ndcg_at_10": 0.6597,
+        "supersession_current_recall_at_20": 0.75,
+        "avg_latency_ms": {
+          "bm25_ms": 10.78,
+          "dense_ms": 53.42,
+          "rrf_ms": 0.09,
+          "rerank_ms": 1595.56,
+          "authority_ms": 0.05,
+          "total_ms": 1659.94
+        },
+        "misses_count": 17,
+        "sample_misses": [
+          {
+            "scenario_id": "s02",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.10",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.71",
+              "14_SEBI_RA-Regulations_as-of-2026-10-10.pdf p.16"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.71",
+              "14_SEBI_RA-Regulations_as-of-2026-10-10.pdf p.16"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.60",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.71",
+              "14_SEBI_RA-Regulations_as-of-2026-10-10.pdf p.16"
+            ]
+          },
+          {
+            "scenario_id": "s06",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.48",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3",
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.15",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.15"
+            ]
+          },
+          {
+            "scenario_id": "s06",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3",
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.15",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.15"
+            ]
+          },
+          {
+            "scenario_id": "s07",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.48",
+            "top3": [
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.36",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.57"
+            ]
+          },
+          {
+            "scenario_id": "s10",
+            "expected": "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.4",
+            "top3": [
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.3",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.17",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.15"
+            ]
+          },
+          {
+            "scenario_id": "s10",
+            "expected": "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.4",
+            "top3": [
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.3",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.17",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.15"
+            ]
+          },
+          {
+            "scenario_id": "s12",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.15",
+            "top3": [
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.2",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.2",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s14",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.1",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.21",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s18",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.21",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.4",
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.3",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.4"
+            ]
+          },
+          {
+            "scenario_id": "s20",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.52",
+            "top3": [
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.6"
+            ]
+          },
+          {
+            "scenario_id": "s23",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.17",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.3",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.5",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.3"
+            ]
+          },
+          {
+            "scenario_id": "s23",
+            "expected": "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.2",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.3",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.5",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.3"
+            ]
+          },
+          {
+            "scenario_id": "s24",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.66",
+            "top3": [
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.15",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.16",
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11"
+            ]
+          }
+        ]
+      },
+      "hybrid_rrf_reranker_authority": {
+        "scenarios": 26,
+        "expected_citations": 123,
+        "recall_at_5": 0.5691,
+        "recall_at_10": 0.7398,
+        "recall_at_20": 0.878,
+        "exact_page_recall_at_20": 0.8455,
+        "required_doc_recall_at_20": 0.9756,
+        "mrr": 0.759,
+        "ndcg_at_10": 0.6474,
+        "supersession_current_recall_at_20": 1.0,
+        "avg_latency_ms": {
+          "bm25_ms": 7.8,
+          "dense_ms": 46.99,
+          "rrf_ms": 0.09,
+          "rerank_ms": 1596.71,
+          "authority_ms": 0.07,
+          "total_ms": 1651.69
+        },
+        "misses_count": 15,
+        "sample_misses": [
+          {
+            "scenario_id": "s02",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.10",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.71",
+              "14_SEBI_RA-Regulations_as-of-2026-10-10.pdf p.16"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.71",
+              "14_SEBI_RA-Regulations_as-of-2026-10-10.pdf p.16"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.60",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.71",
+              "14_SEBI_RA-Regulations_as-of-2026-10-10.pdf p.16"
+            ]
+          },
+          {
+            "scenario_id": "s06",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.48",
+            "top3": [
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.15",
+              "08_NSE_2025-09-19_Corrigendum.pdf p.3",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3"
+            ]
+          },
+          {
+            "scenario_id": "s06",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.15",
+              "08_NSE_2025-09-19_Corrigendum.pdf p.3",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3"
+            ]
+          },
+          {
+            "scenario_id": "s07",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.48",
+            "top3": [
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.36",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.57",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s10",
+            "expected": "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.4",
+            "top3": [
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.17",
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.3",
+              "08_NSE_2025-09-19_Corrigendum.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s10",
+            "expected": "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.4",
+            "top3": [
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.17",
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.3",
+              "08_NSE_2025-09-19_Corrigendum.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s12",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.15",
+            "top3": [
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.2",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.2",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s14",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.1",
+            "top3": [
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.21",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s18",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.21",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.4",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.40",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s20",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.52",
+            "top3": [
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+              "08_NSE_2025-09-19_Corrigendum.pdf p.2",
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11"
+            ]
+          },
+          {
+            "scenario_id": "s23",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.17",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.3",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.42",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s24",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.66",
+            "top3": [
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.15",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.16",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.18"
+            ]
+          },
+          {
+            "scenario_id": "s26",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.3",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.2",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.2"
+            ]
+          }
+        ]
+      }
+    },
+    "original_with_queries": {
+      "bm25_only": {
+        "scenarios": 26,
+        "expected_citations": 123,
+        "recall_at_5": 0.5122,
+        "recall_at_10": 0.6667,
+        "recall_at_20": 0.8293,
+        "exact_page_recall_at_20": 0.6829,
+        "required_doc_recall_at_20": 0.9756,
+        "mrr": 0.5516,
+        "ndcg_at_10": 0.5205,
+        "supersession_current_recall_at_20": 1.0,
+        "avg_latency_ms": {
+          "bm25_ms": 35.99,
+          "dense_ms": 0.0,
+          "rrf_ms": 0.17,
+          "rerank_ms": 0.0,
+          "authority_ms": 0.02,
+          "total_ms": 36.2
+        },
+        "misses_count": 21,
+        "sample_misses": [
+          {
+            "scenario_id": "s02",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.5",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.52"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.60",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.5",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.52"
+            ]
+          },
+          {
+            "scenario_id": "s06",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.51",
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.14",
+              "10_NSE_2025-04-29_Trading-Software-Circular.pdf p.35"
+            ]
+          },
+          {
+            "scenario_id": "s07",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.48",
+            "top3": [
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.36",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.57",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.103"
+            ]
+          },
+          {
+            "scenario_id": "s14",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.1",
+            "top3": [
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.2",
+              "16_SEBI_2026-06_Trading-Software-and-2FA.pdf p.31",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3"
+            ]
+          },
+          {
+            "scenario_id": "s17",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.64",
+            "top3": [
+              "08_NSE_2025-09-19_Corrigendum.pdf p.3",
+              "08_NSE_2025-09-19_Corrigendum.pdf p.3",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.74"
+            ]
+          },
+          {
+            "scenario_id": "s17",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.64",
+            "top3": [
+              "08_NSE_2025-09-19_Corrigendum.pdf p.3",
+              "08_NSE_2025-09-19_Corrigendum.pdf p.3",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.74"
+            ]
+          },
+          {
+            "scenario_id": "s18",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.21",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.1",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.5",
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.3"
+            ]
+          },
+          {
+            "scenario_id": "s19",
+            "expected": "03_NSE_2025-05-05_Implementation-Standards.pdf p.5",
+            "top3": [
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.14",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.14"
+            ]
+          },
+          {
+            "scenario_id": "s19",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.47",
+            "top3": [
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.14",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.14"
+            ]
+          },
+          {
+            "scenario_id": "s20",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.43",
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s20",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.43",
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s20",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.43",
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s20",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.43",
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s20",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.52",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.43",
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.1"
+            ]
+          }
+        ]
+      },
+      "dense_only": {
+        "scenarios": 26,
+        "expected_citations": 123,
+        "recall_at_5": 0.4228,
+        "recall_at_10": 0.5285,
+        "recall_at_20": 0.7724,
+        "exact_page_recall_at_20": 0.6504,
+        "required_doc_recall_at_20": 0.9106,
+        "mrr": 0.5426,
+        "ndcg_at_10": 0.4874,
+        "supersession_current_recall_at_20": 1.0,
+        "avg_latency_ms": {
+          "bm25_ms": 0.0,
+          "dense_ms": 254.51,
+          "rrf_ms": 0.16,
+          "rerank_ms": 0.0,
+          "authority_ms": 0.02,
+          "total_ms": 254.72
+        },
+        "misses_count": 28,
+        "sample_misses": [
+          {
+            "scenario_id": "s02",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.15",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.3",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.10",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.3",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.3",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.60",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.3",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s03",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.64",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.2",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s03",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.4",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.2",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s06",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.40",
+            "top3": [
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.14",
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.14",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3"
+            ]
+          },
+          {
+            "scenario_id": "s06",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.40",
+            "top3": [
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.14",
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.14",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3"
+            ]
+          },
+          {
+            "scenario_id": "s06",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.48",
+            "top3": [
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.14",
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.14",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3"
+            ]
+          },
+          {
+            "scenario_id": "s06",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.14",
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.14",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3"
+            ]
+          },
+          {
+            "scenario_id": "s07",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.48",
+            "top3": [
+              "14_SEBI_RA-Regulations_as-of-2026-10-10.pdf p.14",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.72",
+              "14_SEBI_RA-Regulations_as-of-2026-10-10.pdf p.18"
+            ]
+          },
+          {
+            "scenario_id": "s09",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.47",
+            "top3": [
+              "14_SEBI_RA-Regulations_as-of-2026-10-10.pdf p.18",
+              "13_SEBI_RA-Regulations_as-of-2025-11-25.pdf p.18",
+              "13_SEBI_RA-Regulations_as-of-2025-11-25.pdf p.20"
+            ]
+          },
+          {
+            "scenario_id": "s09",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.48",
+            "top3": [
+              "14_SEBI_RA-Regulations_as-of-2026-10-10.pdf p.18",
+              "13_SEBI_RA-Regulations_as-of-2025-11-25.pdf p.18",
+              "13_SEBI_RA-Regulations_as-of-2025-11-25.pdf p.20"
+            ]
+          },
+          {
+            "scenario_id": "s09",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.48",
+            "top3": [
+              "14_SEBI_RA-Regulations_as-of-2026-10-10.pdf p.18",
+              "13_SEBI_RA-Regulations_as-of-2025-11-25.pdf p.18",
+              "13_SEBI_RA-Regulations_as-of-2025-11-25.pdf p.20"
+            ]
+          },
+          {
+            "scenario_id": "s09",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.48",
+            "top3": [
+              "14_SEBI_RA-Regulations_as-of-2026-10-10.pdf p.18",
+              "13_SEBI_RA-Regulations_as-of-2025-11-25.pdf p.18",
+              "13_SEBI_RA-Regulations_as-of-2025-11-25.pdf p.20"
+            ]
+          }
+        ]
+      },
+      "hybrid_rrf": {
+        "scenarios": 26,
+        "expected_citations": 123,
+        "recall_at_5": 0.5285,
+        "recall_at_10": 0.7154,
+        "recall_at_20": 0.8293,
+        "exact_page_recall_at_20": 0.7236,
+        "required_doc_recall_at_20": 0.9675,
+        "mrr": 0.6898,
+        "ndcg_at_10": 0.6401,
+        "supersession_current_recall_at_20": 1.0,
+        "avg_latency_ms": {
+          "bm25_ms": 41.66,
+          "dense_ms": 259.28,
+          "rrf_ms": 0.28,
+          "rerank_ms": 0.0,
+          "authority_ms": 0.02,
+          "total_ms": 301.28
+        },
+        "misses_count": 21,
+        "sample_misses": [
+          {
+            "scenario_id": "s02",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.5",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.60",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.5",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s06",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.14",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.51"
+            ]
+          },
+          {
+            "scenario_id": "s07",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.48",
+            "top3": [
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.36",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.72",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.57"
+            ]
+          },
+          {
+            "scenario_id": "s12",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.15",
+            "top3": [
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.2",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.6",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s14",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.1",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.2",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s18",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.21",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.5",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.2",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s19",
+            "expected": "03_NSE_2025-05-05_Implementation-Standards.pdf p.5",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.4",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.5",
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.12"
+            ]
+          },
+          {
+            "scenario_id": "s20",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.43",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s20",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.43",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s20",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.43",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s20",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.43",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s20",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.52",
+            "top3": [
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.43",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s21",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.13",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.4",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.5"
+            ]
+          },
+          {
+            "scenario_id": "s21",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.13",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.4",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.5"
+            ]
+          }
+        ]
+      },
+      "hybrid_rrf_authority": {
+        "scenarios": 26,
+        "expected_citations": 123,
+        "recall_at_5": 0.4715,
+        "recall_at_10": 0.7154,
+        "recall_at_20": 0.8455,
+        "exact_page_recall_at_20": 0.7317,
+        "required_doc_recall_at_20": 0.9837,
+        "mrr": 0.6462,
+        "ndcg_at_10": 0.6354,
+        "supersession_current_recall_at_20": 1.0,
+        "avg_latency_ms": {
+          "bm25_ms": 39.45,
+          "dense_ms": 256.45,
+          "rrf_ms": 0.27,
+          "rerank_ms": 0.0,
+          "authority_ms": 0.04,
+          "total_ms": 296.26
+        },
+        "misses_count": 19,
+        "sample_misses": [
+          {
+            "scenario_id": "s02",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.5",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.60",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.5",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s06",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.14",
+              "08_NSE_2025-09-19_Corrigendum.pdf p.2",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.51"
+            ]
+          },
+          {
+            "scenario_id": "s07",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.48",
+            "top3": [
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.36",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.72",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.57"
+            ]
+          },
+          {
+            "scenario_id": "s12",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.15",
+            "top3": [
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.2",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.6"
+            ]
+          },
+          {
+            "scenario_id": "s14",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.1",
+            "top3": [
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.2",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.2",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3"
+            ]
+          },
+          {
+            "scenario_id": "s18",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.21",
+            "top3": [
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.2",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.5",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s19",
+            "expected": "03_NSE_2025-05-05_Implementation-Standards.pdf p.5",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.4",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.2",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.5"
+            ]
+          },
+          {
+            "scenario_id": "s20",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.43",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s20",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.43",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s20",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.43",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s20",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.43",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s20",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.52",
+            "top3": [
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.43",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s21",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.13",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.4",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.1",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s21",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.13",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.4",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.1",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1"
+            ]
+          }
+        ]
+      },
+      "hybrid_rrf_reranker": {
+        "scenarios": 26,
+        "expected_citations": 123,
+        "recall_at_5": 0.6341,
+        "recall_at_10": 0.7561,
+        "recall_at_20": 0.878,
+        "exact_page_recall_at_20": 0.7724,
+        "required_doc_recall_at_20": 0.9756,
+        "mrr": 0.7566,
+        "ndcg_at_10": 0.6977,
+        "supersession_current_recall_at_20": 1.0,
+        "avg_latency_ms": {
+          "bm25_ms": 41.55,
+          "dense_ms": 563.18,
+          "rrf_ms": 0.3,
+          "rerank_ms": 1441.2,
+          "authority_ms": 0.05,
+          "total_ms": 2046.33
+        },
+        "misses_count": 15,
+        "sample_misses": [
+          {
+            "scenario_id": "s02",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.5"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.60",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.5"
+            ]
+          },
+          {
+            "scenario_id": "s06",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3",
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.15",
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.14"
+            ]
+          },
+          {
+            "scenario_id": "s07",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.48",
+            "top3": [
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.36",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.37",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.37"
+            ]
+          },
+          {
+            "scenario_id": "s10",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.60",
+            "top3": [
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.15",
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.3",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s10",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.60",
+            "top3": [
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.15",
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.3",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s12",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.15",
+            "top3": [
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.2",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.6",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s14",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.1",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.21",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s18",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.21",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.4",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.5",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s20",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.52",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.6",
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11"
+            ]
+          },
+          {
+            "scenario_id": "s23",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.17",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.3",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.5",
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.3"
+            ]
+          },
+          {
+            "scenario_id": "s23",
+            "expected": "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.2",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.3",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.5",
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.3"
+            ]
+          },
+          {
+            "scenario_id": "s24",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.66",
+            "top3": [
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.15",
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.7"
+            ]
+          },
+          {
+            "scenario_id": "s26",
+            "expected": "08_NSE_2025-09-19_Corrigendum.pdf p.1",
+            "top3": [
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1",
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.10",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s26",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.3",
+            "top3": [
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1",
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.10",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.2"
+            ]
+          }
+        ]
+      },
+      "hybrid_rrf_reranker_authority": {
+        "scenarios": 26,
+        "expected_citations": 123,
+        "recall_at_5": 0.5935,
+        "recall_at_10": 0.7561,
+        "recall_at_20": 0.8943,
+        "exact_page_recall_at_20": 0.7886,
+        "required_doc_recall_at_20": 0.9919,
+        "mrr": 0.7382,
+        "ndcg_at_10": 0.6867,
+        "supersession_current_recall_at_20": 1.0,
+        "avg_latency_ms": {
+          "bm25_ms": 39.25,
+          "dense_ms": 422.62,
+          "rrf_ms": 0.28,
+          "rerank_ms": 1444.22,
+          "authority_ms": 0.08,
+          "total_ms": 1906.5
+        },
+        "misses_count": 13,
+        "sample_misses": [
+          {
+            "scenario_id": "s02",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.5"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.60",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.5"
+            ]
+          },
+          {
+            "scenario_id": "s06",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.15",
+              "08_NSE_2025-09-19_Corrigendum.pdf p.3",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3"
+            ]
+          },
+          {
+            "scenario_id": "s07",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.48",
+            "top3": [
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.36",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.37",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.37"
+            ]
+          },
+          {
+            "scenario_id": "s10",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.60",
+            "top3": [
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.15",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.17",
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.3"
+            ]
+          },
+          {
+            "scenario_id": "s10",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.60",
+            "top3": [
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.15",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.17",
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.3"
+            ]
+          },
+          {
+            "scenario_id": "s12",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.15",
+            "top3": [
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.2",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.6"
+            ]
+          },
+          {
+            "scenario_id": "s14",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.1",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.21",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s18",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.21",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.4",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.40",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s20",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.52",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.6",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.46",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s23",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.17",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.3",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.42",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s24",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.66",
+            "top3": [
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+              "08_NSE_2025-09-19_Corrigendum.pdf p.2",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.15"
+            ]
+          },
+          {
+            "scenario_id": "s26",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.3",
+            "top3": [
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.2",
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.10"
+            ]
+          }
+        ]
+      }
+    },
+    "reworded_scenario_only": {
+      "bm25_only": {
+        "scenarios": 26,
+        "expected_citations": 123,
+        "recall_at_5": 0.3659,
+        "recall_at_10": 0.5447,
+        "recall_at_20": 0.6748,
+        "exact_page_recall_at_20": 0.4797,
+        "required_doc_recall_at_20": 0.9268,
+        "mrr": 0.5636,
+        "ndcg_at_10": 0.3505,
+        "supersession_current_recall_at_20": 1.0,
+        "avg_latency_ms": {
+          "bm25_ms": 9.02,
+          "dense_ms": 0.0,
+          "rrf_ms": 0.04,
+          "rerank_ms": 0.0,
+          "authority_ms": 0.02,
+          "total_ms": 9.1
+        },
+        "misses_count": 40,
+        "sample_misses": [
+          {
+            "scenario_id": "s01",
+            "expected": "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.2",
+            "top3": [
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.2",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.76",
+              "08_NSE_2025-09-19_Corrigendum.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s01",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.10",
+            "top3": [
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.2",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.76",
+              "08_NSE_2025-09-19_Corrigendum.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s01",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.2",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.76",
+              "08_NSE_2025-09-19_Corrigendum.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+            "top3": [
+              "16_SEBI_2026-06_Trading-Software-and-2FA.pdf p.224",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.8",
+              "07_NSE_2025-07-22_Annexure-9_Client-Terms.docx p.1"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.10",
+            "top3": [
+              "16_SEBI_2026-06_Trading-Software-and-2FA.pdf p.224",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.8",
+              "07_NSE_2025-07-22_Annexure-9_Client-Terms.docx p.1"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "16_SEBI_2026-06_Trading-Software-and-2FA.pdf p.224",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.8",
+              "07_NSE_2025-07-22_Annexure-9_Client-Terms.docx p.1"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.60",
+            "top3": [
+              "16_SEBI_2026-06_Trading-Software-and-2FA.pdf p.224",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.8",
+              "07_NSE_2025-07-22_Annexure-9_Client-Terms.docx p.1"
+            ]
+          },
+          {
+            "scenario_id": "s03",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.12",
+            "top3": [
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.65",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.3",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s03",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.4",
+            "top3": [
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.65",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.3",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s06",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.40",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3",
+              "16_SEBI_2026-06_Trading-Software-and-2FA.pdf p.54"
+            ]
+          },
+          {
+            "scenario_id": "s07",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.48",
+            "top3": [
+              "07_NSE_2025-07-22_Annexure-9_Client-Terms.docx p.1",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.61",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s08",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.15",
+            "top3": [
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.5"
+            ]
+          },
+          {
+            "scenario_id": "s10",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.60",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.5",
+              "08_NSE_2025-09-19_Corrigendum.pdf p.2",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.4"
+            ]
+          },
+          {
+            "scenario_id": "s10",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.60",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.5",
+              "08_NSE_2025-09-19_Corrigendum.pdf p.2",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.4"
+            ]
+          },
+          {
+            "scenario_id": "s11",
+            "expected": "03_NSE_2025-05-05_Implementation-Standards.pdf p.5",
+            "top3": [
+              "16_SEBI_2026-06_Trading-Software-and-2FA.pdf p.52",
+              "16_SEBI_2026-06_Trading-Software-and-2FA.pdf p.51",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.43"
+            ]
+          }
+        ]
+      },
+      "dense_only": {
+        "scenarios": 26,
+        "expected_citations": 123,
+        "recall_at_5": 0.4715,
+        "recall_at_10": 0.5528,
+        "recall_at_20": 0.6992,
+        "exact_page_recall_at_20": 0.6179,
+        "required_doc_recall_at_20": 0.8211,
+        "mrr": 0.6144,
+        "ndcg_at_10": 0.4649,
+        "supersession_current_recall_at_20": 1.0,
+        "avg_latency_ms": {
+          "bm25_ms": 0.0,
+          "dense_ms": 23.57,
+          "rrf_ms": 0.04,
+          "rerank_ms": 0.0,
+          "authority_ms": 0.02,
+          "total_ms": 23.66
+        },
+        "misses_count": 37,
+        "sample_misses": [
+          {
+            "scenario_id": "s01",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.10",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.3",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.6"
+            ]
+          },
+          {
+            "scenario_id": "s01",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.3",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.6"
+            ]
+          },
+          {
+            "scenario_id": "s01",
+            "expected": "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.2",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.3",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.6"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.10",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.4",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.3",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.4"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.4",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.3",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.4"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.60",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.4",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.3",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.4"
+            ]
+          },
+          {
+            "scenario_id": "s03",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.64",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.6",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.3",
+              "16_SEBI_2026-06_Trading-Software-and-2FA.pdf p.120"
+            ]
+          },
+          {
+            "scenario_id": "s03",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.4",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.6",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.3",
+              "16_SEBI_2026-06_Trading-Software-and-2FA.pdf p.120"
+            ]
+          },
+          {
+            "scenario_id": "s06",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.48",
+            "top3": [
+              "10_NSE_2025-04-29_Trading-Software-Circular.pdf p.33",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.40",
+              "08_NSE_2025-09-19_Corrigendum.pdf p.4"
+            ]
+          },
+          {
+            "scenario_id": "s06",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "10_NSE_2025-04-29_Trading-Software-Circular.pdf p.33",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.40",
+              "08_NSE_2025-09-19_Corrigendum.pdf p.4"
+            ]
+          },
+          {
+            "scenario_id": "s08",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.46",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s08",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.15",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s10",
+            "expected": "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.4",
+            "top3": [
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.60",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.60",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.13"
+            ]
+          },
+          {
+            "scenario_id": "s10",
+            "expected": "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.4",
+            "top3": [
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.60",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.60",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.13"
+            ]
+          },
+          {
+            "scenario_id": "s12",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.15",
+            "top3": [
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.2",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.46"
+            ]
+          }
+        ]
+      },
+      "hybrid_rrf": {
+        "scenarios": 26,
+        "expected_citations": 123,
+        "recall_at_5": 0.5122,
+        "recall_at_10": 0.626,
+        "recall_at_20": 0.7642,
+        "exact_page_recall_at_20": 0.6829,
+        "required_doc_recall_at_20": 0.9187,
+        "mrr": 0.568,
+        "ndcg_at_10": 0.4709,
+        "supersession_current_recall_at_20": 1.0,
+        "avg_latency_ms": {
+          "bm25_ms": 9.89,
+          "dense_ms": 24.21,
+          "rrf_ms": 0.08,
+          "rerank_ms": 0.0,
+          "authority_ms": 0.02,
+          "total_ms": 34.24
+        },
+        "misses_count": 29,
+        "sample_misses": [
+          {
+            "scenario_id": "s01",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.10",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.2",
+              "08_NSE_2025-09-19_Corrigendum.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s01",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.2",
+              "08_NSE_2025-09-19_Corrigendum.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+            "top3": [
+              "16_SEBI_2026-06_Trading-Software-and-2FA.pdf p.120",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.4",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.4"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.10",
+            "top3": [
+              "16_SEBI_2026-06_Trading-Software-and-2FA.pdf p.120",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.4",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.4"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "16_SEBI_2026-06_Trading-Software-and-2FA.pdf p.120",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.4",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.4"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.60",
+            "top3": [
+              "16_SEBI_2026-06_Trading-Software-and-2FA.pdf p.120",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.4",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.4"
+            ]
+          },
+          {
+            "scenario_id": "s03",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.4",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.3",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.3"
+            ]
+          },
+          {
+            "scenario_id": "s06",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.48",
+            "top3": [
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.40",
+              "10_NSE_2025-04-29_Trading-Software-Circular.pdf p.33",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3"
+            ]
+          },
+          {
+            "scenario_id": "s07",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.48",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.1",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.61"
+            ]
+          },
+          {
+            "scenario_id": "s08",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.46",
+            "top3": [
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s08",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.15",
+            "top3": [
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s14",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.1",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.1",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.4"
+            ]
+          },
+          {
+            "scenario_id": "s16",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.7",
+            "top3": [
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.2",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s17",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.64",
+            "top3": [
+              "16_SEBI_2026-06_Trading-Software-and-2FA.pdf p.83",
+              "16_SEBI_2026-06_Trading-Software-and-2FA.pdf p.227",
+              "16_SEBI_2026-06_Trading-Software-and-2FA.pdf p.50"
+            ]
+          },
+          {
+            "scenario_id": "s17",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.64",
+            "top3": [
+              "16_SEBI_2026-06_Trading-Software-and-2FA.pdf p.83",
+              "16_SEBI_2026-06_Trading-Software-and-2FA.pdf p.227",
+              "16_SEBI_2026-06_Trading-Software-and-2FA.pdf p.50"
+            ]
+          }
+        ]
+      },
+      "hybrid_rrf_authority": {
+        "scenarios": 26,
+        "expected_citations": 123,
+        "recall_at_5": 0.5122,
+        "recall_at_10": 0.6829,
+        "recall_at_20": 0.7642,
+        "exact_page_recall_at_20": 0.6748,
+        "required_doc_recall_at_20": 0.9187,
+        "mrr": 0.5743,
+        "ndcg_at_10": 0.5038,
+        "supersession_current_recall_at_20": 1.0,
+        "avg_latency_ms": {
+          "bm25_ms": 9.13,
+          "dense_ms": 24.55,
+          "rrf_ms": 0.08,
+          "rerank_ms": 0.0,
+          "authority_ms": 0.04,
+          "total_ms": 33.83
+        },
+        "misses_count": 29,
+        "sample_misses": [
+          {
+            "scenario_id": "s01",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.10",
+            "top3": [
+              "08_NSE_2025-09-19_Corrigendum.pdf p.2",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.2",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.41"
+            ]
+          },
+          {
+            "scenario_id": "s01",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "08_NSE_2025-09-19_Corrigendum.pdf p.2",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.2",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.41"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.4",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.1",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.4"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.10",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.4",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.1",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.4"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.4",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.1",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.4"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.60",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.4",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.1",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.4"
+            ]
+          },
+          {
+            "scenario_id": "s03",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.4",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.3",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.2",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.3"
+            ]
+          },
+          {
+            "scenario_id": "s06",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.48",
+            "top3": [
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.40",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3",
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.14"
+            ]
+          },
+          {
+            "scenario_id": "s07",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.48",
+            "top3": [
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.61",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.35",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.36"
+            ]
+          },
+          {
+            "scenario_id": "s08",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.15",
+            "top3": [
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.5"
+            ]
+          },
+          {
+            "scenario_id": "s12",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.15",
+            "top3": [
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.2",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.2",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s14",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.1",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.1",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.1",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.21"
+            ]
+          },
+          {
+            "scenario_id": "s16",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.7",
+            "top3": [
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.2",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s17",
+            "expected": "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+            "top3": [
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.22",
+              "08_NSE_2025-09-19_Corrigendum.pdf p.3",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.16"
+            ]
+          },
+          {
+            "scenario_id": "s17",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.64",
+            "top3": [
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.22",
+              "08_NSE_2025-09-19_Corrigendum.pdf p.3",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.16"
+            ]
+          }
+        ]
+      },
+      "hybrid_rrf_reranker": {
+        "scenarios": 26,
+        "expected_citations": 123,
+        "recall_at_5": 0.5285,
+        "recall_at_10": 0.6423,
+        "recall_at_20": 0.7724,
+        "exact_page_recall_at_20": 0.6829,
+        "required_doc_recall_at_20": 0.9187,
+        "mrr": 0.6391,
+        "ndcg_at_10": 0.479,
+        "supersession_current_recall_at_20": 1.0,
+        "avg_latency_ms": {
+          "bm25_ms": 11.5,
+          "dense_ms": 69.33,
+          "rrf_ms": 0.09,
+          "rerank_ms": 1504.03,
+          "authority_ms": 0.05,
+          "total_ms": 1585.04
+        },
+        "misses_count": 28,
+        "sample_misses": [
+          {
+            "scenario_id": "s01",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.10",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.2",
+              "08_NSE_2025-09-19_Corrigendum.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s01",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.2",
+              "08_NSE_2025-09-19_Corrigendum.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+            "top3": [
+              "16_SEBI_2026-06_Trading-Software-and-2FA.pdf p.120",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.4",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.4"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.10",
+            "top3": [
+              "16_SEBI_2026-06_Trading-Software-and-2FA.pdf p.120",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.4",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.4"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "16_SEBI_2026-06_Trading-Software-and-2FA.pdf p.120",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.4",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.4"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.60",
+            "top3": [
+              "16_SEBI_2026-06_Trading-Software-and-2FA.pdf p.120",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.4",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.4"
+            ]
+          },
+          {
+            "scenario_id": "s03",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.4",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.3",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.3"
+            ]
+          },
+          {
+            "scenario_id": "s06",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.48",
+            "top3": [
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.40",
+              "10_NSE_2025-04-29_Trading-Software-Circular.pdf p.33",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3"
+            ]
+          },
+          {
+            "scenario_id": "s07",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.48",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.1",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.61"
+            ]
+          },
+          {
+            "scenario_id": "s08",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.46",
+            "top3": [
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s08",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.15",
+            "top3": [
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s14",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.1",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.2",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s16",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.7",
+            "top3": [
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.2",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s17",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.64",
+            "top3": [
+              "16_SEBI_2026-06_Trading-Software-and-2FA.pdf p.83",
+              "16_SEBI_2026-06_Trading-Software-and-2FA.pdf p.227",
+              "16_SEBI_2026-06_Trading-Software-and-2FA.pdf p.50"
+            ]
+          },
+          {
+            "scenario_id": "s17",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.64",
+            "top3": [
+              "16_SEBI_2026-06_Trading-Software-and-2FA.pdf p.83",
+              "16_SEBI_2026-06_Trading-Software-and-2FA.pdf p.227",
+              "16_SEBI_2026-06_Trading-Software-and-2FA.pdf p.50"
+            ]
+          }
+        ]
+      },
+      "hybrid_rrf_reranker_authority": {
+        "scenarios": 26,
+        "expected_citations": 123,
+        "recall_at_5": 0.5528,
+        "recall_at_10": 0.6829,
+        "recall_at_20": 0.7642,
+        "exact_page_recall_at_20": 0.6748,
+        "required_doc_recall_at_20": 0.9187,
+        "mrr": 0.6834,
+        "ndcg_at_10": 0.5329,
+        "supersession_current_recall_at_20": 1.0,
+        "avg_latency_ms": {
+          "bm25_ms": 9.24,
+          "dense_ms": 105.01,
+          "rrf_ms": 0.1,
+          "rerank_ms": 1522.2,
+          "authority_ms": 0.08,
+          "total_ms": 1636.68
+        },
+        "misses_count": 29,
+        "sample_misses": [
+          {
+            "scenario_id": "s01",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.10",
+            "top3": [
+              "08_NSE_2025-09-19_Corrigendum.pdf p.2",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.2",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.41"
+            ]
+          },
+          {
+            "scenario_id": "s01",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "08_NSE_2025-09-19_Corrigendum.pdf p.2",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.2",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.41"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.4",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.1",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.4"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.10",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.4",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.1",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.4"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.4",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.1",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.4"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.60",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.4",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.1",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.4"
+            ]
+          },
+          {
+            "scenario_id": "s03",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.4",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.3",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.2",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.3"
+            ]
+          },
+          {
+            "scenario_id": "s06",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.48",
+            "top3": [
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.40",
+              "10_NSE_2025-04-29_Trading-Software-Circular.pdf p.33",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3"
+            ]
+          },
+          {
+            "scenario_id": "s07",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.48",
+            "top3": [
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.61",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.35",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.36"
+            ]
+          },
+          {
+            "scenario_id": "s08",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.15",
+            "top3": [
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.5"
+            ]
+          },
+          {
+            "scenario_id": "s12",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.15",
+            "top3": [
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.2",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.2",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s14",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.1",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.2",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s16",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.7",
+            "top3": [
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.2",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.2",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s17",
+            "expected": "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+            "top3": [
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.22",
+              "08_NSE_2025-09-19_Corrigendum.pdf p.3",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.16"
+            ]
+          },
+          {
+            "scenario_id": "s17",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.64",
+            "top3": [
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.22",
+              "08_NSE_2025-09-19_Corrigendum.pdf p.3",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.16"
+            ]
+          }
+        ]
+      }
+    },
+    "reworded_with_queries": {
+      "bm25_only": {
+        "scenarios": 26,
+        "expected_citations": 123,
+        "recall_at_5": 0.4797,
+        "recall_at_10": 0.6016,
+        "recall_at_20": 0.7398,
+        "exact_page_recall_at_20": 0.5935,
+        "required_doc_recall_at_20": 0.9431,
+        "mrr": 0.5715,
+        "ndcg_at_10": 0.4363,
+        "supersession_current_recall_at_20": 1.0,
+        "avg_latency_ms": {
+          "bm25_ms": 36.86,
+          "dense_ms": 0.0,
+          "rrf_ms": 0.17,
+          "rerank_ms": 0.0,
+          "authority_ms": 0.02,
+          "total_ms": 37.08
+        },
+        "misses_count": 32,
+        "sample_misses": [
+          {
+            "scenario_id": "s01",
+            "expected": "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.2",
+            "top3": [
+              "07_NSE_2025-07-22_Annexure-9_Client-Terms.docx p.1",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.42",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.6"
+            ]
+          },
+          {
+            "scenario_id": "s01",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.10",
+            "top3": [
+              "07_NSE_2025-07-22_Annexure-9_Client-Terms.docx p.1",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.42",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.6"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.5",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.52",
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.15"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.60",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.5",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.52",
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.15"
+            ]
+          },
+          {
+            "scenario_id": "s03",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.12",
+            "top3": [
+              "07_NSE_2025-07-22_Annexure-9_Client-Terms.docx p.1",
+              "16_SEBI_2026-06_Trading-Software-and-2FA.pdf p.120",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.3"
+            ]
+          },
+          {
+            "scenario_id": "s03",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.4",
+            "top3": [
+              "07_NSE_2025-07-22_Annexure-9_Client-Terms.docx p.1",
+              "16_SEBI_2026-06_Trading-Software-and-2FA.pdf p.120",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.3"
+            ]
+          },
+          {
+            "scenario_id": "s04",
+            "expected": "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.6",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.64",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.41"
+            ]
+          },
+          {
+            "scenario_id": "s04",
+            "expected": "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.2",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.6",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.64",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.41"
+            ]
+          },
+          {
+            "scenario_id": "s04",
+            "expected": "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.2",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.6",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.64",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.41"
+            ]
+          },
+          {
+            "scenario_id": "s06",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3",
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.1",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3"
+            ]
+          },
+          {
+            "scenario_id": "s10",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.60",
+            "top3": [
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.19",
+              "16_SEBI_2026-06_Trading-Software-and-2FA.pdf p.120",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.5"
+            ]
+          },
+          {
+            "scenario_id": "s10",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.60",
+            "top3": [
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.19",
+              "16_SEBI_2026-06_Trading-Software-and-2FA.pdf p.120",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.5"
+            ]
+          },
+          {
+            "scenario_id": "s14",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.1",
+            "top3": [
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.21",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s16",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.7",
+            "top3": [
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.2",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.47",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s17",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.64",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.5",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.5",
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.47"
+            ]
+          }
+        ]
+      },
+      "dense_only": {
+        "scenarios": 26,
+        "expected_citations": 123,
+        "recall_at_5": 0.3496,
+        "recall_at_10": 0.4634,
+        "recall_at_20": 0.7073,
+        "exact_page_recall_at_20": 0.5772,
+        "required_doc_recall_at_20": 0.8943,
+        "mrr": 0.4197,
+        "ndcg_at_10": 0.3663,
+        "supersession_current_recall_at_20": 1.0,
+        "avg_latency_ms": {
+          "bm25_ms": 0.0,
+          "dense_ms": 244.74,
+          "rrf_ms": 0.18,
+          "rerank_ms": 0.0,
+          "authority_ms": 0.02,
+          "total_ms": 244.97
+        },
+        "misses_count": 36,
+        "sample_misses": [
+          {
+            "scenario_id": "s02",
+            "expected": "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.4",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.2",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.5"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.10",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.4",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.2",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.5"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.4",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.2",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.5"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.60",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.4",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.2",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.5"
+            ]
+          },
+          {
+            "scenario_id": "s03",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.64",
+            "top3": [
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.2",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.46"
+            ]
+          },
+          {
+            "scenario_id": "s03",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.4",
+            "top3": [
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.2",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.46"
+            ]
+          },
+          {
+            "scenario_id": "s05",
+            "expected": "03_NSE_2025-05-05_Implementation-Standards.pdf p.2",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.2",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3"
+            ]
+          },
+          {
+            "scenario_id": "s05",
+            "expected": "03_NSE_2025-05-05_Implementation-Standards.pdf p.2",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.2",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3"
+            ]
+          },
+          {
+            "scenario_id": "s06",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.40",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.2",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.1",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s06",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.40",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.2",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.1",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s06",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.2",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.1",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s07",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.48",
+            "top3": [
+              "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.36",
+              "13_SEBI_RA-Regulations_as-of-2025-11-25.pdf p.17",
+              "14_SEBI_RA-Regulations_as-of-2026-10-10.pdf p.17"
+            ]
+          },
+          {
+            "scenario_id": "s08",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.15",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.3",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.2",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s12",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.15",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.2",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s14",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.1",
+            "top3": [
+              "16_SEBI_2026-06_Trading-Software-and-2FA.pdf p.31",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3",
+              "16_SEBI_2026-06_Trading-Software-and-2FA.pdf p.31"
+            ]
+          }
+        ]
+      },
+      "hybrid_rrf": {
+        "scenarios": 26,
+        "expected_citations": 123,
+        "recall_at_5": 0.4715,
+        "recall_at_10": 0.6667,
+        "recall_at_20": 0.8374,
+        "exact_page_recall_at_20": 0.7154,
+        "required_doc_recall_at_20": 0.9593,
+        "mrr": 0.6549,
+        "ndcg_at_10": 0.554,
+        "supersession_current_recall_at_20": 1.0,
+        "avg_latency_ms": {
+          "bm25_ms": 44.79,
+          "dense_ms": 253.15,
+          "rrf_ms": 0.31,
+          "rerank_ms": 0.0,
+          "authority_ms": 0.02,
+          "total_ms": 298.31
+        },
+        "misses_count": 20,
+        "sample_misses": [
+          {
+            "scenario_id": "s01",
+            "expected": "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.2",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.6",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.6",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.10",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.5",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.52"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.5",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.52"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.60",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.5",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.52"
+            ]
+          },
+          {
+            "scenario_id": "s03",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.12",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.3",
+              "16_SEBI_2026-06_Trading-Software-and-2FA.pdf p.120",
+              "07_NSE_2025-07-22_Annexure-9_Client-Terms.docx p.1"
+            ]
+          },
+          {
+            "scenario_id": "s03",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.4",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.3",
+              "16_SEBI_2026-06_Trading-Software-and-2FA.pdf p.120",
+              "07_NSE_2025-07-22_Annexure-9_Client-Terms.docx p.1"
+            ]
+          },
+          {
+            "scenario_id": "s06",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.1",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s14",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.1",
+            "top3": [
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.21",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3",
+              "16_SEBI_2026-06_Trading-Software-and-2FA.pdf p.31"
+            ]
+          },
+          {
+            "scenario_id": "s16",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.7",
+            "top3": [
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.2",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.2",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s17",
+            "expected": "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.5",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.5",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.16"
+            ]
+          },
+          {
+            "scenario_id": "s17",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.64",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.5",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.5",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.16"
+            ]
+          },
+          {
+            "scenario_id": "s17",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.64",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.5",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.5",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.16"
+            ]
+          },
+          {
+            "scenario_id": "s18",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.4",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.4",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.5",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s18",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.10",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.4",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.5",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s18",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.21",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.4",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.5",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1"
+            ]
+          }
+        ]
+      },
+      "hybrid_rrf_authority": {
+        "scenarios": 26,
+        "expected_citations": 123,
+        "recall_at_5": 0.5447,
+        "recall_at_10": 0.6423,
+        "recall_at_20": 0.8537,
+        "exact_page_recall_at_20": 0.7317,
+        "required_doc_recall_at_20": 0.9756,
+        "mrr": 0.6778,
+        "ndcg_at_10": 0.6026,
+        "supersession_current_recall_at_20": 1.0,
+        "avg_latency_ms": {
+          "bm25_ms": 42.82,
+          "dense_ms": 246.27,
+          "rrf_ms": 0.31,
+          "rerank_ms": 0.0,
+          "authority_ms": 0.04,
+          "total_ms": 289.49
+        },
+        "misses_count": 18,
+        "sample_misses": [
+          {
+            "scenario_id": "s02",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.10",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.5",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.1",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.5",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.1",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.60",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.5",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.1",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s03",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.12",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.3",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.2",
+              "07_NSE_2025-07-22_Annexure-9_Client-Terms.docx p.1"
+            ]
+          },
+          {
+            "scenario_id": "s03",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.4",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.3",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.2",
+              "07_NSE_2025-07-22_Annexure-9_Client-Terms.docx p.1"
+            ]
+          },
+          {
+            "scenario_id": "s06",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.1",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s14",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.1",
+            "top3": [
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.21",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s16",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.7",
+            "top3": [
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.2",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.2",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s17",
+            "expected": "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.5",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.43",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s17",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.64",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.5",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.43",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s17",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.64",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.5",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.43",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s18",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.4",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.4",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.40",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s18",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.10",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.4",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.40",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s18",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.21",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.4",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.40",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s20",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.52",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.2",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.1",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.48"
+            ]
+          }
+        ]
+      },
+      "hybrid_rrf_reranker": {
+        "scenarios": 26,
+        "expected_citations": 123,
+        "recall_at_5": 0.5203,
+        "recall_at_10": 0.6911,
+        "recall_at_20": 0.8374,
+        "exact_page_recall_at_20": 0.7154,
+        "required_doc_recall_at_20": 0.9593,
+        "mrr": 0.6877,
+        "ndcg_at_10": 0.5779,
+        "supersession_current_recall_at_20": 1.0,
+        "avg_latency_ms": {
+          "bm25_ms": 45.3,
+          "dense_ms": 575.65,
+          "rrf_ms": 0.34,
+          "rerank_ms": 1427.45,
+          "authority_ms": 0.05,
+          "total_ms": 2048.84
+        },
+        "misses_count": 20,
+        "sample_misses": [
+          {
+            "scenario_id": "s01",
+            "expected": "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.2",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.6",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.6",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.10",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.5",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.52"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.5",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.52"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.60",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.5",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.52"
+            ]
+          },
+          {
+            "scenario_id": "s03",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.12",
+            "top3": [
+              "16_SEBI_2026-06_Trading-Software-and-2FA.pdf p.120",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.3",
+              "07_NSE_2025-07-22_Annexure-9_Client-Terms.docx p.1"
+            ]
+          },
+          {
+            "scenario_id": "s03",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.4",
+            "top3": [
+              "16_SEBI_2026-06_Trading-Software-and-2FA.pdf p.120",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.3",
+              "07_NSE_2025-07-22_Annexure-9_Client-Terms.docx p.1"
+            ]
+          },
+          {
+            "scenario_id": "s06",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "10_NSE_2025-04-29_Trading-Software-Circular.pdf p.33",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.40",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3"
+            ]
+          },
+          {
+            "scenario_id": "s14",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.1",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.2",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.21"
+            ]
+          },
+          {
+            "scenario_id": "s16",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.7",
+            "top3": [
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.2",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.2",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s17",
+            "expected": "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.5",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.5",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.16"
+            ]
+          },
+          {
+            "scenario_id": "s17",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.64",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.5",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.5",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.16"
+            ]
+          },
+          {
+            "scenario_id": "s17",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.64",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.5",
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.5",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.16"
+            ]
+          },
+          {
+            "scenario_id": "s18",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.4",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.4",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.5"
+            ]
+          },
+          {
+            "scenario_id": "s18",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.10",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.4",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.5"
+            ]
+          },
+          {
+            "scenario_id": "s18",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.21",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.4",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.5"
+            ]
+          }
+        ]
+      },
+      "hybrid_rrf_reranker_authority": {
+        "scenarios": 26,
+        "expected_citations": 123,
+        "recall_at_5": 0.561,
+        "recall_at_10": 0.6911,
+        "recall_at_20": 0.8537,
+        "exact_page_recall_at_20": 0.7317,
+        "required_doc_recall_at_20": 0.9756,
+        "mrr": 0.7354,
+        "ndcg_at_10": 0.6293,
+        "supersession_current_recall_at_20": 1.0,
+        "avg_latency_ms": {
+          "bm25_ms": 41.47,
+          "dense_ms": 404.97,
+          "rrf_ms": 0.3,
+          "rerank_ms": 1401.62,
+          "authority_ms": 0.08,
+          "total_ms": 1848.49
+        },
+        "misses_count": 18,
+        "sample_misses": [
+          {
+            "scenario_id": "s02",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.10",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.5",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.1",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.5",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.1",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s02",
+            "expected": "15_SEBI_2026-02-06_RA-Master-Circular.pdf p.60",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.5",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.1",
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s03",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.12",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.3",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.2",
+              "07_NSE_2025-07-22_Annexure-9_Client-Terms.docx p.1"
+            ]
+          },
+          {
+            "scenario_id": "s03",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.4",
+            "top3": [
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.3",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.2",
+              "07_NSE_2025-07-22_Annexure-9_Client-Terms.docx p.1"
+            ]
+          },
+          {
+            "scenario_id": "s06",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.11",
+            "top3": [
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.40",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s14",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.1",
+            "top3": [
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.2",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s16",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.7",
+            "top3": [
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.2",
+              "02_SEBI_2025-09-30_Glide-Path.pdf p.2",
+              "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s17",
+            "expected": "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.2",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.5",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.43",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s17",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.64",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.5",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.43",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s17",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.64",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.5",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.43",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1"
+            ]
+          },
+          {
+            "scenario_id": "s18",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.4",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.4",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.40",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s18",
+            "expected": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.10",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.4",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.40",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s18",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.21",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.4",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.40",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.2"
+            ]
+          },
+          {
+            "scenario_id": "s20",
+            "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.52",
+            "top3": [
+              "03_NSE_2025-05-05_Implementation-Standards.pdf p.3",
+              "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.42",
+              "12_NSE_2026-11-20_Static-IP-Undertaking.pdf p.1"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

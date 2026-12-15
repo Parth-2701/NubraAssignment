@@ -18,6 +18,7 @@ log = logging.getLogger("compliance_planner")
 
 PIPELINE_STEPS: tuple[str, ...] = ("decompose", "draft", "verify")
 DEFAULT_EMBEDDING_MODEL = "BAAI/bge-base-en-v1.5"
+DEFAULT_RERANKER_MODEL = "Xenova/ms-marco-MiniLM-L-6-v2"
 
 GLOBAL_HARD_CAP_USD = 5.00
 OPTIMIZER_MAX_BUDGET_USD = 2.75
@@ -171,6 +172,10 @@ class Settings(BaseModel):
     max_retries: int = 3
     max_queue_wait_s: float = 10.0
     retrieval_k: int = 20
+    rrf_k: int = 60
+    rerank_candidates: int = 50
+    reranker_enabled: bool = False
+    reranker_model: str = DEFAULT_RERANKER_MODEL
     refine_open_questions: bool = False
     embedding_model: str = ""
     embedding_cache_dir: Path = ROOT / "data" / "models"
@@ -202,6 +207,10 @@ class Settings(BaseModel):
             max_retries=int(e("MAX_RETRIES", "3")),
             max_queue_wait_s=float(e("MAX_QUEUE_WAIT_S", "10")),
             retrieval_k=int(e("RETRIEVAL_K", "20")),
+            rrf_k=int(e("RRF_K", "60")),
+            rerank_candidates=int(e("RERANK_CANDIDATES", "40")),
+            reranker_enabled=e("RERANKER_ENABLED", "1").strip().lower() in {"1", "true", "yes"},
+            reranker_model=e("RERANKER_MODEL", DEFAULT_RERANKER_MODEL).strip(),
             embedding_model=e("EMBEDDING_MODEL", DEFAULT_EMBEDDING_MODEL).strip(),
             embedding_cache_dir=Path(e("EMBEDDING_CACHE_DIR", ROOT / "data" / "models")),
             refine_open_questions=e("REFINE_OPEN_QUESTIONS", "0").strip().lower() not in {"0", "false", "no"},

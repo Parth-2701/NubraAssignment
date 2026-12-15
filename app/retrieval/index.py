@@ -1,12 +1,15 @@
 from __future__ import annotations
 
 import json
+import logging
+import math
 import re
+import time
 import unicodedata
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import numpy as np
 from rank_bm25 import BM25Okapi
@@ -15,15 +18,20 @@ from app.config import get_settings
 from app.ingest.build import DOCUMENTS_DIR, build_index_data
 from app.retrieval.embeddings import Embedder, load_or_build_vectors, passage_text
 from app.retrieval.registry import DocMeta, load_registry, registry_from_dict
+from app.retrieval.rerank import Reranker
+
+log = logging.getLogger("compliance_planner.retrieval")
 
 RRF_K = 60
 RESULTS_PER_QUERY = 50
+RERANK_CANDIDATES = 50
 MAX_PER_DOCUMENT = 6
 DENSE_SCENARIO_WEIGHT = 1.0
 DENSE_QUERY_WEIGHT = 0.5
 MIN_QUOTE_CHARS = 15
-STATUS_WEIGHTS = {"in_force": 1.0, "amended": 0.85, "uncertain": 0.6, "superseded": 0.5, "future": 0.0}
+STATUS_WEIGHTS = {"in_force": 1.0, "amended": 0.95, "uncertain": 0.6, "superseded": 0.45, "future": 0.0}
 AUTHORITY_WEIGHTS = {1: 1.06, 2: 1.0, 3: 0.96, 4: 0.85}
+COMPOUND_ID_RE = re.compile(r"[a-z0-9]+(?:[./][a-z0-9]+)+")
 STOPWORDS = frozenset(
     "a an and are as at be by for from has have in is it its of on or that the this to was were will with"
     " shall may any such which who whom".split()
@@ -34,8 +42,10 @@ TOKEN_EXPANSIONS = {
     "2fa": ["two", "factor", "authentication"],
     "mfa": ["two", "factor", "authentication"],
     "ops": ["ops", "order", "per", "second"],
+    "tops": ["tops", "threshold", "order", "per", "second"],
     "ra": ["ra", "research", "analyst"],
     "ras": ["ra", "research", "analyst"],
+    "tm": ["tm", "trading", "member", "broker"],
     "fintech": ["fintech", "algo", "provider", "vendor"],
     "startup": ["startup", "algo", "provider", "vendor"],
     "platform": ["platform", "algo", "provider", "vendor"],
@@ -80,7 +90,23 @@ class Chunk:
     section_locator: str = ""
 
 
+@dataclass
+class RetrievalTrace:
+    bm25_ms: float = 0.0
+    dense_ms: float = 0.0
+    rrf_ms: float = 0.0
+    rerank_ms: float = 0.0
+    authority_ms: float = 0.0
+    total_ms: float = 0.0
+    candidates_considered: int = 0
+    reranker_used: bool = False
+    reranker_error: str = ""
+    chunks: list[Chunk] = field(default_factory=list)
+
+
 def stem(token: str) -> str:
+    if token.isdigit():
+        return token
     if len(token) > 5 and token.endswith("ing"):
         token = token[:-3]
     elif len(token) > 4 and token.endswith("ed"):
@@ -95,11 +121,15 @@ def stem(token: str) -> str:
 
 
 def tokenize(text: str) -> list[str]:
+    lowered = text.lower()
     tokens: list[str] = []
-    for word in re.findall(r"[a-z0-9]+", text.lower()):
+    for word in re.findall(r"[a-z0-9]+", lowered):
         if word in STOPWORDS:
             continue
         tokens.extend(stem(part) for part in TOKEN_EXPANSIONS.get(word, [word]))
+    for compound in COMPOUND_ID_RE.findall(lowered):
+        if len(compound) >= 3 and compound not in tokens:
+            tokens.append(compound)
     return tokens
 
 
@@ -107,9 +137,17 @@ def normalize_for_match(text: str) -> str:
     return re.sub(r"[\W_]+", "", unicodedata.normalize("NFKC", text).casefold())
 
 
-def add_ranking(fused: dict[int, float], ranked: list[int], weight: float) -> None:
+def add_ranking(fused: dict[int, float], ranked: list[int], weight: float, rrf_k: int = RRF_K) -> None:
     for rank, position in enumerate(ranked):
-        fused[position] += weight / (RRF_K + rank + 1)
+        fused[position] += weight / (rrf_k + rank + 1)
+
+
+def _sigmoid(x: float) -> float:
+    if x >= 0:
+        z = math.exp(-min(x, 60.0))
+        return 1.0 / (1.0 + z)
+    z = math.exp(max(x, -60.0))
+    return z / (1.0 + z)
 
 
 class Retriever:
@@ -121,6 +159,10 @@ class Retriever:
         vectors: np.ndarray | None = None,
         *,
         as_of_date: str = "",
+        reranker: Reranker | None = None,
+        reranker_status: str = "disabled",
+        rrf_k: int = RRF_K,
+        rerank_candidates: int = RERANK_CANDIDATES,
     ) -> None:
         self._registry = registry if registry is not None else registry_from_dict(data.get("registry", {}))
         self._as_of_date = as_of_date
@@ -136,6 +178,10 @@ class Retriever:
         self._bm25 = BM25Okapi([tokenize(chunk.text) or ["_"] for chunk in self._chunks]) if self._chunks else None
         self._embedder = embedder
         self._vectors = vectors
+        self._reranker = reranker
+        self._reranker_status = reranker_status
+        self._rrf_k = rrf_k
+        self._rerank_candidates = rerank_candidates
 
     @classmethod
     def load(
@@ -145,6 +191,10 @@ class Retriever:
         documents_dir: Path = DOCUMENTS_DIR,
         embedder: Embedder | None = None,
         as_of_date: str | None = None,
+        reranker: Reranker | None = None,
+        reranker_status: str = "disabled",
+        rrf_k: int | None = None,
+        rerank_candidates: int | None = None,
     ) -> "Retriever":
         settings = get_settings()
         if registry_path is None:
@@ -155,7 +205,15 @@ class Retriever:
         else:
             data = build_index_data(documents_dir, registry_path)
         registry = load_registry(registry_path, documents_dir) if registry_path.exists() else None
-        retriever = cls(data, registry, as_of_date=effective_date)
+        retriever = cls(
+            data,
+            registry,
+            as_of_date=effective_date,
+            reranker=reranker,
+            reranker_status=reranker_status,
+            rrf_k=settings.rrf_k if rrf_k is None else rrf_k,
+            rerank_candidates=settings.rerank_candidates if rerank_candidates is None else rerank_candidates,
+        )
         if embedder is not None:
             texts = [passage_text(c.title, c.text) for c in retriever.chunks]
             retriever.attach_dense(embedder, load_or_build_vectors(embedder, texts, path))
@@ -165,9 +223,17 @@ class Retriever:
         self._embedder = embedder
         self._vectors = vectors
 
+    def attach_reranker(self, reranker: Reranker | None, status: str = "enabled") -> None:
+        self._reranker = reranker
+        self._reranker_status = status if reranker is not None else "disabled"
+
     @property
     def hybrid(self) -> bool:
         return self._embedder is not None and self._vectors is not None
+
+    @property
+    def reranker_status(self) -> str:
+        return self._reranker_status
 
     @property
     def as_of_date(self) -> str:
@@ -221,29 +287,97 @@ class Retriever:
         return list(self._bm25.get_scores(tokens))
 
     def search(self, queries: list[str], k: int) -> list[Chunk]:
-        queries = [q for q in queries if q.strip()]
-        fused: dict[int, float] = defaultdict(float)
-        for query in queries:
-            scores = self._scores(query)
-            ranked = sorted((p for p, s in enumerate(scores) if s > 0), key=lambda p: -scores[p])
-            add_ranking(fused, ranked[:RESULTS_PER_QUERY], 1.0)
-        if self.hybrid and queries:
-            for index, ranked in enumerate(self._dense_rankings(queries)):
-                add_ranking(fused, ranked, DENSE_SCENARIO_WEIGHT if index == 0 else DENSE_QUERY_WEIGHT)
+        return self.search_with_trace(queries, k).chunks
 
-        weighted: dict[int, float] = {}
+    def search_with_trace(
+        self,
+        queries: list[str],
+        k: int,
+        *,
+        mode: Literal["auto", "bm25", "dense", "hybrid"] = "auto",
+        use_reranker: bool = True,
+        use_authority: bool = True,
+        rerank_pool: int | None = None,
+        rrf_k: int | None = None,
+    ) -> RetrievalTrace:
+        t_start = time.perf_counter()
+        trace = RetrievalTrace()
+        clean_queries = [q for q in queries if q.strip()]
+        if not clean_queries or not self._chunks:
+            return trace
+
+        effective_mode = ("hybrid" if self.hybrid else "bm25") if mode == "auto" else mode
+        if effective_mode in ("dense", "hybrid") and not self.hybrid:
+            effective_mode = "bm25"
+
+        k_rrf = self._rrf_k if rrf_k is None else rrf_k
+        pool_limit = max(k, self._rerank_candidates if rerank_pool is None else rerank_pool)
+        fused: dict[int, float] = defaultdict(float)
+
+        if effective_mode in ("bm25", "hybrid"):
+            t0 = time.perf_counter()
+            for query in clean_queries:
+                scores = self._scores(query)
+                ranked = sorted((p for p, s in enumerate(scores) if s > 0), key=lambda p: -scores[p])
+                add_ranking(fused, ranked[:RESULTS_PER_QUERY], 1.0, rrf_k=k_rrf)
+            trace.bm25_ms = round((time.perf_counter() - t0) * 1000, 3)
+
+        if effective_mode in ("dense", "hybrid") and self.hybrid:
+            t0 = time.perf_counter()
+            for index, ranked in enumerate(self._dense_rankings(clean_queries)):
+                weight = 1.0 if effective_mode == "dense" else (DENSE_SCENARIO_WEIGHT if index == 0 else DENSE_QUERY_WEIGHT)
+                add_ranking(fused, ranked, weight, rrf_k=k_rrf)
+            trace.dense_ms = round((time.perf_counter() - t0) * 1000, 3)
+
+        t0 = time.perf_counter()
+        eligible_scores: dict[int, float] = {}
         for position, score in fused.items():
-            chunk = self._chunks[position]
-            eff_status = self.effective_status(chunk.document)
-            if eff_status == "future":
+            eff_status = self.effective_status(self._chunks[position].document)
+            if use_authority and eff_status == "future":
                 continue
-            status_w = STATUS_WEIGHTS.get(eff_status, 1.0)
-            auth_w = AUTHORITY_WEIGHTS.get(chunk.authority_tier, 1.0)
-            weighted[position] = score * status_w * auth_w
+            eligible_scores[position] = score
+        candidates = sorted(eligible_scores, key=lambda p: -eligible_scores[p])[:pool_limit]
+        trace.candidates_considered = len(candidates)
+        trace.rrf_ms = round((time.perf_counter() - t0) * 1000, 3)
+
+        candidate_scores: dict[int, float] = {p: eligible_scores[p] for p in candidates}
+        if use_reranker and self._reranker is not None and candidates:
+            t0 = time.perf_counter()
+            try:
+                passages = [passage_text(self._chunks[p].title, self._chunks[p].text) for p in candidates]
+                raw_scores = self._reranker.score(clean_queries[0], passages)
+                max_rrf = max(candidate_scores.values()) or 1.0
+                for pos, r_score in zip(candidates, raw_scores):
+                    norm_rrf = candidate_scores[pos] / max_rrf
+                    norm_rerank = _sigmoid(r_score)
+                    candidate_scores[pos] = 0.65 * norm_rerank + 0.35 * norm_rrf
+                trace.reranker_used = True
+            except Exception as exc:
+                trace.reranker_error = str(exc)
+                log.warning("reranker scoring failed (%s); using RRF scores", exc)
+            trace.rerank_ms = round((time.perf_counter() - t0) * 1000, 3)
+
+        t0 = time.perf_counter()
+        final_scores: dict[int, float] = {}
+        for pos, score in candidate_scores.items():
+            chunk = self._chunks[pos]
+            if use_authority:
+                eff_status = self.effective_status(chunk.document)
+                status_w = STATUS_WEIGHTS.get(eff_status, 1.0)
+                auth_w = AUTHORITY_WEIGHTS.get(chunk.authority_tier, 1.0)
+                final_scores[pos] = score * status_w * auth_w
+            else:
+                final_scores[pos] = score
 
         results: list[Chunk] = []
         per_document: dict[str, int] = defaultdict(int)
-        for position in sorted(weighted, key=lambda p: -weighted[p]):
+        for position in sorted(
+            final_scores,
+            key=lambda p: (
+                (self.effective_status(self._chunks[p].document) == "superseded") if use_authority else False,
+                -final_scores[p],
+            ),
+        ):
             chunk = self._chunks[position]
             if per_document[chunk.document] >= MAX_PER_DOCUMENT:
                 continue
@@ -251,7 +385,10 @@ class Retriever:
             results.append(chunk)
             if len(results) >= k:
                 break
-        return results
+        trace.authority_ms = round((time.perf_counter() - t0) * 1000, 3)
+        trace.total_ms = round((time.perf_counter() - t_start) * 1000, 3)
+        trace.chunks = results
+        return trace
 
     def _dense_rankings(self, queries: list[str]) -> list[list[int]]:
         similarities = self._embedder.queries(queries) @ self._vectors.T

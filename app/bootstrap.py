@@ -9,6 +9,7 @@ from app.llm.gateway import LLMGateway
 from app.pipeline.planner import Planner
 from app.retrieval.embeddings import make_embedder
 from app.retrieval.index import Retriever
+from app.retrieval.rerank import make_reranker
 
 
 @dataclass
@@ -37,7 +38,13 @@ def build_offline_stack(settings: Settings, models_path=None, transport=None) ->
         names = ", ".join(sorted({m.api_key_env for m in models.models}))
         raise SystemExit(f"no usable models: set at least one of these environment variables: {names}")
     gateway = CachingGateway(raw_gateway)
-    retriever = Retriever.load(settings.index_path, embedder=make_embedder(settings))
+    reranker, reranker_status = make_reranker(settings)
+    retriever = Retriever.load(
+        settings.index_path,
+        embedder=make_embedder(settings),
+        reranker=reranker,
+        reranker_status=reranker_status,
+    )
     planner = Planner(gateway, retriever, settings)
     judge = Judge(gateway, retriever, judge_chain(models, available))
     return OfflineStack(models, available, gateway, planner, judge)

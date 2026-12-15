@@ -20,6 +20,7 @@ from app.llm.gateway import LLMGateway
 from app.pipeline.planner import Planner
 from app.retrieval.embeddings import make_embedder
 from app.retrieval.index import Retriever
+from app.retrieval.rerank import make_reranker
 from app.schemas import PlanRequest, PlanResponse
 
 log = logging.getLogger("compliance_planner")
@@ -41,7 +42,13 @@ def build_container(settings: Settings, transport=None) -> Container:
     selected = load_selected(settings.selected_config, models)
     ledger = BudgetLedger(settings.total_budget_usd, settings.ledger_path, stage="serve")
     gateway = LLMGateway(models, settings, transport=transport)
-    retriever = Retriever.load(settings.index_path, embedder=make_embedder(settings))
+    reranker, reranker_status = make_reranker(settings)
+    retriever = Retriever.load(
+        settings.index_path,
+        embedder=make_embedder(settings),
+        reranker=reranker,
+        reranker_status=reranker_status,
+    )
     idem_path = (
         settings.ledger_path.with_name("idempotency.db")
         if settings.ledger_path.parent != settings.idempotency_db_path.parent
@@ -158,6 +165,7 @@ def create_app(container: Container | None = None) -> FastAPI:
             "models": [m.id for m in c.models.models],
             "selected": c.selected.steps,
             "retrieval": "hybrid" if c.planner.retriever.hybrid else "keyword",
+            "reranker": c.planner.retriever.reranker_status,
         }
 
     @app.get("/readyz")
