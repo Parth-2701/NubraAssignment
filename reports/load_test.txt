@@ -1,0 +1,61 @@
+# Load test: 25 parallel requests, real free-tier models (docker compose, REQUEST_TIMEOUT_S=900)
+
+requests: 25 in parallel, wall time 132.8s
+status: {'200': 25}
+latency p50 73604 ms, p95 131443 ms
+cost reported by responses $0.050914; ledger delta $0.050914; match=True
+
+## /v1/usage after the run
+{
+    "ledger": {
+        "total_budget_usd": 10.0,
+        "spent_usd": 0.050913915,
+        "reserved_usd": 0.0,
+        "remaining_usd": 9.949086085,
+        "input_tokens": 241464,
+        "output_tokens": 57800,
+        "calls": 78
+    },
+    "models": {
+        "gemini-flash-lite": {
+            "calls": 40,
+            "failures": 5,
+            "retries": 5,
+            "fallbacks": 0,
+            "breaker": "closed",
+            "last_error": "gemini-flash-lite: HTTP 503: [{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n]"
+        },
+        "gemini-31-flash-lite": {
+            "calls": 30,
+            "failures": 1,
+            "retries": 1,
+            "fallbacks": 0,
+            "breaker": "closed",
+            "last_error": "gemini-31-flash-lite: HTTP 429: [{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ais"
+        },
+        "groq-gpt-oss-20b": {
+            "calls": 7,
+            "failures": 0,
+            "retries": 0,
+            "fallbacks": 0,
+            "breaker": "closed",
+            "last_error": ""
+        },
+        "groq-gpt-oss-120b": {
+            "calls": 7,
+            "failures": 0,
+            "retries": 0,
+            "fallbacks": 0,
+            "breaker": "closed",
+            "last_error": ""
+        },
+        "claude-haiku": {
+            "calls": 0,
+            "failures": 0,
+            "retries": 0,
+            "fallbacks": 0,
+            "breaker": "closed",
+            "last_error": ""
+        }
+    }
+}

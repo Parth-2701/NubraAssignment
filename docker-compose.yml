@@ -1,0 +1,23 @@
+services:
+  planner:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      LEDGER_PATH: /srv/state/ledger.json
+      REQUEST_TIMEOUT_S: ${REQUEST_TIMEOUT_S:-180}
+    volumes:
+      - ./config:/srv/config
+      - ./reports:/srv/reports
+      - planner-state:/srv/state
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  planner-state:

@@ -1,0 +1,48 @@
+judge: gemini-31-flash-lite
+
+models:
+  - id: gemini-flash-lite
+    api: openai
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai
+    api_key_env: GEMINI_API_KEY
+    model: gemini-3.5-flash-lite
+    price_per_million_tokens: {input: 0.10, output: 0.40}
+    limits: {requests_per_minute: 15, tokens_per_minute: 250000}
+    timeout_s: 120
+
+  - id: gemini-31-flash-lite
+    api: openai
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai
+    api_key_env: GEMINI_API_KEY
+    model: gemini-3.1-flash-lite
+    price_per_million_tokens: {input: 0.12, output: 0.45}
+    limits: {requests_per_minute: 15, tokens_per_minute: 250000}
+    timeout_s: 120
+
+  - id: groq-gpt-oss-20b
+    api: openai
+    base_url: https://api.groq.com/openai/v1
+    api_key_env: GROQ_API_KEY
+    model: openai/gpt-oss-20b
+    price_per_million_tokens: {input: 0.075, output: 0.30}
+    limits: {requests_per_minute: 30, tokens_per_minute: 8000}
+    timeout_s: 90
+    extra_body: {reasoning_effort: low}
+
+  - id: groq-gpt-oss-120b
+    api: openai
+    base_url: https://api.groq.com/openai/v1
+    api_key_env: GROQ_API_KEY
+    model: openai/gpt-oss-120b
+    price_per_million_tokens: {input: 0.15, output: 0.60}
+    limits: {requests_per_minute: 30, tokens_per_minute: 8000}
+    timeout_s: 90
+    extra_body: {reasoning_effort: low}
+
+  - id: claude-haiku
+    api: anthropic
+    base_url: https://api.anthropic.com
+    api_key_env: ANTHROPIC_API_KEY
+    model: claude-haiku-5-5
+    price_per_million_tokens: {input: 1.00, output: 5.00}
+    limits: {requests_per_minute: 50, tokens_per_minute: 50000}

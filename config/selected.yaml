@@ -1,0 +1,27 @@
+steps:
+  decompose: groq-gpt-oss-20b
+  draft: gemini-31-flash-lite
+  verify: gemini-flash-lite
+fallbacks:
+  decompose:
+  - gemini-31-flash-lite
+  - groq-gpt-oss-120b
+  - gemini-flash-lite
+  draft:
+  - groq-gpt-oss-120b
+  - gemini-flash-lite
+  - groq-gpt-oss-20b
+  verify:
+  - groq-gpt-oss-120b
+  - gemini-31-flash-lite
+  - groq-gpt-oss-20b
+optimized:
+  date: '2026-12-15'
+  min_quality: 0.6
+  meets_quality_bar: true
+  quality: 0.6952
+  hallucination_rate: 0.0061
+  cost_per_answer_usd: 0.0018
+  search_spend_usd: 0.090939
+  cache_hits: 62
+  cache_saved_usd: 0.031251

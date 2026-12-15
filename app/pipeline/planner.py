@@ -1,0 +1,276 @@
+from __future__ import annotations
+
+import time
+from dataclasses import dataclass, field
+from typing import Any
+
+from app.config import SelectedFile, Settings
+from app.errors import AllModelsFailedError, OutputParseError, ProviderError
+from app.llm.budget import RequestBudget
+from app.llm.gateway import LLMGateway
+from app.llm.types import LLMResult, Message
+from app.pipeline import steps
+from app.retrieval.index import Chunk, Retriever
+from app.schemas import Citation, ModelUse, NotAllowed, OpenQuestion, PlanResponse, PlanStep, Usage
+
+MAX_PASSAGE_CHARS = 1800
+QUESTION_PASSAGES = 3
+MAX_REFINE_PASSAGES = 6
+
+
+def prefer(assignment: SelectedFile, step: str, model: str) -> SelectedFile:
+    rest = [m for m in assignment.chain(step) if m != model]
+    return SelectedFile(steps={**assignment.steps, step: model}, fallbacks={**assignment.fallbacks, step: rest})
+
+
+def rotate(assignment: SelectedFile, step: str, failed_model: str) -> SelectedFile:
+    others = [m for m in assignment.chain(step) if m != failed_model]
+    chain = [*others, failed_model]
+    return SelectedFile(
+        steps={**assignment.steps, step: chain[0]},
+        fallbacks={**assignment.fallbacks, step: chain[1:]},
+    )
+
+
+@dataclass
+class PlanTrace:
+    queries: list[str] = field(default_factory=list)
+    passages: list[str] = field(default_factory=list)
+    dropped_citations: list[dict[str, Any]] = field(default_factory=list)
+    dropped_claims: list[dict[str, Any]] = field(default_factory=list)
+    repaired_pages: int = 0
+    warnings: list[str] = field(default_factory=list)
+
+
+class Planner:
+    def __init__(self, gateway: LLMGateway, retriever: Retriever, settings: Settings):
+        self.gateway = gateway
+        self.retriever = retriever
+        self.settings = settings
+
+    async def plan(
+        self,
+        scenario: str,
+        assignment: SelectedFile,
+        budget: RequestBudget,
+        trace: PlanTrace | None = None,
+    ) -> PlanResponse:
+        trace = trace or PlanTrace()
+        started = time.perf_counter()
+        models_used: list[ModelUse] = []
+
+        decomposition = await self._decompose(scenario, assignment, budget, models_used)
+        trace.queries = [scenario, *decomposition.queries]
+
+        passages = self._retrieve(trace.queries)
+        trace.passages = [c.id for c in passages]
+        by_id = {c.id: c for c in passages}
+
+        draft = await self._draft(scenario, decomposition, passages, assignment, budget, models_used)
+        plan, not_allowed = self._check_citations(draft, by_id, trace)
+        claims_dropped = bool(draft["plan"] or draft["not_allowed"])
+        if not plan and not not_allowed and (claims_dropped or not draft["open_questions"]):
+            trace.warnings.append(f"draft by {models_used[-1].model} had no grounded claims; retrying with next model")
+            retry_assignment = rotate(assignment, "draft", models_used[-1].model)
+            draft = await self._draft(scenario, decomposition, passages, retry_assignment, budget, models_used)
+            plan, not_allowed = self._check_citations(draft, by_id, trace)
+        if self.settings.refine_open_questions and draft["open_questions"]:
+            extra = self._passages_for_questions(draft["open_questions"], by_id)
+            if extra:
+                passages = [*passages, *extra]
+                by_id.update({c.id: c for c in extra})
+                trace.passages += [c.id for c in extra]
+                draft_model = next(m.model for m in reversed(models_used) if m.step == "draft")
+                refine_assignment = prefer(assignment, "draft", draft_model)
+                refined = await self._draft(scenario, decomposition, passages, refine_assignment, budget, models_used)
+                refined_trace = PlanTrace()
+                refined_plan, refined_na = self._check_citations(refined, by_id, refined_trace)
+                if refined_plan or refined_na:
+                    draft, plan, not_allowed = refined, refined_plan, refined_na
+                    trace.dropped_citations = refined_trace.dropped_citations
+                    trace.dropped_claims = refined_trace.dropped_claims
+                    trace.repaired_pages = refined_trace.repaired_pages
+        plan, not_allowed = await self._verify(plan, not_allowed, by_id, assignment, budget, models_used, trace)
+
+        relied_on = sorted({c.document for item in [*plan, *not_allowed] for c in item.citations})
+        open_questions = self._open_questions(draft)
+        if not plan and not not_allowed and not open_questions:
+            open_questions.append(OpenQuestion(
+                question="The documents found do not support a confident plan for this scenario.",
+                why_unclear=f"{len(trace.dropped_claims)} drafted claims were removed because their citations "
+                "could not be verified on the cited pages of the provided documents.",
+            ))
+        return PlanResponse(
+            plan=plan,
+            not_allowed=not_allowed,
+            open_questions=open_questions,
+            documents_relied_on=relied_on,
+            usage=Usage(
+                cost_usd=round(budget.spent_usd, 8),
+                input_tokens=budget.input_tokens,
+                output_tokens=budget.output_tokens,
+                latency_ms=int((time.perf_counter() - started) * 1000),
+                models=models_used,
+            ),
+        )
+
+    async def _call(
+        self,
+        step: str,
+        messages: list[Message],
+        assignment: SelectedFile,
+        budget: RequestBudget,
+        max_tokens: int,
+        models_used: list[ModelUse],
+    ) -> LLMResult:
+        result = await self.gateway.complete(
+            step=step,
+            chain=assignment.chain(step),
+            messages=messages,
+            budget=budget,
+            max_output_tokens=max_tokens,
+            json_mode=True,
+        )
+        models_used.append(ModelUse(step=step, model=result.model_id))
+        return result
+
+    async def _call_parsed(self, step, messages, assignment, budget, max_tokens, models_used, parse):
+        result = await self._call(step, messages, assignment, budget, max_tokens, models_used)
+        try:
+            return parse(result.text)
+        except OutputParseError:
+            retry_assignment = rotate(assignment, step, result.model_id)
+            retry = await self._call(step, messages, retry_assignment, budget, max_tokens, models_used)
+            return parse(retry.text)
+
+    async def _decompose(self, scenario, assignment, budget, models_used) -> steps.Decomposition:
+        return await self._call_parsed(
+            "decompose",
+            steps.decompose_messages(scenario),
+            assignment,
+            budget,
+            steps.DECOMPOSE_MAX_TOKENS,
+            models_used,
+            steps.parse_decomposition,
+        )
+
+    def _retrieve(self, queries: list[str]) -> list[Chunk]:
+        found = self.retriever.search(queries, k=self.settings.retrieval_k)
+        return self.retriever.expand_with_amendments(found)
+
+    def _passages_for_questions(self, questions: list[dict[str, Any]], known: dict[str, Chunk]) -> list[Chunk]:
+        found: dict[str, Chunk] = {}
+        for item in questions:
+            text = str(item.get("question", "")).strip()
+            if not text:
+                continue
+            for chunk in self.retriever.search([text], k=QUESTION_PASSAGES):
+                if chunk.id not in known and chunk.id not in found:
+                    found[chunk.id] = chunk
+        return list(found.values())[:MAX_REFINE_PASSAGES]
+
+    def _evidence_block(self, passages: list[Chunk]) -> str:
+        registry = self.retriever.registry
+        blocks = []
+        for chunk in passages:
+            meta = registry.get(chunk.document)
+            relation = ""
+            if meta is not None:
+                newer = meta.newer_versions()
+                if newer:
+                    relation = f"; amended/replaced by {', '.join(newer)}"
+            header = f"[{chunk.id}] {chunk.document} | page {chunk.page} | {chunk.issuer} {chunk.date} | status: {chunk.status}{relation}"
+            blocks.append(f"{header}\n{chunk.text[:MAX_PASSAGE_CHARS]}")
+        return "\n\n".join(blocks)
+
+    async def _draft(self, scenario, decomposition, passages, assignment, budget, models_used) -> dict[str, Any]:
+        messages = steps.draft_messages(scenario, decomposition, self._evidence_block(passages))
+        return await self._call_parsed(
+            "draft", messages, assignment, budget, steps.DRAFT_MAX_TOKENS, models_used, steps.parse_draft
+        )
+
+    def _resolve_citation(self, raw: dict[str, Any], by_id: dict[str, Chunk], trace: PlanTrace) -> Citation | None:
+        chunk = by_id.get(str(raw.get("passage_id", "")).strip("[] "))
+        quote = str(raw.get("quote", "")).strip().strip('"“”')
+        if chunk is None or not quote:
+            trace.dropped_citations.append({"reason": "unknown passage or empty quote", **raw})
+            return None
+        if chunk.status == "superseded":
+            trace.dropped_citations.append({"reason": f"{chunk.document} is superseded", **raw})
+            return None
+        if self.retriever.quote_on_page(chunk.document, chunk.page, quote):
+            return Citation(document=chunk.document, page=chunk.page, quote=quote)
+        page = self.retriever.find_quote_page(chunk.document, quote)
+        if page is not None:
+            trace.repaired_pages += 1
+            return Citation(document=chunk.document, page=page, quote=quote)
+        trace.dropped_citations.append({"reason": "quote not found in document", **raw})
+        return None
+
+    def _citations(self, item: dict[str, Any], by_id: dict[str, Chunk], trace: PlanTrace) -> list[Citation]:
+        raw = item.get("citations") or []
+        resolved = [self._resolve_citation(c, by_id, trace) for c in raw if isinstance(c, dict)]
+        unique: dict[tuple[str, int, str], Citation] = {}
+        for c in resolved:
+            if c is not None:
+                unique.setdefault((c.document, c.page, c.quote), c)
+        return list(unique.values())
+
+    def _check_citations(self, draft, by_id, trace) -> tuple[list[PlanStep], list[NotAllowed]]:
+        plan: list[PlanStep] = []
+        for item in draft["plan"]:
+            cites = self._citations(item, by_id, trace)
+            if cites and item.get("step"):
+                plan.append(PlanStep(step=str(item["step"]), why=str(item.get("why", "")), citations=cites))
+            else:
+                trace.dropped_claims.append({"kind": "plan", "text": item.get("step"), "reason": "no valid citation"})
+        not_allowed: list[NotAllowed] = []
+        for item in draft["not_allowed"]:
+            cites = self._citations(item, by_id, trace)
+            if cites and item.get("what"):
+                not_allowed.append(
+                    NotAllowed(what=str(item["what"]), alternative=str(item.get("alternative", "")), citations=cites)
+                )
+            else:
+                trace.dropped_claims.append({"kind": "not_allowed", "text": item.get("what"), "reason": "no valid citation"})
+        return plan, not_allowed
+
+    def _context_for(self, citation: Citation) -> str:
+        page = self.retriever.page_text(citation.document, citation.page)
+        lowered, needle = page.lower(), citation.quote.lower()[:40]
+        at = lowered.find(needle)
+        if at == -1:
+            return citation.quote
+        return page[max(0, at - 300) : at + len(citation.quote) + 300]
+
+    async def _verify(self, plan, not_allowed, by_id, assignment, budget, models_used, trace):
+        claims = []
+        for i, item in enumerate(plan):
+            claims.append({"id": f"p{i}", "claim": f"{item.step}. {item.why}", "evidence": [self._context_for(c) for c in item.citations]})
+        for i, item in enumerate(not_allowed):
+            claims.append({"id": f"n{i}", "claim": f"Not allowed: {item.what}. Alternative: {item.alternative}", "evidence": [self._context_for(c) for c in item.citations]})
+        if not claims:
+            return plan, not_allowed
+        try:
+            verdicts = await self._call_parsed(
+                "verify", steps.verify_messages(claims), assignment, budget, steps.VERIFY_MAX_TOKENS, models_used, steps.parse_verdicts
+            )
+        except (AllModelsFailedError, ProviderError, OutputParseError) as exc:
+            trace.warnings.append(f"verification skipped: {exc}")
+            return plan, not_allowed
+        kept_plan = [p for i, p in enumerate(plan) if verdicts.get(f"p{i}", True)]
+        kept_na = [n for i, n in enumerate(not_allowed) if verdicts.get(f"n{i}", True)]
+        for i, p in enumerate(plan):
+            if not verdicts.get(f"p{i}", True):
+                trace.dropped_claims.append({"kind": "plan", "text": p.step, "reason": "verifier: unsupported"})
+        for i, n in enumerate(not_allowed):
+            if not verdicts.get(f"n{i}", True):
+                trace.dropped_claims.append({"kind": "not_allowed", "text": n.what, "reason": "verifier: unsupported"})
+        return kept_plan, kept_na
+
+    def _open_questions(self, draft) -> list[OpenQuestion]:
+        questions = []
+        for item in draft["open_questions"]:
+            if item.get("question"):
+                questions.append(OpenQuestion(question=str(item["question"]), why_unclear=str(item.get("why_unclear", ""))))
+        return questions

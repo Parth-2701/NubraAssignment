@@ -1,0 +1,224 @@
+documents:
+  - file: 01_SEBI_2025-02-04_Retail-Algo-Framework.pdf
+    title: "Safer participation of retail investors in Algorithmic trading"
+    issuer: SEBI
+    date: 2025-02-04
+    kind: circular
+    status: amended
+    supersedes: []
+    superseded_by: []
+    amends: []
+    amended_by: [02_SEBI_2025-09-30_Glide-Path.pdf]
+    effective_from: 2026-04-01
+    reference: "SEBI/HO/MIRSD/MIRSD-PoD/P/CIR/2025/0000013"
+    notes: "Base SEBI framework (broker as principal, algo provider as agent, p2; no open APIs, unique API key + static IP, OAuth, 2FA, empanelled providers only, p3; empanelment p3-4; white box vs black box and RA registration for black box, p5). Its substantive rules remain in force; only its timeline changed: p6 says applicable from 1 Aug 2025, which SEBI extended to 1 Oct 2025 and then replaced with the glide path (doc 02 p1-2), making the framework applicable to all brokers from 1 Apr 2026 (doc 02 p2; NSE confirms in doc 12 p1)."
+
+  - file: 02_SEBI_2025-09-30_Glide-Path.pdf
+    title: "Extension of timeline for implementation of SEBI Circular dated February 04, 2025 on 'Safer participation of retail investors in Algorithmic trading'"
+    issuer: SEBI
+    date: 2025-09-30
+    kind: circular
+    status: in_force
+    supersedes: []
+    superseded_by: []
+    amends: [01_SEBI_2025-02-04_Retail-Algo-Framework.pdf, 04_NSE_2025-07-22_Retail-Algo-Covering-Circular.pdf]
+    amended_by: []
+    effective_from: 2025-10-01
+    reference: "SEBI/HO/MIRSD/MIRSD-PoD/P/CIR/2025/132"
+    notes: "Changes only the implementation timeline of doc 01 (p1 records the earlier extension from 1 Aug 2025 to 1 Oct 2025 by a 29 Jul 2025 circular not in this set). Ready brokers go live 1 Oct 2025 (p1); glide-path milestones 31 Oct 2025, 30 Nov 2025, 3 Jan 2026 (p2); brokers missing milestones barred from onboarding new retail API algo clients from 5 Jan 2026 (p2); framework applicable to all brokers from 1 Apr 2026 (p2). By 2026-12-12 all milestone dates have passed; the bar and the 1 Apr 2026 applicability are what still matter. It also overtakes the 1 Aug 2025 date stated in NSE doc 04; doc 02 does not name doc 04, but it refers to the exchanges' operational modalities of 22 Jul 2025 (p1), so the 'amends' link to doc 04 covers the timeline only."
+
+  - file: 03_NSE_2025-05-05_Implementation-Standards.pdf
+    title: "Safer participation of retail investors in Algorithmic trading - Implementation Standards (Annexure)"
+    issuer: NSE
+    date: 2025-05-05
+    kind: circular
+    status: amended
+    supersedes: []
+    superseded_by: []
+    amends: []
+    amended_by: [11_NSE_2026-04-30_Trading-Software-Circular.pdf, 12_NSE_2026-11-20_Static-IP-Undertaking.pdf]
+    effective_from: null
+    reference: "NSE/INVG/67858 (Circular Ref. No. 471/2025)"
+    notes: "Implementation standards under para 7(a) of doc 01 (p1): static IP and API keys (p2), 10 OPS threshold and sub-threshold algos (p3), registered client algos (p3-4), broker and algo-provider algos (p4-5), tagging, RMS and security (p5-6). Not formally amended, but its rule that clients must give a static IP (A.1, p2) has been narrowed: the NSE FAQ (doc 09 p2-3), the note in doc 11 (p47) and the NSE circular of 20 Nov 2026 (doc 12 p1-2) limit static IP to tech-savvy retail investors. Its text is reproduced in doc 11 section 8.3.2 (p41-43). Some lines are missing from the extracted text (e.g. B.3 on p3, C.3-C.4 on p4); doc 11 p42-43 gives the complete wording."
+
+  - file: 04_NSE_2025-07-22_Retail-Algo-Covering-Circular.pdf
+    title: "Safer participation of Retail investors in Algorithmic trading - Detailed Operational Modalities (covering circular)"
+    issuer: NSE
+    date: 2025-07-22
+    kind: circular
+    status: amended
+    supersedes: []
+    superseded_by: []
+    amends: []
+    amended_by: [08_NSE_2025-09-19_Corrigendum.pdf, 02_SEBI_2025-09-30_Glide-Path.pdf]
+    effective_from: 2025-08-01
+    reference: "NSE/INVG/69255 (Circular Ref. No. 495/2025)"
+    notes: "Covering circular for Annexure I (doc 05) and its annexures (docs 06, 07). Its stated implementation date of 1 Aug 2025 (p1) is no longer operative: SEBI extended it and then set the glide path, with applicability to all brokers from 1 Apr 2026 (doc 02 p1-2). Its annexures were revised by the corrigendum (doc 08 p1-4)."
+
+  - file: 05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf
+    title: "Annexure I - Detailed operational modalities for empanelment of Algo Providers and registration of Retail Algo"
+    issuer: NSE
+    date: 2025-07-22
+    kind: annexure
+    status: amended
+    supersedes: []
+    superseded_by: []
+    amends: []
+    amended_by: [08_NSE_2025-09-19_Corrigendum.pdf]
+    effective_from: null
+    reference: "Annexure I to NSE/INVG/69255"
+    notes: "Core NSE operational modalities: NNF/algo tagging (p2-3), empanelment and TAT (p4-5), product and strategy registration (p5-10), re-registration triggers (p11), broker obligations (p11-12), RMS checks (p12-15), monthly mock (p15), hosting on broker servers (p15). The corrigendum (doc 08 p1) revised para 2.1 point 5 and para 2.4.1 so that Client Direct API also covers Member Frontend / Internet or Mobile based applications (IBT/STWT) for retail algo; read p2-3 accordingly. Substance is consolidated into doc 11 (sections 2.2.5-2.2.6, 8.4-8.9, 15)."
+
+  - file: 06_NSE_2025-07-22_Annexure-2_Empanelment-Criteria.docx
+    title: "Annexure 2 - Criteria for Empanelment of 'Algo Provider'"
+    issuer: NSE
+    date: 2025-07-22
+    kind: annexure
+    status: amended
+    supersedes: []
+    superseded_by: []
+    amends: []
+    amended_by: [08_NSE_2025-09-19_Corrigendum.pdf]
+    effective_from: null
+    reference: "Annexure 2 to Annexure I of NSE/INVG/69255"
+    notes: "Single logical page (p1). The corrigendum (doc 08 p3) rewrote point 6 (ISO 27001:2022 only, provisional empanelment subject to ISO within 3 months; SOC/CMM wording dropped) and point 13 (half-yearly VAPT). Doc 11 section 15 (p64) now points to criteria in its own Annexure 7 (not in this set) and adds a minimum net worth of Rs 1 crore; FAQ (doc 09 p2) says the incident declaration is a self-declaration."
+
+  - file: 07_NSE_2025-07-22_Annexure-9_Client-Terms.docx
+    title: "Annexure 9 - Terms and Conditions: API/Algo Provider facility used by the client"
+    issuer: NSE
+    date: 2025-07-22
+    kind: annexure
+    status: in_force
+    supersedes: []
+    superseded_by: []
+    amends: []
+    amended_by: []
+    effective_from: null
+    reference: "Annexure 9 to Annexure I of NSE/INVG/69255"
+    notes: "Single logical page (p1). Prescribed client terms for API/Algo Provider facility (referenced in doc 05 p12, para 10.14). Doc 11 p46 (8.4.8.14) refers to the same terms as 'Annexure 11' of the consolidated circular; that annexure's text is not in this set, so this is the only available text. Not amended by the corrigendum."
+
+  - file: 08_NSE_2025-09-19_Corrigendum.pdf
+    title: "Corrigendum to 'Safer participation of Retail investors in Algorithmic trading - Detailed Operational Modalities' - Update"
+    issuer: NSE
+    date: 2025-09-19
+    kind: corrigendum
+    status: in_force
+    supersedes: []
+    superseded_by: []
+    amends: [05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf, 06_NSE_2025-07-22_Annexure-2_Empanelment-Criteria.docx, 04_NSE_2025-07-22_Retail-Algo-Covering-Circular.pdf]
+    amended_by: []
+    effective_from: null
+    reference: "NSE/INVG/70309 (Circular Ref. No. 733/2025)"
+    notes: "States that listed sections of NSE/INVG/69255 'shall stand revised' (p1): Client Direct API definition and first-level category now include Member Frontend / Internet or Mobile apps (p1); Annexure 1 undertaking paras 8, 9, 13, 41 (p2-3); Annexure 2 points 6 and 13 (ISO-only with 3-month provisional empanelment, half-yearly VAPT) (p3); Annexure 3 financial details (p3); deletion of a para in the Annexure 4 auditor certificate (p3-4). Also refers to an earlier corrigendum of 24 Jul 2025 (NSE/INVG/69289) that is not in this set. No effective date stated."
+
+  - file: 09_NSE_2025-11-03_Retail-Algo-FAQ.pdf
+    title: "Frequently Asked Questions (FAQs) - Safer participation of Retail investors in Algorithmic trading"
+    issuer: NSE
+    date: 2025-11-03
+    kind: faq
+    status: in_force
+    supersedes: []
+    superseded_by: []
+    amends: []
+    amended_by: []
+    effective_from: null
+    reference: null
+    notes: "Date taken from the file name; it is not printed in the extracted text. Disclaimer (p1): FAQs are general information and circulars prevail on any inconsistency. Clarifies: client static IP only for tech-savvy investors (p2-3), RA must become Algo Provider to offer black box and one provider cannot host multiple third-party RAs' black boxes (p2), hosting on broker servers (p2-3), tagging 444444444444 + 0/2/4 (p3), tech-savvy individuals exempt from monthly mock (p3), broker's server static IP for vendor platforms on broker infrastructure (p3), no market orders for algos (p3). Its static-IP and mock clarifications were later written into doc 11 (p21, p47) and reinforced by doc 12."
+
+  - file: 10_NSE_2025-04-29_Trading-Software-Circular.pdf
+    title: "Consolidated Circular for Non-Neat Frontend (NNF) Facility (April 2025)"
+    issuer: NSE
+    date: 2025-04-29
+    kind: circular
+    status: superseded
+    supersedes: []
+    superseded_by: [11_NSE_2026-04-30_Trading-Software-Circular.pdf]
+    amends: []
+    amended_by: []
+    effective_from: null
+    reference: "NSE/MSD/67753 (Circular Ref. No. 21/2025)"
+    notes: "Replaced by the April 30, 2026 consolidated circular, which states it 'replaces earlier consolidated circular NSE/MSD/67753 dated April 29, 2025' (doc 11 p1). It predates the retail algo operational modalities: no Algo Provider empanelment section, no tech-savvy exemption from monthly mock (compare p18 with doc 11 p21). Its NNF ID table was also revised by doc 05 p2. Keep only for history."
+
+  - file: 11_NSE_2026-04-30_Trading-Software-Circular.pdf
+    title: "Consolidated Circular for Non-Neat Frontend (NNF) Facility (April 2026)"
+    issuer: NSE
+    date: 2026-04-30
+    kind: circular
+    status: in_force
+    supersedes: [10_NSE_2025-04-29_Trading-Software-Circular.pdf]
+    superseded_by: []
+    amends: [03_NSE_2025-05-05_Implementation-Standards.pdf]
+    amended_by: []
+    effective_from: null
+    reference: "NSE/INVG/73992 (Circular Ref. No. 31/2026)"
+    notes: "Replaces doc 10 (p1) and compiles NNF circulars issued up to 30 Apr 2026, including the retail algo circulars (appendix p73-74 lists docs 03, 04, 08 and the glide-path circulars). Adds the retail algo material: registration incl. black box and tech-savvy (p14-19), re-registration triggers and TAT (p19), monthly mock with tech-savvy exemption (p21), implementation standards reproduced (p40-43), operational modalities (p43-47) with a note that static IP is only for tech-savvy investors (p47), RMS (p48-51), six-monthly algo system audit (p52), Algo Provider empanelment with minimum net worth Rs 1 crore (p64-66), NNF identification (p67-69). The 'amends' entry for doc 03 reflects the static-IP note on p47, which narrows doc 03 A.1; this is a clarification rather than an express amendment. Its annexures (e.g. 7, 11, 13) are not in the extracted text."
+
+  - file: 12_NSE_2026-11-20_Static-IP-Undertaking.pdf
+    title: "Compliance with the guidelines on 'Safer participation of Retail investors in Algorithmic trading' issued by SEBI and Exchanges - Tech-savvy Retail Investors"
+    issuer: NSE
+    date: 2026-11-20
+    kind: circular
+    status: in_force
+    supersedes: []
+    superseded_by: []
+    amends: [03_NSE_2025-05-05_Implementation-Standards.pdf]
+    amended_by: []
+    effective_from: 2026-11-20
+    reference: "NSE/INSP/77559 (Circular Ref. No. 58/2026)"
+    notes: "Inspection circular, 'applicable with immediate effect' (p2). Confirms the framework was implemented from 1 Apr 2026 (p1). Static IP is only for tech-savvy retail investors who develop their own algos (p1); brokers and algo providers must not give static IP to other retail clients, and misclassification is a violation (p2); brokers must take a prescribed tech-savvy undertaking (p2). Penalty Rs 5,000 per client up to Rs 1 lakh, with escalation for repeat cases; algo provider empanelment may be suspended or revoked (p2). Narrows doc 03 A.1 rather than expressly amending it."
+
+  - file: 13_SEBI_RA-Regulations_as-of-2025-11-25.pdf
+    title: "SEBI (Research Analysts) Regulations, 2014 (Amended upto November 25, 2025)"
+    issuer: SEBI
+    date: 2025-11-25
+    kind: regulations
+    status: superseded
+    supersedes: []
+    superseded_by: [14_SEBI_RA-Regulations_as-of-2026-10-10.pdf]
+    amends: []
+    amended_by: []
+    effective_from: null
+    reference: "No. LAD-NRO/GN/2014-15/07/1414"
+    notes: "Earlier consolidated text (p1). Replaced by the version amended up to 10 Oct 2026 (doc 14). The difference is the RA (Amendment) Regulations, 2026 (notification SEBI/LAD-NRO/GN/2026/321), effective 9 Nov 2026: a new definition of 'institutional investor' (doc 14 p2) and call recordings with institutional-investor clients made non-mandatory (doc 14 p21; compare this doc's p21, which required call recordings with all clients). All other text matches doc 14 apart from page flow and footnote numbering."
+
+  - file: 14_SEBI_RA-Regulations_as-of-2026-10-10.pdf
+    title: "SEBI (Research Analysts) Regulations, 2014 (Amended upto October 10, 2026)"
+    issuer: SEBI
+    date: 2026-10-10
+    kind: regulations
+    status: in_force
+    supersedes: [13_SEBI_RA-Regulations_as-of-2025-11-25.pdf]
+    superseded_by: []
+    amends: []
+    amended_by: []
+    effective_from: 2026-11-09
+    reference: "No. LAD-NRO/GN/2014-15/07/1414; last amended by SEBI/LAD-NRO/GN/2026/321"
+    notes: "Current consolidated RA Regulations (p1). The 2026 amendment was notified on 10 Oct 2026 and is effective from 9 Nov 2026 (footnotes on p2 and p21), so it is in force on 2026-12-12. Main provisions: registration required to act as RA (reg 3, p7), qualification and NISM certification as substituted w.e.f. 25 Nov 2025 (reg 7, p10), records kept for 5 years, with call recordings for institutional investors not mandatory (reg 25, p21). The RA Regulations do not mention algorithms."
+
+  - file: 15_SEBI_2026-02-06_RA-Master-Circular.pdf
+    title: "Master Circular for Research Analysts"
+    issuer: SEBI
+    date: 2026-02-06
+    kind: master_circular
+    status: in_force
+    supersedes: []
+    superseded_by: []
+    amends: []
+    amended_by: []
+    effective_from: 2026-02-06
+    reference: "HO/38/12/11(1)2026-MIRSD-POD/I/4360/2026"
+    notes: "Rescinds the circulars listed in its appendix to the extent they relate to RAs (p1); none of those is in this set. Covers advertisement code (p33-37), association with unregistered persons (p45-47), PaRRVA and interim certified past performance (p47-49), client terms/MITC incl. fee cap Rs 1.51 lakh per family and 'RA cannot execute/carry out any trade' (p56-61), FAQs (to p107). It does not mention algos. Its FAQ 33 (p96-97) requires interaction records even for institutional investors; for call recordings this is overtaken by the RA Regulations amendment effective 9 Nov 2026 (doc 14 p21). It does not give the date PaRRVA became operational."
+
+  - file: 16_SEBI_2026-06_Trading-Software-and-2FA.pdf
+    title: "Master Circular for Stock Exchanges and Clearing Corporations - Chapter 2: Trading Software and Technology"
+    issuer: SEBI
+    date: 2026-06-01
+    kind: master_circular
+    status: uncertain
+    supersedes: []
+    superseded_by: []
+    amends: []
+    amended_by: []
+    effective_from: null
+    reference: null
+    notes: "Uncertain metadata: no issue date or circular number is printed in the extracted text. The month comes from the file name, so the day '01' is a placeholder; the latest dated reference inside is a SEBI circular of 11 Feb 2026 (p106) and it cites SEBI (Stock Brokers) Regulations, 2026 (p4). The text looks like a tracked-changes/redline version: deleted and inserted wording and old and new paragraph numbers run together (e.g. p31, p48), so quote it with care. Covers IBT/STWT incl. advisory two-factor authentication (p8, p12-13), DMA (p14), software testing and mock (p30-32), broad algo guidelines incl. six-monthly algo system audit and order-to-trade ratio (p46-54). It does not mention the retail algo framework and does not expressly supersede any other document in this set."

@@ -1,0 +1,269 @@
+from __future__ import annotations
+
+import json
+import re
+import unicodedata
+from collections import defaultdict
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+from rank_bm25 import BM25Okapi
+
+from app.config import get_settings
+from app.ingest.build import DOCUMENTS_DIR, build_index_data
+from app.retrieval.embeddings import Embedder, load_or_build_vectors, passage_text
+from app.retrieval.registry import DocMeta, load_registry, registry_from_dict
+
+RRF_K = 60
+RESULTS_PER_QUERY = 50
+MAX_PER_DOCUMENT = 6
+DENSE_SCENARIO_WEIGHT = 1.0
+DENSE_QUERY_WEIGHT = 0.5
+MIN_QUOTE_CHARS = 15
+STATUS_WEIGHTS = {"in_force": 1.0, "amended": 0.85, "uncertain": 0.6, "superseded": 0.5}
+STOPWORDS = frozenset(
+    "a an and are as at be by for from has have in is it its of on or that the this to was were will with"
+    " shall may any such which who whom".split()
+)
+TOKEN_EXPANSIONS = {
+    "blackbox": ["black", "box"],
+    "whitebox": ["white", "box"],
+    "2fa": ["two", "factor", "authentication"],
+    "mfa": ["two", "factor", "authentication"],
+    "ops": ["ops", "order", "per", "second"],
+    "ra": ["ra", "research", "analyst"],
+    "ras": ["ra", "research", "analyst"],
+    "fintech": ["fintech", "algo", "provider", "vendor"],
+    "startup": ["startup", "algo", "provider", "vendor"],
+    "platform": ["platform", "algo", "provider", "vendor"],
+    "vendor": ["vendor", "algo", "provider"],
+    "bot": ["bot", "algo", "algorithm"],
+    "bots": ["bot", "algo", "algorithm"],
+    "automated": ["automated", "algo", "algorithm"],
+    "automatic": ["automatic", "algo", "algorithm"],
+    "automatically": ["automatically", "algo", "algorithm"],
+    "strategy": ["strategy", "algo"],
+    "strategies": ["strategy", "algo"],
+    "user": ["user", "client", "investor"],
+    "users": ["user", "client", "investor"],
+    "customer": ["customer", "client", "investor"],
+    "customers": ["customer", "client", "investor"],
+    "subscriber": ["subscriber", "client", "investor"],
+    "subscribers": ["subscriber", "client", "investor"],
+    "broker": ["broker", "trading", "member"],
+    "brokers": ["broker", "trading", "member"],
+    "stockbroker": ["stockbroker", "broker", "trading", "member"],
+    "python": ["python", "api", "algo"],
+    "code": ["code", "algo", "logic"],
+    "logout": ["logout", "log", "out"],
+    "whitelist": ["whitelist", "whitelisted"],
+    "ip": ["ip", "static"],
+}
+
+
+@dataclass
+class Chunk:
+    id: str
+    document: str
+    page: int
+    text: str
+    date: str = ""
+    status: str = "in_force"
+    issuer: str = ""
+    title: str = ""
+
+
+def stem(token: str) -> str:
+    if len(token) > 5 and token.endswith("ing"):
+        token = token[:-3]
+    elif len(token) > 4 and token.endswith("ed"):
+        token = token[:-2]
+    elif len(token) > 4 and token.endswith("ies"):
+        token = token[:-3] + "y"
+    elif len(token) >= 3 and token.endswith("s") and not token.endswith("ss"):
+        token = token[:-1]
+    if len(token) > 4 and token[-1] == token[-2] and token[-1] not in "aeiou":
+        token = token[:-1]
+    return token
+
+
+def tokenize(text: str) -> list[str]:
+    tokens: list[str] = []
+    for word in re.findall(r"[a-z0-9]+", text.lower()):
+        if word in STOPWORDS:
+            continue
+        tokens.extend(stem(part) for part in TOKEN_EXPANSIONS.get(word, [word]))
+    return tokens
+
+
+def normalize_for_match(text: str) -> str:
+    return re.sub(r"[\W_]+", "", unicodedata.normalize("NFKC", text).casefold())
+
+
+def add_ranking(fused: dict[int, float], ranked: list[int], weight: float) -> None:
+    for rank, position in enumerate(ranked):
+        fused[position] += weight / (RRF_K + rank + 1)
+
+
+class Retriever:
+    def __init__(
+        self,
+        data: dict[str, Any],
+        registry: dict[str, DocMeta] | None = None,
+        embedder: Embedder | None = None,
+        vectors: np.ndarray | None = None,
+    ) -> None:
+        self._registry = registry if registry is not None else registry_from_dict(data.get("registry", {}))
+        self._pages: dict[str, dict[int, str]] = {
+            file: {int(number): text for number, text in pages.items()} for file, pages in data["pages"].items()
+        }
+        self._normalized_pages: dict[tuple[str, int], str] = {}
+        self._chunks = [self._make_chunk(raw) for raw in data["chunks"]]
+        self._by_id = {chunk.id: chunk for chunk in self._chunks}
+        self._positions_by_document: dict[str, list[int]] = defaultdict(list)
+        for position, chunk in enumerate(self._chunks):
+            self._positions_by_document[chunk.document].append(position)
+        self._bm25 = BM25Okapi([tokenize(chunk.text) or ["_"] for chunk in self._chunks]) if self._chunks else None
+        self._embedder = embedder
+        self._vectors = vectors
+
+    @classmethod
+    def load(
+        cls,
+        path: Path,
+        registry_path: Path | None = None,
+        documents_dir: Path = DOCUMENTS_DIR,
+        embedder: Embedder | None = None,
+    ) -> "Retriever":
+        if registry_path is None:
+            registry_path = get_settings().documents_config
+        if path.exists():
+            data = json.loads(path.read_text(encoding="utf-8"))
+        else:
+            data = build_index_data(documents_dir, registry_path)
+        registry = load_registry(registry_path, documents_dir) if registry_path.exists() else None
+        retriever = cls(data, registry)
+        if embedder is not None:
+            texts = [passage_text(c.title, c.text) for c in retriever.chunks]
+            retriever.attach_dense(embedder, load_or_build_vectors(embedder, texts, path))
+        return retriever
+
+    def attach_dense(self, embedder: Embedder, vectors: np.ndarray) -> None:
+        self._embedder = embedder
+        self._vectors = vectors
+
+    @property
+    def hybrid(self) -> bool:
+        return self._embedder is not None and self._vectors is not None
+
+    def _make_chunk(self, raw: dict[str, Any]) -> Chunk:
+        meta = self._registry.get(raw["document"])
+        return Chunk(
+            id=raw["id"],
+            document=raw["document"],
+            page=int(raw["page"]),
+            text=raw["text"],
+            date=meta.date if meta else "",
+            status=meta.status if meta else "in_force",
+            issuer=meta.issuer if meta else "",
+            title=meta.title if meta else "",
+        )
+
+    @property
+    def registry(self) -> dict[str, DocMeta]:
+        return self._registry
+
+    @property
+    def chunks(self) -> list[Chunk]:
+        return self._chunks
+
+    def chunk(self, chunk_id: str) -> Chunk | None:
+        return self._by_id.get(chunk_id)
+
+    def page_count(self, document: str) -> int:
+        return len(self._pages.get(document, {}))
+
+    def page_text(self, document: str, page: int) -> str:
+        return self._pages.get(document, {}).get(page, "")
+
+    def _scores(self, query: str) -> list[float]:
+        tokens = list(dict.fromkeys(tokenize(query)))
+        if not tokens or self._bm25 is None:
+            return [0.0] * len(self._chunks)
+        return list(self._bm25.get_scores(tokens))
+
+    def search(self, queries: list[str], k: int) -> list[Chunk]:
+        queries = [q for q in queries if q.strip()]
+        fused: dict[int, float] = defaultdict(float)
+        for query in queries:
+            scores = self._scores(query)
+            ranked = sorted((p for p, s in enumerate(scores) if s > 0), key=lambda p: -scores[p])
+            add_ranking(fused, ranked[:RESULTS_PER_QUERY], 1.0)
+        if self.hybrid and queries:
+            for index, ranked in enumerate(self._dense_rankings(queries)):
+                add_ranking(fused, ranked, DENSE_SCENARIO_WEIGHT if index == 0 else DENSE_QUERY_WEIGHT)
+        for position in fused:
+            fused[position] *= STATUS_WEIGHTS.get(self._chunks[position].status, 1.0)
+        results: list[Chunk] = []
+        per_document: dict[str, int] = defaultdict(int)
+        for position in sorted(fused, key=lambda p: -fused[p]):
+            chunk = self._chunks[position]
+            if per_document[chunk.document] >= MAX_PER_DOCUMENT:
+                continue
+            per_document[chunk.document] += 1
+            results.append(chunk)
+            if len(results) >= k:
+                break
+        return results
+
+    def _dense_rankings(self, queries: list[str]) -> list[list[int]]:
+        similarities = self._embedder.queries(queries) @ self._vectors.T
+        top = min(RESULTS_PER_QUERY, similarities.shape[1])
+        rankings = []
+        for row in similarities:
+            best = np.argpartition(-row, top - 1)[:top]
+            rankings.append([int(p) for p in best[np.argsort(-row[best])]])
+        return rankings
+
+    def best_chunk_in(self, document: str, query: str) -> Chunk | None:
+        positions = self._positions_by_document.get(document, [])
+        if not positions:
+            return None
+        scores = self._scores(query)
+        best = max(positions, key=lambda p: scores[p])
+        return self._chunks[best] if scores[best] > 0 else None
+
+    def expand_with_amendments(self, chunks: list[Chunk]) -> list[Chunk]:
+        expanded: list[Chunk] = []
+        seen: set[str] = set()
+        for chunk in chunks:
+            if chunk.id not in seen:
+                expanded.append(chunk)
+                seen.add(chunk.id)
+            meta = self._registry.get(chunk.document)
+            for newer in meta.newer_versions() if meta else []:
+                match = self.best_chunk_in(newer, chunk.text)
+                if match and match.id not in seen:
+                    expanded.append(match)
+                    seen.add(match.id)
+        return expanded
+
+    def _normalized_page(self, document: str, page: int) -> str:
+        key = (document, page)
+        if key not in self._normalized_pages:
+            self._normalized_pages[key] = normalize_for_match(self.page_text(document, page))
+        return self._normalized_pages[key]
+
+    def quote_on_page(self, document: str, page: int, quote: str) -> bool:
+        needle = normalize_for_match(quote)
+        if len(needle) < MIN_QUOTE_CHARS:
+            return False
+        return needle in self._normalized_page(document, page)
+
+    def find_quote_page(self, document: str, quote: str) -> int | None:
+        for page in sorted(self._pages.get(document, {})):
+            if self.quote_on_page(document, page, quote):
+                return page
+        return None
