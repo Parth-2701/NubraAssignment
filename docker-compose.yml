@@ -7,7 +7,9 @@ services:
       - path: .env
         required: false
     environment:
-      LEDGER_PATH: /srv/state/ledger.json
+      LEDGER_PATH: /srv/state/ledger.db
+      IDEMPOTENCY_DB_PATH: /srv/state/idempotency.db
+      TOTAL_BUDGET_USD: ${TOTAL_BUDGET_USD:-5.00}
       REQUEST_TIMEOUT_S: ${REQUEST_TIMEOUT_S:-180}
     volumes:
       - ./config:/srv/config

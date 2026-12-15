@@ -8,7 +8,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from app.bootstrap import build_offline_stack
-from app.config import get_settings, load_selected
+from app.config import EVAL_MAX_BUDGET_USD, GLOBAL_HARD_CAP_USD, get_settings, load_selected
 from app.evaluation.runner import EvalSummary, run_eval
 from app.evaluation.scenarios import load_scenarios
 from app.llm.budget import BudgetLedger
@@ -20,11 +20,14 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     p.add_argument("--eval", type=Path, default=Path("eval/scenarios.jsonl"))
     p.add_argument("--models", type=Path, default=settings.models_config)
     p.add_argument("--selected", type=Path, default=settings.selected_config)
-    p.add_argument("--budget-usd", type=float, default=2.0)
+    p.add_argument("--budget-usd", type=float, default=EVAL_MAX_BUDGET_USD)
     p.add_argument("--concurrency", type=int, default=4)
     p.add_argument("--only", nargs="*", default=None, help="scenario ids to run")
     p.add_argument("--out", type=Path, default=Path("reports/eval"))
-    return p.parse_args(argv)
+    args = p.parse_args(argv)
+    if args.budget_usd <= 0 or args.budget_usd > GLOBAL_HARD_CAP_USD:
+        p.error(f"--budget-usd must be > 0 and <= {GLOBAL_HARD_CAP_USD:.2f}")
+    return args
 
 
 def markdown(summary: EvalSummary, assignment: dict[str, str]) -> str:
@@ -58,7 +61,12 @@ async def run(args: argparse.Namespace) -> int:
     scenarios = load_scenarios(args.eval)
     if args.only:
         scenarios = [s for s in scenarios if s.id in set(args.only)]
-    ledger = BudgetLedger(args.budget_usd)
+    ledger = BudgetLedger(
+        settings.total_budget_usd,
+        settings.ledger_path,
+        stage="evaluate",
+        stage_budget_usd=args.budget_usd,
+    )
     try:
         summary = await run_eval(
             stack.planner, stack.judge, scenarios, selected, ledger,
@@ -66,6 +74,7 @@ async def run(args: argparse.Namespace) -> int:
         )
     finally:
         await stack.gateway.aclose()
+        ledger.close()
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.with_suffix(".json").write_text(
         json.dumps({"summary": summary.row(), "assignment": selected.steps, "results": [asdict(r) for r in summary.results]}, indent=2),

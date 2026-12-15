@@ -54,25 +54,26 @@ class Planner:
         assignment: SelectedFile,
         budget: RequestBudget,
         trace: PlanTrace | None = None,
+        deadline: float | None = None,
     ) -> PlanResponse:
         trace = trace or PlanTrace()
         started = time.perf_counter()
         models_used: list[ModelUse] = []
 
-        decomposition = await self._decompose(scenario, assignment, budget, models_used)
+        decomposition = await self._decompose(scenario, assignment, budget, models_used, deadline=deadline)
         trace.queries = [scenario, *decomposition.queries]
 
         passages = self._retrieve(trace.queries)
         trace.passages = [c.id for c in passages]
         by_id = {c.id: c for c in passages}
 
-        draft = await self._draft(scenario, decomposition, passages, assignment, budget, models_used)
+        draft = await self._draft(scenario, decomposition, passages, assignment, budget, models_used, deadline=deadline)
         plan, not_allowed = self._check_citations(draft, by_id, trace)
         claims_dropped = bool(draft["plan"] or draft["not_allowed"])
         if not plan and not not_allowed and (claims_dropped or not draft["open_questions"]):
             trace.warnings.append(f"draft by {models_used[-1].model} had no grounded claims; retrying with next model")
             retry_assignment = rotate(assignment, "draft", models_used[-1].model)
-            draft = await self._draft(scenario, decomposition, passages, retry_assignment, budget, models_used)
+            draft = await self._draft(scenario, decomposition, passages, retry_assignment, budget, models_used, deadline=deadline)
             plan, not_allowed = self._check_citations(draft, by_id, trace)
         if self.settings.refine_open_questions and draft["open_questions"]:
             extra = self._passages_for_questions(draft["open_questions"], by_id)
@@ -82,7 +83,7 @@ class Planner:
                 trace.passages += [c.id for c in extra]
                 draft_model = next(m.model for m in reversed(models_used) if m.step == "draft")
                 refine_assignment = prefer(assignment, "draft", draft_model)
-                refined = await self._draft(scenario, decomposition, passages, refine_assignment, budget, models_used)
+                refined = await self._draft(scenario, decomposition, passages, refine_assignment, budget, models_used, deadline=deadline)
                 refined_trace = PlanTrace()
                 refined_plan, refined_na = self._check_citations(refined, by_id, refined_trace)
                 if refined_plan or refined_na:
@@ -90,7 +91,7 @@ class Planner:
                     trace.dropped_citations = refined_trace.dropped_citations
                     trace.dropped_claims = refined_trace.dropped_claims
                     trace.repaired_pages = refined_trace.repaired_pages
-        plan, not_allowed = await self._verify(plan, not_allowed, by_id, assignment, budget, models_used, trace)
+        plan, not_allowed = await self._verify(plan, not_allowed, by_id, assignment, budget, models_used, trace, deadline=deadline)
 
         relied_on = sorted({c.document for item in [*plan, *not_allowed] for c in item.citations})
         open_questions = self._open_questions(draft)
@@ -122,6 +123,7 @@ class Planner:
         budget: RequestBudget,
         max_tokens: int,
         models_used: list[ModelUse],
+        deadline: float | None = None,
     ) -> LLMResult:
         result = await self.gateway.complete(
             step=step,
@@ -130,20 +132,21 @@ class Planner:
             budget=budget,
             max_output_tokens=max_tokens,
             json_mode=True,
+            deadline=deadline,
         )
         models_used.append(ModelUse(step=step, model=result.model_id))
         return result
 
-    async def _call_parsed(self, step, messages, assignment, budget, max_tokens, models_used, parse):
-        result = await self._call(step, messages, assignment, budget, max_tokens, models_used)
+    async def _call_parsed(self, step, messages, assignment, budget, max_tokens, models_used, parse, deadline=None):
+        result = await self._call(step, messages, assignment, budget, max_tokens, models_used, deadline=deadline)
         try:
             return parse(result.text)
         except OutputParseError:
             retry_assignment = rotate(assignment, step, result.model_id)
-            retry = await self._call(step, messages, retry_assignment, budget, max_tokens, models_used)
+            retry = await self._call(step, messages, retry_assignment, budget, max_tokens, models_used, deadline=deadline)
             return parse(retry.text)
 
-    async def _decompose(self, scenario, assignment, budget, models_used) -> steps.Decomposition:
+    async def _decompose(self, scenario, assignment, budget, models_used, deadline=None) -> steps.Decomposition:
         return await self._call_parsed(
             "decompose",
             steps.decompose_messages(scenario),
@@ -152,6 +155,7 @@ class Planner:
             steps.DECOMPOSE_MAX_TOKENS,
             models_used,
             steps.parse_decomposition,
+            deadline=deadline,
         )
 
     def _retrieve(self, queries: list[str]) -> list[Chunk]:
@@ -183,10 +187,10 @@ class Planner:
             blocks.append(f"{header}\n{chunk.text[:MAX_PASSAGE_CHARS]}")
         return "\n\n".join(blocks)
 
-    async def _draft(self, scenario, decomposition, passages, assignment, budget, models_used) -> dict[str, Any]:
+    async def _draft(self, scenario, decomposition, passages, assignment, budget, models_used, deadline=None) -> dict[str, Any]:
         messages = steps.draft_messages(scenario, decomposition, self._evidence_block(passages))
         return await self._call_parsed(
-            "draft", messages, assignment, budget, steps.DRAFT_MAX_TOKENS, models_used, steps.parse_draft
+            "draft", messages, assignment, budget, steps.DRAFT_MAX_TOKENS, models_used, steps.parse_draft, deadline=deadline
         )
 
     def _resolve_citation(self, raw: dict[str, Any], by_id: dict[str, Chunk], trace: PlanTrace) -> Citation | None:
@@ -243,7 +247,7 @@ class Planner:
             return citation.quote
         return page[max(0, at - 300) : at + len(citation.quote) + 300]
 
-    async def _verify(self, plan, not_allowed, by_id, assignment, budget, models_used, trace):
+    async def _verify(self, plan, not_allowed, by_id, assignment, budget, models_used, trace, deadline=None):
         claims = []
         for i, item in enumerate(plan):
             claims.append({"id": f"p{i}", "claim": f"{item.step}. {item.why}", "evidence": [self._context_for(c) for c in item.citations]})
@@ -253,7 +257,7 @@ class Planner:
             return plan, not_allowed
         try:
             verdicts = await self._call_parsed(
-                "verify", steps.verify_messages(claims), assignment, budget, steps.VERIFY_MAX_TOKENS, models_used, steps.parse_verdicts
+                "verify", steps.verify_messages(claims), assignment, budget, steps.VERIFY_MAX_TOKENS, models_used, steps.parse_verdicts, deadline=deadline
             )
         except (AllModelsFailedError, ProviderError, OutputParseError) as exc:
             trace.warnings.append(f"verification skipped: {exc}")

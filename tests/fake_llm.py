@@ -4,6 +4,7 @@ import asyncio
 import json
 import random
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
 import httpx
@@ -18,6 +19,9 @@ class FakeLLM:
     fail_rate: float = 0.0
     fail_status: int = 500
     fail_models: set[str] = field(default_factory=set)
+    model_faults: dict[str, list[int | Exception | str]] = field(default_factory=dict)
+    omit_usage_models: set[str] = field(default_factory=set)
+    custom_handler: Callable[[httpx.Request, dict], httpx.Response | None] | None = None
     seed: int = 7
     calls: int = 0
     in_flight: int = 0
@@ -40,6 +44,21 @@ class FakeLLM:
         try:
             if self.latency_s:
                 await asyncio.sleep(self.latency_s)
+            if self.custom_handler is not None:
+                custom = self.custom_handler(request, body)
+                if custom is not None:
+                    return custom
+            if model in self.model_faults and self.model_faults[model]:
+                fault = self.model_faults[model].pop(0)
+                if isinstance(fault, Exception):
+                    raise fault
+                if fault == "malformed_json":
+                    return httpx.Response(200, text="not-valid-json")
+                if fault == "empty":
+                    return httpx.Response(200, json={"choices": [{"message": {"role": "assistant", "content": ""}}]})
+                if isinstance(fault, int):
+                    headers = {"Retry-After": "0.05"} if fault in (429, 503) else {}
+                    return httpx.Response(fault, json={"error": {"message": f"injected {fault}"}}, headers=headers)
             if model in self.fail_models or (self.fail_rate and self.random.random() < self.fail_rate):
                 return httpx.Response(self.fail_status, json={"error": {"message": "injected failure"}})
             anthropic = request.url.path.endswith("/messages")
@@ -53,14 +72,23 @@ class FakeLLM:
             tokens_in = (len(system) + len(user)) // 4
             tokens_out = len(text) // 4
             if anthropic:
-                return httpx.Response(200, json={
+                payload = {
+                    "id": f"msg_fake_{self.calls}",
+                    "model": model,
+                    "stop_reason": "end_turn",
                     "content": [{"type": "text", "text": text}],
-                    "usage": {"input_tokens": tokens_in, "output_tokens": tokens_out},
-                })
-            return httpx.Response(200, json={
-                "choices": [{"message": {"role": "assistant", "content": text}}],
-                "usage": {"prompt_tokens": tokens_in, "completion_tokens": tokens_out},
-            })
+                }
+                if model not in self.omit_usage_models:
+                    payload["usage"] = {"input_tokens": tokens_in, "output_tokens": tokens_out}
+                return httpx.Response(200, json=payload)
+            payload = {
+                "id": f"chatcmpl_fake_{self.calls}",
+                "model": model,
+                "choices": [{"message": {"role": "assistant", "content": text}, "finish_reason": "stop"}],
+            }
+            if model not in self.omit_usage_models:
+                payload["usage"] = {"prompt_tokens": tokens_in, "completion_tokens": tokens_out}
+            return httpx.Response(200, json=payload)
         finally:
             self.in_flight -= 1
 

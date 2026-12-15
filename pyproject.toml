@@ -26,6 +26,7 @@ dev = [
 optimize = "app.optimize.cli:main"
 evaluate = "app.evaluation.cli:main"
 build-index = "app.ingest.build:main"
+budget-reset = "app.llm.budget:reset_cli"
 
 [build-system]
 requires = ["setuptools>=68"]

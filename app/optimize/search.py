@@ -89,6 +89,7 @@ class ModelSearch:
         screen_size: int = 8,
         concurrency: int = 4,
         log=print,
+        ledger: BudgetLedger | None = None,
     ):
         self.planner = planner
         self.judge = judge
@@ -99,7 +100,10 @@ class ModelSearch:
         self.cap = per_answer_cap_usd
         self.concurrency = concurrency
         self.log = log
-        self.state = SearchState(min_quality=min_quality, ledger=BudgetLedger(budget_usd))
+        self.state = SearchState(
+            min_quality=min_quality,
+            ledger=ledger if ledger is not None else BudgetLedger(budget_usd, stage="optimize"),
+        )
 
     def predicted_cost_per_answer(self, assignment: dict[str, str]) -> float:
         total = 0.0
@@ -112,7 +116,12 @@ class ModelSearch:
 
     def remaining(self) -> float:
         ledger = self.state.ledger
-        return ledger.total_budget_usd - ledger.spent_usd - ledger.reserved_usd
+        global_rem = ledger.total_budget_usd - ledger.spent_usd - ledger.reserved_usd
+        if ledger.stage_budget_usd is not None:
+            s_spent_n, s_res_n = ledger.stage_usage_nanos("optimize")
+            stage_rem = ledger.stage_budget_usd - (s_spent_n + s_res_n) / 1_000_000_000
+            return max(0.0, min(global_rem, stage_rem))
+        return max(0.0, global_rem)
 
     def find(self, assignment: dict[str, str], phase: str) -> Trial | None:
         for t in self.state.trials:

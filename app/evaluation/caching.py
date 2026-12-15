@@ -31,7 +31,18 @@ class CachingGateway:
         self.saved_usd = 0.0
         self.step_tokens: dict[str, list[tuple[int, int]]] = {}
 
-    async def complete(self, *, step, chain, messages, budget, max_output_tokens, json_mode=False, temperature=0.0) -> LLMResult:
+    async def complete(
+        self,
+        *,
+        step,
+        chain,
+        messages,
+        budget,
+        max_output_tokens,
+        json_mode=False,
+        temperature=0.0,
+        deadline=None,
+    ) -> LLMResult:
         key = cache_key(chain[0], messages, max_output_tokens)
         lock = self.locks.setdefault(key, asyncio.Lock())
         async with lock:
@@ -46,6 +57,7 @@ class CachingGateway:
             result = await self.gateway.complete(
                 step=step, chain=chain, messages=messages, budget=budget,
                 max_output_tokens=max_output_tokens, json_mode=json_mode, temperature=temperature,
+                deadline=deadline,
             )
             self.step_tokens.setdefault(step, []).append((result.input_tokens, result.output_tokens))
             if result.model_id == chain[0] and is_json_object(result.text):

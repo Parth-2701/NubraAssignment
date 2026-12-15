@@ -6,6 +6,8 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.coverage
+htmlcov/
 *.egg-info/
 build/
 dist/
@@ -14,5 +16,13 @@ dist/
 !.env.example
 data/
 *.pkl
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.log
+ISSUES_LOG.local.md
+*.local.md
 .DS_Store
 Thumbs.db

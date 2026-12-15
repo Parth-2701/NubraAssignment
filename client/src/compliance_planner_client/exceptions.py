@@ -16,6 +16,8 @@ class PlannerError(Exception):
         error_type: str | None = None,
         body: Any = None,
         retry_after: float | None = None,
+        request_id: str | None = None,
+        usage: Any = None,
     ) -> None:
         super().__init__(message)
         self.message = message
@@ -23,6 +25,8 @@ class PlannerError(Exception):
         self.error_type = error_type
         self.body = body
         self.retry_after = retry_after
+        self.request_id = request_id
+        self.usage = usage
 
     def __str__(self) -> str:
         parts = [p for p in (str(self.status_code) if self.status_code else None, self.error_type) if p]
@@ -32,6 +36,10 @@ class PlannerError(Exception):
 
 class InvalidRequestError(PlannerError):
     """The server rejected the request (HTTP 400/422). Not retried."""
+
+
+class IdempotencyConflictError(PlannerError):
+    """Idempotency-Key was reused with a different request payload (HTTP 409). Not retried."""
 
 
 class BudgetExceededError(PlannerError):
@@ -60,18 +68,23 @@ class PlannerConnectionError(PlannerError):
 
 _BY_TYPE: dict[str, type[PlannerError]] = {
     "invalid_request": InvalidRequestError,
+    "idempotency_conflict": IdempotencyConflictError,
     "budget_exceeded": BudgetExceededError,
     "rate_limited": RateLimitedError,
     "timeout": PlannerTimeoutError,
     "provider_error": ServerError,
+    "upstream_error": ServerError,
     "bad_model_output": ServerError,
     "upstream_unavailable": UpstreamUnavailableError,
+    "service_unavailable": UpstreamUnavailableError,
+    "model_unavailable": UpstreamUnavailableError,
     "internal_error": ServerError,
 }
 
 _BY_STATUS: dict[int, type[PlannerError]] = {
     400: InvalidRequestError,
     402: BudgetExceededError,
+    409: IdempotencyConflictError,
     422: InvalidRequestError,
     429: RateLimitedError,
     503: UpstreamUnavailableError,
@@ -95,10 +108,14 @@ def error_from_response(response: httpx.Response) -> PlannerError:
     except ValueError:
         body = response.text
     error_type: str | None = None
+    request_id: str | None = response.headers.get("X-Request-ID")
+    usage: Any = None
     message = f"HTTP {response.status_code}"
     if isinstance(body, dict) and isinstance(body.get("error"), dict):
         error_type = body["error"].get("type")
         message = body["error"].get("message") or message
+        request_id = body["error"].get("request_id") or request_id
+        usage = body.get("usage")
     elif isinstance(body, dict) and "detail" in body:
         message = str(body["detail"])
     elif isinstance(body, str) and body:
@@ -112,4 +129,6 @@ def error_from_response(response: httpx.Response) -> PlannerError:
         error_type=error_type,
         body=body,
         retry_after=parse_retry_after(response.headers.get("Retry-After")),
+        request_id=request_id,
+        usage=usage,
     )

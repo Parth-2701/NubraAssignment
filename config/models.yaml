@@ -1,7 +1,9 @@
+version: 1
 judge: gemini-31-flash-lite
 
 models:
   - id: gemini-flash-lite
+    enabled: true
     api: openai
     base_url: https://generativelanguage.googleapis.com/v1beta/openai
     api_key_env: GEMINI_API_KEY
@@ -9,8 +11,10 @@ models:
     price_per_million_tokens: {input: 0.10, output: 0.40}
     limits: {requests_per_minute: 15, tokens_per_minute: 250000}
     timeout_s: 120
+    roles: [decompose, draft, verify, judge]
 
   - id: gemini-31-flash-lite
+    enabled: true
     api: openai
     base_url: https://generativelanguage.googleapis.com/v1beta/openai
     api_key_env: GEMINI_API_KEY
@@ -18,8 +22,10 @@ models:
     price_per_million_tokens: {input: 0.12, output: 0.45}
     limits: {requests_per_minute: 15, tokens_per_minute: 250000}
     timeout_s: 120
+    roles: [decompose, draft, verify, judge]
 
   - id: groq-gpt-oss-20b
+    enabled: true
     api: openai
     base_url: https://api.groq.com/openai/v1
     api_key_env: GROQ_API_KEY
@@ -28,8 +34,10 @@ models:
     limits: {requests_per_minute: 30, tokens_per_minute: 8000}
     timeout_s: 90
     extra_body: {reasoning_effort: low}
+    roles: [decompose, draft, verify]
 
   - id: groq-gpt-oss-120b
+    enabled: true
     api: openai
     base_url: https://api.groq.com/openai/v1
     api_key_env: GROQ_API_KEY
@@ -38,11 +46,26 @@ models:
     limits: {requests_per_minute: 30, tokens_per_minute: 8000}
     timeout_s: 90
     extra_body: {reasoning_effort: low}
+    roles: [decompose, draft, verify, judge]
+
+  - id: openrouter-free
+    enabled: true
+    api: openai
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: OPENROUTER_API_KEY
+    model: openrouter/free
+    price_per_million_tokens: {input: 0.0, output: 0.0}
+    limits: {requests_per_minute: 20, tokens_per_minute: 60000}
+    timeout_s: 90
+    supports_json_mode: false
+    roles: [decompose, draft, verify]
 
   - id: claude-haiku
+    enabled: true
     api: anthropic
     base_url: https://api.anthropic.com
     api_key_env: ANTHROPIC_API_KEY
     model: claude-haiku-5-5
     price_per_million_tokens: {input: 1.00, output: 5.00}
     limits: {requests_per_minute: 50, tokens_per_minute: 50000}
+    roles: [decompose, draft, verify, judge]

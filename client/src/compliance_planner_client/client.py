@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import uuid
 from types import TracebackType
 from typing import Any, Self
 
@@ -66,9 +67,10 @@ class PlannerClient:
             base_url=self.base_url, timeout=timeout, headers=_headers(api_key), transport=transport
         )
 
-    def plan(self, scenario: str, max_cost_usd: float | None = None) -> PlanResponse:
+    def plan(self, scenario: str, max_cost_usd: float | None = None, *, idempotency_key: str | None = None) -> PlanResponse:
         """Ask for a compliance plan for `scenario`, optionally capping spend at `max_cost_usd`."""
-        data = self._request("POST", "/v1/plan", json=_plan_payload(scenario, max_cost_usd))
+        key = idempotency_key or uuid.uuid4().hex
+        data = self._request("POST", "/v1/plan", json=_plan_payload(scenario, max_cost_usd), headers={"Idempotency-Key": key})
         return PlanResponse.model_validate(data)
 
     def health(self) -> HealthResponse:
@@ -133,9 +135,10 @@ class AsyncPlannerClient:
             base_url=self.base_url, timeout=timeout, headers=_headers(api_key), transport=transport
         )
 
-    async def plan(self, scenario: str, max_cost_usd: float | None = None) -> PlanResponse:
+    async def plan(self, scenario: str, max_cost_usd: float | None = None, *, idempotency_key: str | None = None) -> PlanResponse:
         """Ask for a compliance plan for `scenario`, optionally capping spend at `max_cost_usd`."""
-        data = await self._request("POST", "/v1/plan", json=_plan_payload(scenario, max_cost_usd))
+        key = idempotency_key or uuid.uuid4().hex
+        data = await self._request("POST", "/v1/plan", json=_plan_payload(scenario, max_cost_usd), headers={"Idempotency-Key": key})
         return PlanResponse.model_validate(data)
 
     async def health(self) -> HealthResponse:

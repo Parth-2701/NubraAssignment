@@ -34,12 +34,15 @@ class RateLimiter:
         self._tickets: deque[Ticket] = deque()
         self._lock = asyncio.Lock()
         self._paused_until = 0.0
+        self.waits = 0
+        self.throttles = 0
+        self.queue_wait_ms = 0
 
     def pause(self, seconds: float) -> None:
-        self._paused_until = max(self._paused_until, self.clock() + seconds)
+        self._paused_until = max(self._paused_until, self.clock() + max(0.0, seconds))
 
     async def acquire(self, estimated_tokens: int, max_wait_s: float | None = None) -> Ticket:
-        deadline = None if max_wait_s is None else self.clock() + max_wait_s
+        deadline = None if max_wait_s is None else self.clock() + max(0.0, max_wait_s)
         while True:
             async with self._lock:
                 now = self.clock()
@@ -50,17 +53,30 @@ class RateLimiter:
                     self._tickets.append(ticket)
                     return ticket
             if deadline is not None and now + wait_s > deadline:
+                self.throttles += 1
                 raise ModelBusyError(
                     f"{self.name}: rate limit would need a {wait_s:.1f}s wait, more than the call allows", wait_s
                 )
+            self.waits += 1
+            self.queue_wait_ms += int(wait_s * 1000)
             await self.sleep(wait_s)
 
     def record(self, ticket: Ticket, actual_tokens: int) -> None:
-        ticket.tokens = actual_tokens
+        ticket.tokens = max(0, actual_tokens)
 
     def usage(self) -> tuple[int, int]:
         self._drop_expired(self.clock())
         return len(self._tickets), sum(t.tokens for t in self._tickets)
+
+    def stats(self) -> dict[str, int]:
+        reqs, toks = self.usage()
+        return {
+            "active_rpm": reqs,
+            "active_tpm": toks,
+            "waits": self.waits,
+            "throttles": self.throttles,
+            "queue_wait_ms": self.queue_wait_ms,
+        }
 
     def _drop_expired(self, now: float) -> None:
         while self._tickets and self._tickets[0].started_at + self.window_s <= now:

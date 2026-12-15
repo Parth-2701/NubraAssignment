@@ -1,6 +1,7 @@
 from .client import AsyncPlannerClient, PlannerClient
 from .exceptions import (
     BudgetExceededError,
+    IdempotencyConflictError,
     InvalidRequestError,
     PlannerConnectionError,
     PlannerError,
@@ -26,6 +27,7 @@ __all__ = [
     "BudgetExceededError",
     "Citation",
     "HealthResponse",
+    "IdempotencyConflictError",
     "InvalidRequestError",
     "ModelUse",
     "NotAllowed",

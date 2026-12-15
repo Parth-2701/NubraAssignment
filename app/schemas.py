@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 from typing import Any
 
 from pydantic import BaseModel, Field, field_validator
@@ -13,6 +14,13 @@ class PlanRequest(BaseModel):
     @classmethod
     def strip_scenario(cls, value: Any) -> Any:
         return value.strip() if isinstance(value, str) else value
+
+    @field_validator("max_cost_usd")
+    @classmethod
+    def finite_max_cost(cls, value: float | None) -> float | None:
+        if value is not None and not math.isfinite(value):
+            raise ValueError("max_cost_usd must be finite")
+        return value
 
 
 class Citation(BaseModel):
