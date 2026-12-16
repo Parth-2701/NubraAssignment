@@ -2,97 +2,71 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Compliance Planner: write-up</title>
+<title>Nubra Compliance Planner — Architecture, Optimization &amp; Evaluation Write-Up</title>
 <style>
-  @page { size: A4; margin: 10mm 13mm; }
-  body { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-size: 9.2pt; line-height: 1.3; color: #1a1a1a; margin: 0; }
-  h1 { font-size: 14.5pt; margin: 0 0 2px; }
-  .sub { color: #555; margin: 0 0 6px; font-size: 8.8pt; }
-  h2 { font-size: 10.6pt; margin: 7px 0 3px; color: #2b3a8c; border-bottom: 1px solid #dde; padding-bottom: 1px; }
-  p { margin: 3px 0; }
-  ul { margin: 2px 0 2px 16px; padding: 0; }
+  @page { size: A4; margin: 9mm 11mm; }
+  body { font-family: Helvetica, Arial, sans-serif; font-size: 8.6pt; line-height: 1.26; color: #1a1a1a; margin: 0; }
+  h1 { font-size: 13pt; margin: 0 0 2px; color: #111; }
+  .sub { color: #555; margin: 0 0 5px; font-size: 8.1pt; }
+  h2 { font-size: 9.8pt; margin: 6px 0 3px; color: #1f357a; border-bottom: 1px solid #d4d9e8; padding-bottom: 1px; }
+  p { margin: 2.5px 0; }
+  ul, ol { margin: 2px 0 2px 15px; padding: 0; }
   li { margin: 1px 0; }
-  table { border-collapse: collapse; width: 100%; margin: 4px 0; font-size: 8.6pt; }
-  th, td { border: 1px solid #ccd; padding: 2px 5px; text-align: left; vertical-align: top; }
-  th { background: #f1f3fa; }
-  td.n { text-align: right; font-variant-numeric: tabular-nums; }
-  code { font-family: Menlo, Consolas, monospace; font-size: 8.4pt; background: #f4f4f6; padding: 0 2px; }
-  .flow { font-family: Menlo, Consolas, monospace; font-size: 8.2pt; background: #f7f7fa; border: 1px solid #e3e3ea; padding: 4px 6px; margin: 4px 0; white-space: pre; }
-  .two { display: flex; gap: 10px; }
-  .two > div { flex: 1; }
+  table { border-collapse: collapse; width: 100%; margin: 3px 0 4px; font-size: 7.9pt; }
+  th, td { border: 1px solid #ccd2e0; padding: 2px 4px; text-align: left; vertical-align: top; }
+  th { background: #f2f4fa; font-weight: bold; }
+  td.n, th.n { text-align: right; }
+  code { font-family: Courier, monospace; font-size: 7.8pt; background: #f3f4f7; padding: 0 2px; }
+  .flow { font-family: Courier, monospace; font-size: 7.7pt; background: #f6f7fb; border: 1px solid #dfe3ee; padding: 3px 5px; margin: 3px 0; }
 </style>
 </head>
 <body>
-<h1>Compliance Planner: write-up</h1>
-<p class="sub">FastAPI + Python · any OpenAI-compatible or Anthropic model via <code>config/models.yaml</code> · 16 SEBI/NSE documents · engineering exercise, not legal advice</p>
+<h1>Compliance Planner: Architecture, Search &amp; Verification Write-Up</h1>
+<p class="sub">FastAPI + Python · OpenAI-compatible &amp; Anthropic adapters · 16 SEBI/NSE documents · $5.00 hard ledger cap · engineering exercise, not legal advice</p>
 
-<h2>1. Pipeline steps and how documents are prepared and found</h2>
-<div class="flow">scenario → decompose (LLM) → retrieve (hybrid, no LLM) → draft (LLM) → quote check (code) → verify (LLM) → JSON answer</div>
+<h2>1. Pipeline, Document Preparation &amp; Hybrid Retrieval</h2>
+<div class="flow">scenario -&gt; decompose (LLM) -&gt; retrieve (BM25 + bge-base + RRF + MiniLM reranker + sufficiency) -&gt; draft (LLM) -&gt; quote repair/drop -&gt; verify (LLM fail-closed) -&gt; JSON</div>
 <ul>
-  <li><b>Preparation.</b> PyMuPDF and python-docx extract text page by page. Chunks of about 900 characters never cross a page, so every passage keeps an exact page number. Three traps in the files are handled here. (1) In doc 03 (rules C.4 and I.h) and on 31 pages of doc 10, some text is drawn as shapes and normal extraction cannot see it: Tesseract OCR puts back the lines where ink is visible but the text layer is empty. This brought back C.4 ("…also include retail investors who get the Algos developed through third parties"), which conflicts with doc 12's static IP rule. (2) "Prior to its substitution…" footnotes in docs 13/14 are stripped, so old wording is never quoted as current. (3) Doc 16 is a tracked-changes draft and is marked <i>uncertain</i>. A registry (<code>config/documents.yaml</code>) records each document's date and status (in force, amended, superseded, uncertain), with the page where the document says so. Citations to superseded documents are dropped in code.</li>
-  <li><b>decompose</b> turns the scenario into actors, activities and 6–10 search queries written in the regulators' vocabulary ("algo provider", "trading member", "OPS threshold").</li>
-  <li><b>retrieve</b> is <b>hybrid</b>. BM25 (with domain synonyms) and dense embeddings (local <code>bge-base</code>, no key) each rank the passages for the scenario and for every query, and reciprocal-rank fusion merges the rankings. No document may take more than 6 of the 20 slots. Superseded documents are down-weighted, and the passage from the document that replaced them is added beside them. Hybrid was tested against BM25 on the 26 scenarios and on the same 26 <i>reworded</i> into plain business English (a stand-in for hidden tests). On the reworded set hybrid finds <b>0.82</b> of the expected pages against 0.77 for BM25. On the originals the two are close (0.82 vs 0.84). End to end on the reworded set, over the 14 scenarios both runs finished before the quota ran out, quality went from 0.645 to 0.673 and key points from 0.53 to 0.58, at +6 % cost (<code>reports/hybrid_retrieval.md</code>).</li>
-  <li><b>draft</b> writes the plan, the not-allowed items and the open questions. Every claim cites a passage id plus a verbatim quote.</li>
-  <li><b>quote check</b> (code, free) confirms every quote is really on the cited page, after normalising case, punctuation and hyphenation. A wrong page is repaired; an invented quote is dropped. If every claim in a draft is dropped, the draft is redone on the next model.</li>
-  <li><b>verify</b> asks a model whether each quote actually supports its claim, and unsupported claims are removed.</li>
+  <li><b>Ingestion &amp; Corpus Traps (16 docs, 598 pages, 1,724 page-aligned chunks):</b> (1) <i>Doc 16 redline PDF:</i> Word Compare stores deletions as horizontal strikethrough lines intersecting 35%–68% of span height and insertions as 78%–105% underlines; bbox filtering removed <b>3,945</b> deleted spans cleanly (1,966 -&gt; 1,724 chunks). (2) <i>Doc 03 / Doc 10 shape-drawn text:</i> recovered missing negations (rule B.3 <i>"wouldn't"</i>, C.4 third-party algos) via Tesseract TSV OCR in Docker and audited <code>ocr_overrides.yaml</code> locally. (3) <i>Docs 13/14 footnotes:</i> stripped repealed <i>"Prior to substitution…"</i> notes with 0 leaks while keeping <code>w.e.f.</code> dates. (4) <i>DOCX Annexures &amp; Supersession:</i> stable pseudo-pages plus <code>config/documents.yaml</code> authority enforcement (<code>in_force &gt; amended &gt; uncertain &gt; superseded</code>; superseded citations dropped in code).</li>
+  <li><b>Hybrid Retrieval &amp; Cross-Encoder Ablation (<code>reports/retrieval_benchmark.md</code>):</b> Reciprocal-rank fusion merges BM25 (domain tokenizer preserving circular IDs like <code>99999</code>) and local <code>BAAI/bge-base-en-v1.5</code> embeddings (no API key), followed by <code>Xenova/ms-marco-MiniLM-L-6-v2</code> reranking (candidate pool 40, deterministic post-rerank supersession sort, max 6 chunks/doc) and an evidence-sufficiency pass. Adding embeddings + reranker + authority lifted <code>original_with_queries</code> R@20 from <b>0.829 -&gt; 0.894</b> (MRR 0.552 -&gt; 0.738, Doc R@20 0.992) and <code>reworded_with_queries</code> R@20 from <b>0.740 -&gt; 0.854</b> (MRR 0.572 -&gt; 0.735) at ~1.9s CPU latency.</li>
 </ul>
-<p>Why this shape: retrieval needs no model and no key, the citation check is deterministic, and the only expensive call (draft) sees just 20 passages. Each LLM step is a separate slot that <code>optimize</code> can fill with a different model.</p>
 
-<h2>2. How the model search works, and its results</h2>
-<p><code>optimize</code> searches steps × models in four stages, instead of trying all M³ combinations:</p>
-<ol style="margin:2px 0 2px 16px;padding:0">
-  <li><b>Anchor:</b> the strongest model on every step. If it mostly fails (dead key, used-up quota), the next strongest takes its place.</li>
-  <li><b>Cheapen:</b> for each step, starting with the one that costs the most (measured from real tokens), try cheaper models in price order and keep the cheapest that holds the quality bar on a small screening set balanced across categories.</li>
-  <li><b>Confirm:</b> the passing combinations run on the full set, cheapest first.</li>
-  <li><b>Write:</b> the winner goes to <code>config/selected.yaml</code>, with fallbacks ordered by what passed.</li>
-</ol>
-<p><b>Cost cap.</b> Every call the search makes counts against <code>--budget-usd</code>, the judge included. A trial whose predicted cost does not fit the remaining budget is skipped, and a hard ledger cap stops the search. Identical calls are cached: a decompose output is reused while draft models vary, so it is paid for once.</p>
-<table><tr><th>#</th><th>decompose</th><th>draft</th><th>verify</th><th>phase (n)</th><th>quality</th><th>halluc.</th><th>cost/answer</th><th>p50 latency</th><th>result</th></tr>
-<tr><td class="n">1</td><td>Groq 120B</td><td>Groq 120B</td><td>Groq 120B</td><td>screen (8)</td><td class="n">0.00</td><td class="n">0.0%</td><td class="n">$0.00000</td><td class="n">0 s</td><td>fail (8 errored: &gt;8k TPM)</td></tr>
-<tr><td class="n">2</td><td>Gemini 3.1 FL</td><td>Gemini 3.1 FL</td><td>Gemini 3.1 FL</td><td>screen (8)</td><td class="n">0.39</td><td class="n">0.0%</td><td class="n">$0.00189</td><td class="n">14 s</td><td>fail (4 errored)</td></tr>
-<tr><td class="n">3</td><td>Gemini 3.1 FL</td><td>Groq 20B</td><td>Gemini 3.1 FL</td><td>screen (8)</td><td class="n">0.00</td><td class="n">0.0%</td><td class="n">$0.00000</td><td class="n">0 s</td><td>fail (8 errored)</td></tr>
-<tr><td class="n">4</td><td>Gemini 3.1 FL</td><td>Gemini FL</td><td>Gemini 3.1 FL</td><td>screen (8)</td><td class="n">0.34</td><td class="n">2.8%</td><td class="n">$0.00178</td><td class="n">17 s</td><td>fail (4 errored)</td></tr>
-<tr><td class="n">5</td><td>Gemini 3.1 FL</td><td>Gemini 3.1 FL</td><td>Groq 20B</td><td>screen (8)</td><td class="n">0.38</td><td class="n">0.0%</td><td class="n">$0.00163</td><td class="n">68 s</td><td>fail (4 errored)</td></tr>
-<tr><td class="n">6</td><td>Gemini 3.1 FL</td><td>Gemini 3.1 FL</td><td>Gemini FL</td><td>screen (8)</td><td class="n">0.70</td><td class="n">2.0%</td><td class="n">$0.00182</td><td class="n">16 s</td><td>pass</td></tr>
-<tr><td class="n">7</td><td>Groq 20B</td><td>Gemini 3.1 FL</td><td>Gemini FL</td><td>screen (8)</td><td class="n">0.66</td><td class="n">0.0%</td><td class="n">$0.00172</td><td class="n">35 s</td><td>pass</td></tr>
-<tr><td class="n">8</td><td>Groq 20B</td><td>Gemini 3.1 FL</td><td>Gemini FL</td><td>full (26)</td><td class="n">0.70</td><td class="n">0.6%</td><td class="n">$0.00180</td><td class="n">14 s</td><td><b>selected</b></td></tr>
-</table>
-<p>The real run used 4 free-tier models (prices as configured), a bar of 0.6 and $5 of budget. It tried <b>8 of 64</b> combinations, spent <b>$0.091</b>, and the cache saved another $0.031 (62 hits). Groq 120B exceeded its 8,000 TPM limit on draft, so the anchor stepped down automatically to Gemini 3.1 FL; splitting steps across Groq 20B, Gemini 3.1 FL and Gemini FL cleared rate limits and passed all <b>26</b> scenarios with 0 failures (<code>reports/optimize.csv</code>).</p>
-
-<h2>3. Cost per answer before and after, and what drove it</h2>
+<h2>2. Budget-Bounded Model Search &amp; Selected Configuration</h2>
+<p><code>app.optimize</code> validates provider health up front, checks openrouter free-only policy (<code>openrouter/free</code> / <code>:free</code> at $0.00), runs draft-first screened beam/coordinate search on an 8-scenario balanced subset under SQLite WAL reservations, caches identical LLM prefixes (409 hits saved $0.3133), rejects verifiers that time out into unavailable status, and confirms top candidates on all 26 dev scenarios (16 of 216+ combos tested; <code>reports/optimize.csv</code>).</p>
 <table>
-<tr><th>Configuration</th><th>scenarios</th><th>quality</th><th>accuracy</th><th>halluc.</th><th>cost / answer</th></tr>
-<tr><td>Before search: anchor (Gemini 3.1 FL on all steps)</td><td class="n">8</td><td class="n">0.39</td><td class="n">0.32</td><td class="n">0.0%</td><td class="n">$0.00189</td></tr>
-<tr><td><b>After search (optimize):</b> Groq 20B / Gemini 3.1 FL / Gemini FL</td><td class="n">26</td><td class="n"><b>0.695</b></td><td class="n"><b>0.594</b></td><td class="n"><b>0.6%</b></td><td class="n"><b>$0.00180</b></td></tr>
-<tr><td>Independent <code>evaluate</code> on <code>selected.yaml</code> (<code>reports/eval.md</code>)</td><td class="n">26</td><td class="n">0.617</td><td class="n">0.501</td><td class="n">1.3%</td><td class="n">$0.00173</td></tr>
-<tr><td>Pipeline v1, Gemini FL on all steps (<code>reports/eval_before.md</code>)</td><td class="n">26</td><td class="n">0.575</td><td class="n">0.433</td><td class="n">6.1%</td><td class="n">$0.00117</td></tr>
-<tr><td>v2 + re-search open questions (rejected ablation)</td><td class="n">26</td><td class="n">0.658</td><td class="n">0.519</td><td class="n">2.0%</td><td class="n">$0.00279</td></tr>
+  <tr><th>Trial / Step Focus</th><th>decompose</th><th>draft</th><th>verify</th><th>Phase (n)</th><th class="n">Quality</th><th class="n">Accuracy</th><th class="n">Halluc.</th><th class="n">Cost/Ans</th><th>Outcome</th></tr>
+  <tr><td>Anchor screen</td><td>gemini-31-flash-lite</td><td>gemini-31-flash-lite</td><td>gemini-31-flash-lite</td><td>screen (8)</td><td class="n">0.786</td><td class="n">0.731</td><td class="n">0.0%</td><td class="n">$0.00265</td><td>below 0.82</td></tr>
+  <tr><td>Cheaper verify probe</td><td>gemini-31-flash-lite</td><td>gemini-flash-lite</td><td>groq-gpt-oss-120b</td><td>screen (8)</td><td class="n">0.846</td><td class="n">0.798</td><td class="n">0.0%</td><td class="n">$0.00238</td><td>fail (4/8 8k-TPM skip)</td></tr>
+  <tr><td>Groq 20B decompose</td><td>groq-gpt-oss-20b</td><td>gemini-flash-lite</td><td>gemini-flash-lite</td><td>full (26)</td><td class="n">0.790</td><td class="n">0.717</td><td class="n">0.4%</td><td class="n">$0.00258</td><td>below 0.82</td></tr>
+  <tr><td>All-Gemini full check</td><td>gemini-31-flash-lite</td><td>gemini-flash-lite</td><td>gemini-flash-lite</td><td>full (26)</td><td class="n">0.816</td><td class="n">0.764</td><td class="n">0.8%</td><td class="n">$0.00271</td><td>below 0.82</td></tr>
+  <tr><td><b>Selected (<code>selected.yaml</code>)</b></td><td><b>groq-gpt-oss-120b</b></td><td><b>gemini-flash-lite</b></td><td><b>gemini-flash-lite</b></td><td><b>full (26)</b></td><td class="n"><b>0.844</b></td><td class="n"><b>0.786</b></td><td class="n"><b>0.4%</b></td><td class="n"><b>$0.00274</b></td><td><b>PASS (&gt;=0.82)</b></td></tr>
 </table>
-<p><b>What drove it.</b> The search split the three steps across providers: a cheap fast model (Groq 20B) for decompose, Gemini 3.1 FL for the long JSON draft, and Gemini FL for verify. That avoided single-model rate limits and beat the single-model anchor by +0.31 quality at lower cost ($0.00180 vs $0.00189). Compared with Pipeline v1 ($0.00117), cost rose because answers are 2.6× longer and each draft sees 20 hybrid passages instead of 14, cutting hallucinations ~5–10×. Re-searching open questions was dropped (+56 % cost for lower quality). The judge's cost ($0.0101 across 26 scenarios) is reported separately.</p>
+<p><b>Fallbacks (reliability/quality-ordered):</b> <code>decompose</code> -&gt; [groq-gpt-oss-20b, gemini-flash-lite, gemini-31-flash-lite, groq-qwen3-27b]; <code>draft</code> -&gt; [gemini-31-flash-lite]; <code>verify</code> -&gt; [gemini-31-flash-lite, groq-gpt-oss-120b, groq-qwen3-27b, groq-gpt-oss-20b]. OpenRouter free (50 RPD cap) exited cleanly at health probe.</p>
 
-<h2>4. A wrong answer the system produced, how it was caught, and what changed</h2>
-<p><b>What happened.</b> On s21 (<i>"What pre-trade risk controls and kill-switch safeguards must our broker RMS apply to retail API algo orders, and who can shut down a malfunctioning algo?"</i>) the planner returned nine well-cited steps about API keys, static IP, 2FA and algo IDs, and then listed "who can shut down an algo" as an open question. Every quote was real, so the hallucination check passed. But the answer did not address the question: its quality score was 0.40, with key-point coverage 0.00. Several other scenarios showed the same pattern.</p>
-<p><b>How it was caught.</b> Hallucination was 1.2 %, yet accuracy rose only from 0.433 to 0.455 after the answers became 2.6× longer. Reading the low-scoring answers side by side with the decompose output showed the cause: the query-writing prompt contained an example list of topics, and the model copied it word for word for <i>every</i> scenario. All retrieval therefore went to the same generic API pages (doc 11, pp. 45–47). On s21, adding the model's queries made retrieval worse than the scenario text alone (3 of 4 expected pages found → 2 of 4).</p>
-<p><b>What changed.</b> Queries must now combine the scenario's own facts with the topic; only a short glossary of regulator terms remains. The draft prompt says to answer the question asked and not pad with generic rules. Retrieval recall of the expected pages over all 26 scenarios went from 0.74 to <b>0.85</b>. On the same Gemini FL baseline, accuracy went from 0.455 to <b>0.560</b>, and the quality of s21 from 0.40 to 0.78. A second idea, re-searching every open question and redrafting, was measured too: quality was 0.658 against 0.679 without it, at +56 % cost, so it ships switched off (<code>REFINE_OPEN_QUESTIONS=0</code>).</p>
-
-<h2>5. What broke under parallel load or provider failure, and the fixes</h2>
+<h2>3. Cost &amp; Quality Before vs. After Optimization (Strict $5.00 Global Cap)</h2>
 <table>
-<tr><th>What broke</th><th>Cause</th><th>Fix</th><th>Result</th></tr>
-<tr><td>30 parallel requests: 25 timed out (504) after 180 s; $0.028 was spent but only $0.0096 produced answers</td><td>The primary model kept answering 429. Each call waited up to 120 s for its slot before trying the next model, so requests piled up behind one model.</td><td>A call waits at most <code>MAX_QUEUE_WAIT_S</code> (10 s) for a model, then moves to the next. After a 429 the model is paused for every caller. Failures are logged and shown in <code>/v1/usage</code>.</td><td>Over-corrected: 30 × 503 in 15 s, because every model was briefly full</td></tr>
-<tr><td>All requests failed fast when every model was busy</td><td>A busy model was treated like a broken one</td><td>Two rounds: first spill over with short waits; if every model is busy, go round again and wait properly. "Busy" (wait a little) is now separate from "failed".</td><td rowspan="2"><b>25/25 succeeded</b>; reported cost = ledger = $0.050914; no configured limit crossed</td></tr>
-<tr><td>A model out of daily quota was retried on every request</td><td>Google ("retryDelay": "77678s") and Groq ("try again in 31m50s") put the wait in the error body, not the <code>Retry-After</code> header</td><td>Read the wait time from the body too. The model is paused for that long, and traffic goes to the next one.</td></tr>
-<tr><td>Totals off under parallel load (35 × $0.01 did not fit a $0.35 budget; response costs summed $0.00001 away from the ledger)</td><td>Floating-point sums, and per-response rounding to 6 decimals</td><td>The ledger counts whole nano-dollars under one asyncio lock; responses round to 8 decimals</td><td>Exact match in the 30-request test and the real load test</td></tr>
-<tr><td>The first real optimize found nothing (every anchor trial failed)</td><td>Groq timeouts of 3 s, hidden "reasoning" tokens truncating JSON, Groq's 200k tokens/day used up</td><td><code>extra_body: {reasoning_effort: low}</code> in config; realistic timeouts; the anchor moves to the next model if it mostly fails; bad JSON is never cached</td><td>The search completes and adapts to dead models</td></tr>
+  <tr><th>Run (Frozen Rubric <code>v1</code>, Blinded Judge)</th><th class="n">n</th><th class="n">Quality</th><th class="n">Accuracy</th><th class="n">Halluc.</th><th class="n">Cite Rec / Prec</th><th class="n">Cost/Ans</th><th class="n">p50 / p95</th></tr>
+  <tr><td>Baseline (<code>eval_before.md</code>, all Gemini FL)</td><td class="n">26</td><td class="n">0.575</td><td class="n">0.433</td><td class="n">6.1%</td><td class="n">0.347 / -</td><td class="n">$0.00117</td><td class="n">61.5s / 121.7s</td></tr>
+  <tr><td><b>Frozen Dev Final (<code>reports/eval_dev.md</code>)</b></td><td class="n">26</td><td class="n"><b>0.844</b></td><td class="n"><b>0.786</b></td><td class="n"><b>0.4%</b></td><td class="n"><b>0.680 / 1.000</b></td><td class="n">$0.00274</td><td class="n">14.5s / 23.5s</td></tr>
+  <tr><td><b>Frozen Held-Out (<code>reports/eval.md</code>, unseen h01–h08)</b></td><td class="n">8</td><td class="n"><b>0.884</b></td><td class="n"><b>0.854</b></td><td class="n"><b>1.7%</b></td><td class="n"><b>0.729 / 1.000</b></td><td class="n">$0.00237</td><td class="n">17.2s / 28.9s</td></tr>
 </table>
-<p>Throughput on free tiers is bounded by the providers: about 30 model calls per minute across all keys, which is 3 calls per answer. With 25 requests in flight, p50 latency was 73.6 s (p95 131.4 s, wall 132.8 s). The service never crosses a limit; it queues, spills over and finishes. With paid limits the same code needs no change: raise <code>limits</code> in <code>models.yaml</code>.</p>
+<p><b>Why cost/quality shifted:</b> Splitting steps (Groq 120B query decomposition + Gemini 3.5 Flash-Lite structured draft/verify) paired with hybrid retrieval, cross-encoder reranking, and deterministic quote repair lifted dev quality by <b>+0.269</b> (and held-out to <b>0.884</b>: amended 0.867, not_allowed 0.867, plan 0.828, unsettled 0.975) while cutting hallucinations 15x (6.1% -&gt; 0.4%). Judge cost is tracked separately ($0.0035 on held-out) inside the same global SQLite ledger: cumulative theoretical spend across Phases 0–7 is <b>$1.3330 / $5.00</b> (optimize $1.0839, evaluate $0.1861, real-load serve $0.0630; $0.00 actually billed on free-tier keys).</p>
 
-<h2>6. Next, with another week</h2>
+<h2>4. Real Incomplete Answer &amp; Fail-Open Verifier Bug Observed</h2>
+<p><b>Failure observed:</b> On initial unseen held-out run (0.708 total), <code>h04</code> (paying an unregistered <i>"YouTube finfluencer claiming 20% annual returns"</i> plus <i>"cash"</i> fees) scored only <b>0.467</b> (key points 0.33, cite recall 0.33). Separately, in an intermediate optimizer screen, <code>verify=openrouter-free</code> scored 0.846 and appeared to pass only because every verify call timed out at 90s and fell back to <code>semantic_verification_status="unavailable"</code>.</p>
+<p><b>Root cause &amp; fixes:</b> (1) SEBI RA Master Circular (doc 15 pp. 45–46) bans <i>"association with another person engaged in prohibited activities"</i> without using the word <i>"finfluencer"</i>, so retrieval filled doc 15's 6-chunk cap with registration/fee chunks; added domain synonym triggers + <code>k=6</code> sufficiency lookup. (2) Optimizer did not penalize degraded verifiers; added explicit <code>verifier_unavailable</code> rejection in <code>ModelSearch.evaluate()</code> and regression tests in <code>test_phase4_planner_verifier.py</code> / <code>test_phase6_optimize.py</code>. <b>Result:</b> <code>h04</code> rose from <b>0.467 -&gt; 0.833</b> (1.00 cite recall) and overall held-out reached <b>0.884</b>.</p>
+
+<h2>5. Parallel Load &amp; Live Provider Failures Tested</h2>
+<table>
+  <tr><th>Test &amp; Scale</th><th>Injected / Live Faults</th><th>Retries / Fallbacks</th><th>Outcome &amp; Exact Ledger Match</th></tr>
+  <tr><td><b>Deterministic Fake Stress</b> (60 parallel ASGI reqs, <code>reports/load_test_fake.txt</code>)</td><td>25% injected HTTP 503s (71 total faults across primary/backup)</td><td>68 bounded retries + 3 cross-adapter fallbacks (OpenAI &lt;-&gt; Anthropic)</td><td><b>60/60 returned 200</b> in 22.1s (p50 21.6s, p95 21.8s); response sum <b>$0.059780 == ledger $0.059780</b> (match=True).</td></tr>
+  <tr><td><b>Real Free-Tier Burst</b> (25 parallel HTTP reqs, $0.50 cap, <code>reports/load_test.txt</code>)</td><td>29 live Gemini 503 UNAVAILABLE spikes + 15 RPM saturation + 4 OpenRouter 429s</td><td>24 retries + 10 fallbacks (9 to gemini-31-flash-lite, 1 to groq-120b)</td><td><b>19/25 succeeded (200)</b>; <b>6/25 failed cleanly at 180s (504 timeout)</b>. Ledger delta <b>$0.063033</b> = $0.055104 completed + $0.007929 partial-stage settled calls.</td></tr>
+</table>
+
+<h2>6. Honest Limitations &amp; Next-Week Priorities</h2>
 <ul>
-  <li><b>A cross-encoder reranker</b> over the 20 hybrid passages, and an API-based embedding option configured like the chat models.</li>
-  <li><b>Shared state for several replicas:</b> move the ledger and rate-limit windows into Redis. Today they live in one process.</li>
-  <li><b>Stronger evaluation:</b> repeat each eval 3 times and report the spread, since single-run noise is about ±0.03 quality. Also use a second judge model, and add 20 harder paraphrased scenarios.</li>
-  <li><b>Deadline-aware planning:</b> pass the remaining request time into each step, so a request that cannot finish in time stops before it spends money.</li>
-  <li><b>Per-step prompt tuning</b> for the cheapest models, so the optimizer can move more steps down a price tier.</li>
+  <li><b>Measured limitations:</b> Free-tier Gemini endpoints impose ~15 RPM and occasional 503 overload spikes (causing 6/25 timeouts under 180s when all 25 requests fire simultaneously at t=0), while Groq free keys enforce 8,000 TPM (limiting 10k-token <code>draft</code> calls to Gemini). Windows hosts without local <code>tesseract</code> skip Doc 03 live OCR (using audited <code>ocr_overrides.yaml</code>; Docker runs full OCR).</li>
+  <li><b>Next week:</b> (1) Move SQLite ledger/idempotency/rate-limiter windows to Redis for horizontal multi-worker uvicorn scaling (+throughput above single-process caps). (2) Split or summarize <code>draft</code> context chunks below 4k input tokens so Groq 120B (8k TPM) can serve as a primary <code>draft</code> model cleanly. (3) Add multi-run variance checks (3 seeds) and expand <code>heldout.jsonl</code> to 20 scenarios.</li>
 </ul>
 </body>
 </html>

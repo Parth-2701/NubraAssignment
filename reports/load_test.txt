@@ -1,61 +1,7 @@
-# Load test: 25 parallel requests, real free-tier models (docker compose, REQUEST_TIMEOUT_S=900)
-
-requests: 25 in parallel, wall time 132.8s
-status: {'200': 25}
-latency p50 73604 ms, p95 131443 ms
-cost reported by responses $0.050914; ledger delta $0.050914; match=True
-
-## /v1/usage after the run
-{
-    "ledger": {
-        "total_budget_usd": 10.0,
-        "spent_usd": 0.050913915,
-        "reserved_usd": 0.0,
-        "remaining_usd": 9.949086085,
-        "input_tokens": 241464,
-        "output_tokens": 57800,
-        "calls": 78
-    },
-    "models": {
-        "gemini-flash-lite": {
-            "calls": 40,
-            "failures": 5,
-            "retries": 5,
-            "fallbacks": 0,
-            "breaker": "closed",
-            "last_error": "gemini-flash-lite: HTTP 503: [{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n]"
-        },
-        "gemini-31-flash-lite": {
-            "calls": 30,
-            "failures": 1,
-            "retries": 1,
-            "fallbacks": 0,
-            "breaker": "closed",
-            "last_error": "gemini-31-flash-lite: HTTP 429: [{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ais"
-        },
-        "groq-gpt-oss-20b": {
-            "calls": 7,
-            "failures": 0,
-            "retries": 0,
-            "fallbacks": 0,
-            "breaker": "closed",
-            "last_error": ""
-        },
-        "groq-gpt-oss-120b": {
-            "calls": 7,
-            "failures": 0,
-            "retries": 0,
-            "fallbacks": 0,
-            "breaker": "closed",
-            "last_error": ""
-        },
-        "claude-haiku": {
-            "calls": 0,
-            "failures": 0,
-            "retries": 0,
-            "fallbacks": 0,
-            "breaker": "closed",
-            "last_error": ""
-        }
-    }
-}
+[REAL-PROVIDER LOAD TEST] url=http://127.0.0.1:18000 requests=25 max_spend_usd=$0.50
+requests: 25 in parallel, wall time 180.1s
+status: {'200': 19, '504 timeout': 6}
+latency p50 155583 ms, p95 180103 ms
+cost reported by responses $0.055104; ledger delta $0.063033; total ledger $1.333042 / $5.00; match=partial (some failed)
+gateway model deltas: {"gemini-flash-lite": {"calls": 45, "retries": 24, "fallbacks": 0, "failures": 29}, "gemini-31-flash-lite": {"calls": 44, "retries": 7, "fallbacks": 9, "failures": 7}, "groq-gpt-oss-20b": {"calls": 4, "retries": 0, "fallbacks": 0, "failures": 0}, "groq-qwen3-27b": {"calls": 3, "retries": 0, "fallbacks": 0, "failures": 0}, "groq-gpt-oss-120b": {"calls": 5, "retries": 0, "fallbacks": 1, "failures": 0}, "openrouter-free": {"calls": 4, "retries": 3, "fallbacks": 0, "failures": 4}}
+limiter telemetry: {"gemini-flash-lite": {"active_rpm": 15, "active_tpm": 152500, "waits": 78, "throttles": 56, "queue_wait_ms": 930472, "unavailable_reason": ""}, "gemini-31-flash-lite": {"active_rpm": 15, "active_tpm": 100473, "waits": 35, "throttles": 24, "queue_wait_ms": 216731, "unavailable_reason": ""}, "gemini-35-flash": {"active_rpm": 0, "active_tpm": 0, "waits": 0, "throttles": 0, "queue_wait_ms": 0, "unavailable_reason": ""}, "groq-gpt-oss-20b": {"active_rpm": 0, "active_tpm": 0, "waits": 0, "throttles": 29, "queue_wait_ms": 0, "unavailable_reason": ""}, "groq-qwen3-27b": {"active_rpm": 0, "active_tpm": 0, "waits": 0, "throttles": 12, "queue_wait_ms": 0, "unavailable_reason": ""}, "groq-gpt-oss-120b": {"active_rpm": 1, "active_tpm": 933, "waits": 0, "throttles": 34, "queue_wait_ms": 0, "unavailable_reason": ""}, "openrouter-free": {"active_rpm": 2, "active_tpm": 4310, "waits": 3, "throttles": 0, "queue_wait_ms": 28711, "unavailable_reason": ""}, "claude-haiku": {"active_rpm": 0, "active_tpm": 0, "waits": 0, "throttles": 0, "queue_wait_ms": 0, "unavailable_reason": ""}}
