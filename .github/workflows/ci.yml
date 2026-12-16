@@ -7,6 +7,10 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
     env:
       TOTAL_BUDGET_USD: "5.00"
       EMBEDDING_MODEL: ""
@@ -16,7 +20,7 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python-version }}
           cache: pip
 
       - name: Install backend and client packages
@@ -26,13 +30,59 @@ jobs:
           pip install --no-deps -e .
           pip install -e "./client[dev]"
 
-      - name: Compile and validate configuration schemas
+      - name: Validate configs, datasets, citations, and safe secret hygiene
         run: |
           python -m compileall -q app client scripts tests
-          python -c "from pathlib import Path; from app.config import load_models, load_selected; m = load_models(Path('config/models.yaml')); load_selected(Path('config/selected.yaml'), m); print('config OK:', len(m.models), 'models')"
+          python scripts/ci_check.py
 
-      - name: Run deterministic backend tests (no paid keys)
-        run: pytest -q tests
+      - name: Run offline backend tests (no paid keys)
+        run: pytest -q tests -m "not live"
 
       - name: Run client SDK tests
         run: pytest -q client/tests
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate Docker Compose without .env
+        run: docker compose config --quiet
+
+      - name: Build non-root Docker image
+        run: docker build -t nubra-planner:ci .
+
+      - name: Verify non-root no-key container smoke check
+        run: |
+          cid=$(docker run -d --rm -p 18000:8000 -e LEDGER_PATH=/srv/state/ledger.db -e IDEMPOTENCY_DB_PATH=/srv/state/idempotency.db nubra-planner:ci)
+          trap 'docker rm -f "$cid" >/dev/null 2>&1 || true' EXIT
+          python3 - <<'PY'
+          import json, subprocess, time, urllib.error, urllib.request
+          for _ in range(60):
+              try:
+                  with urllib.request.urlopen("http://127.0.0.1:18000/healthz", timeout=2) as r:
+                      if r.status == 200:
+                          break
+              except Exception:
+                  time.sleep(0.5)
+          else:
+              raise SystemExit("container /healthz timed out")
+
+          with urllib.request.urlopen("http://127.0.0.1:18000/health", timeout=5) as r:
+              health = json.loads(r.read())
+          assert health["ready"] is False and health["viable_models"] == []
+
+          req = urllib.request.Request(
+              "http://127.0.0.1:18000/v1/plan",
+              data=json.dumps({"scenario": "As an NSE broker, what approval is required for a new algo?"}).encode(),
+              headers={"Content-Type": "application/json"},
+              method="POST",
+          )
+          try:
+              urllib.request.urlopen(req, timeout=5)
+              raise SystemExit("expected 503 for unkeyed /v1/plan")
+          except urllib.error.HTTPError as exc:
+              assert exc.code == 503
+          PY
+          test "$(docker exec "$cid" id -u)" != "0"
+          docker exec "$cid" sh -c "test -w /srv/state && test ! -e /srv/.env"

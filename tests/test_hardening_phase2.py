@@ -38,8 +38,8 @@ def test_ingestion_determinism_and_16_doc_provenance():
             assert c["section_locator"]
 
 
-def test_all_reference_traps_and_as_of_authority():
-    retriever = Retriever.load(Path("data/index.json"))
+def test_all_reference_traps_and_as_of_authority(shared_index):
+    retriever = Retriever.load(shared_index)
 
     # Doc 03 negation and third-party text recovered cleanly
     p3_doc03 = retriever.page_text("03_NSE_2025-05-05_Implementation-Standards.pdf", 3).lower()
@@ -55,7 +55,7 @@ def test_all_reference_traps_and_as_of_authority():
         assert "read as under" not in joined
 
     # Time-scoped supersession: 10_NSE is active before 2026-04-30 and superseded after
-    raw = json.loads(Path("data/index.json").read_text(encoding="utf-8"))
+    raw = json.loads(shared_index.read_text(encoding="utf-8"))
     before_nnf = Retriever(raw, as_of_date="2026-01-15")
     after_nnf = Retriever(raw, as_of_date="2026-12-15")
     assert before_nnf.effective_status("10_NSE_2025-04-29_Trading-Software-Circular.pdf") == "in_force"
@@ -160,8 +160,8 @@ async def test_semantic_verifier_rejects_real_but_irrelevant_quote_and_records_s
     assert {"decompose_ms", "retrieve_total_ms", "draft_ms", "quote_check_ms", "verify_ms"} <= set(trace.stage_timings_ms)
 
 
-def test_bm25_offline_fallback_works_without_embeddings_or_reranker():
-    retriever = Retriever.load(Path("data/index.json"), embedder=None, reranker=None, reranker_status="disabled")
+def test_bm25_offline_fallback_works_without_embeddings_or_reranker(shared_index):
+    retriever = Retriever.load(shared_index, embedder=None, reranker=None, reranker_status="disabled")
     assert not retriever.hybrid
     assert retriever.reranker_status == "disabled"
     hits = retriever.search(["tech-savvy retail investor 10 OPS static IP"], k=5)

@@ -12,12 +12,12 @@ from app.evaluation.judge import METRIC_VERSION
 from app.retrieval.index import Retriever
 
 
-def test_frozen_selected_and_no_cache_eval_reproducibility():
+def test_frozen_selected_and_no_cache_eval_reproducibility(shared_index):
     if not Path("Dockerfile").exists() and not Path("reports/eval.json").exists():
         pytest.skip("host evaluation reports excluded from standalone container image")
 
     models = load_models(Path("config/models.yaml"))
-    retriever = Retriever.load(Path("data/index.json"))
+    retriever = Retriever.load(shared_index)
     assert retriever.index_hash
     assert retriever.parser_version == "v2"
 
