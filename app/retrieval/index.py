@@ -88,6 +88,8 @@ class Chunk:
     page_estimated: bool = False
     authority_tier: int = 3
     section_locator: str = ""
+    char_start: int = 0
+    char_end: int = 0
 
 
 @dataclass
@@ -274,6 +276,8 @@ class Retriever:
             page_estimated=bool(raw.get("page_estimated", False)),
             authority_tier=meta.authority_tier if meta else 3,
             section_locator=str(raw.get("section_locator", "")),
+            char_start=int(raw.get("char_start", 0)),
+            char_end=int(raw.get("char_end", 0)),
         )
 
     @property

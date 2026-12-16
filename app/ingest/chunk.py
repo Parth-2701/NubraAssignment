@@ -24,6 +24,8 @@ class RawChunk:
     page_estimated: bool = False
     section_locator: str = ""
     page_hash: str = ""
+    char_start: int = 0
+    char_end: int = 0
 
 
 def split_long(text: str, size: int) -> list[str]:
@@ -62,20 +64,51 @@ def overlap_tail(text: str, overlap: int) -> str:
     return tail[space + 1 :] if space >= 0 else tail
 
 
-def chunk_page_text(text: str, size: int = CHUNK_SIZE, overlap: int = CHUNK_OVERLAP) -> list[str]:
-    chunks: list[str] = []
+def chunk_page_text_with_offsets(
+    text: str, size: int = CHUNK_SIZE, overlap: int = CHUNK_OVERLAP
+) -> list[tuple[str, int, int]]:
+    chunks: list[tuple[str, int, int]] = []
     current = ""
     fresh = False
+    cursor = 0
+    chunk_start = 0
+
+    def _locate(snippet: str, from_pos: int) -> int:
+        if not text:
+            return 0
+        key = snippet.strip().splitlines()[0][:30] if snippet.strip() else ""
+        if key:
+            found = text.find(key, max(0, from_pos))
+            if found != -1:
+                return found
+            found = text.find(key)
+            if found != -1:
+                return found
+        return min(max(0, from_pos), max(0, len(text) - 1))
+
     for unit in split_units(text, size):
         if current and fresh and len(current) + 1 + len(unit) > size:
-            chunks.append(current)
-            current = overlap_tail(current, overlap)
+            end = min(len(text), max(chunk_start + 1, chunk_start + len(current))) if text else 0
+            chunks.append((current, chunk_start, end))
+            cursor = end
+            tail = overlap_tail(current, overlap)
+            current = tail
             fresh = False
+            chunk_start = max(0, end - len(tail)) if tail else _locate(unit, cursor)
+        if not current and not fresh:
+            chunk_start = _locate(unit, cursor)
         current = f"{current}\n{unit}".strip()
         fresh = True
     if current and fresh:
-        chunks.append(current)
+        if chunk_start >= len(text) and text:
+            chunk_start = max(0, len(text) - len(current))
+        end = min(len(text), max(chunk_start + 1, chunk_start + len(current))) if text else 0
+        chunks.append((current, chunk_start, end))
     return chunks
+
+
+def chunk_page_text(text: str, size: int = CHUNK_SIZE, overlap: int = CHUNK_OVERLAP) -> list[str]:
+    return [chunk_text for chunk_text, _, _ in chunk_page_text_with_offsets(text, size=size, overlap=overlap)]
 
 
 def doc_number(file: str) -> str:
@@ -96,7 +129,7 @@ def chunk_document(file: str, pages: list[tuple[int, str]]) -> list[RawChunk]:
     default_est = file.lower().endswith(".docx")
     for page, text in pages:
         p_hash = hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
-        for n, chunk_text in enumerate(chunk_page_text(text), start=1):
+        for n, (chunk_text, c_start, c_end) in enumerate(chunk_page_text_with_offsets(text), start=1):
             chunks.append(
                 RawChunk(
                     id=f"{number}-p{page}-c{n}",
@@ -107,6 +140,8 @@ def chunk_document(file: str, pages: list[tuple[int, str]]) -> list[RawChunk]:
                     page_estimated=default_est,
                     section_locator=_locator_for(chunk_text, f"page {page}"),
                     page_hash=p_hash,
+                    char_start=c_start,
+                    char_end=c_end,
                 )
             )
     return chunks
@@ -118,7 +153,7 @@ def chunk_parsed_document(file: str, pages: list[ParsedPage]) -> list[RawChunk]:
     for page_obj in pages:
         p_hash = hashlib.sha256(page_obj.text.encode("utf-8")).hexdigest()[:12]
         fallback_loc = page_obj.section_locator or f"page {page_obj.page}"
-        for n, chunk_text in enumerate(chunk_page_text(page_obj.text), start=1):
+        for n, (chunk_text, c_start, c_end) in enumerate(chunk_page_text_with_offsets(page_obj.text), start=1):
             chunks.append(
                 RawChunk(
                     id=f"{number}-p{page_obj.page}-c{n}",
@@ -129,6 +164,8 @@ def chunk_parsed_document(file: str, pages: list[ParsedPage]) -> list[RawChunk]:
                     page_estimated=page_obj.page_estimated,
                     section_locator=_locator_for(chunk_text, fallback_loc),
                     page_hash=p_hash,
+                    char_start=c_start,
+                    char_end=c_end,
                 )
             )
     return chunks

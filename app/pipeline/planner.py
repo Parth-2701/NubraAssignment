@@ -45,6 +45,7 @@ class PlanTrace:
     repaired_quotes: int = 0
     semantic_verification_status: str = "verified"
     warnings: list[str] = field(default_factory=list)
+    stage_timings_ms: dict[str, float] = field(default_factory=dict)
 
 
 class Planner:
@@ -65,24 +66,36 @@ class Planner:
         started = time.perf_counter()
         models_used: list[ModelUse] = []
 
+        t0 = time.perf_counter()
         decomposition = await self._decompose(scenario, assignment, budget, models_used, trace, deadline=deadline)
+        trace.stage_timings_ms["decompose_ms"] = round((time.perf_counter() - t0) * 1000, 2)
         det_queries = steps.deterministic_decompose(scenario).queries
         merged_queries = list(dict.fromkeys([scenario, *decomposition.queries, *det_queries]))
         trace.queries = merged_queries[:14]
 
-        passages = self._retrieve(trace.queries)
+        t0 = time.perf_counter()
+        passages = self._retrieve(trace.queries, trace=trace)
         passages = self._ensure_evidence_sufficiency(decomposition, passages, det_queries=det_queries)
+        trace.stage_timings_ms["retrieve_total_ms"] = round((time.perf_counter() - t0) * 1000, 2)
         trace.passages = [c.id for c in passages]
         by_id = {c.id: c for c in passages}
 
+        t0 = time.perf_counter()
         draft = await self._draft(scenario, decomposition, passages, assignment, budget, models_used, deadline=deadline)
+        t1 = time.perf_counter()
+        trace.stage_timings_ms["draft_ms"] = round((t1 - t0) * 1000, 2)
         plan, not_allowed = self._check_citations(draft, by_id, trace)
+        trace.stage_timings_ms["quote_check_ms"] = round((time.perf_counter() - t1) * 1000, 2)
         claims_dropped = bool(draft["plan"] or draft["not_allowed"])
         if not plan and not not_allowed and (claims_dropped or not draft["open_questions"]):
             trace.warnings.append(f"draft by {models_used[-1].model} had no grounded claims; retrying with next model")
             retry_assignment = rotate(assignment, "draft", models_used[-1].model)
+            t_rd = time.perf_counter()
             draft = await self._draft(scenario, decomposition, passages, retry_assignment, budget, models_used, deadline=deadline)
+            t_rq = time.perf_counter()
+            trace.stage_timings_ms["draft_ms"] = round(trace.stage_timings_ms["draft_ms"] + (t_rq - t_rd) * 1000, 2)
             plan, not_allowed = self._check_citations(draft, by_id, trace)
+            trace.stage_timings_ms["quote_check_ms"] = round(trace.stage_timings_ms["quote_check_ms"] + (time.perf_counter() - t_rq) * 1000, 2)
         if self.settings.refine_open_questions and draft["open_questions"]:
             extra = self._passages_for_questions(draft["open_questions"], by_id)
             if extra:
@@ -101,9 +114,11 @@ class Planner:
                     trace.repaired_pages = refined_trace.repaired_pages
                     trace.repaired_quotes = refined_trace.repaired_quotes
 
+        t0 = time.perf_counter()
         plan, not_allowed = await self._verify(
             plan, not_allowed, by_id, assignment, budget, models_used, trace, deadline=deadline
         )
+        trace.stage_timings_ms["verify_ms"] = round((time.perf_counter() - t0) * 1000, 2)
 
         relied_on = sorted({c.document for item in [*plan, *not_allowed] for c in item.citations})
         open_questions = self._open_questions(draft)
@@ -187,8 +202,16 @@ class Planner:
             trace.warnings.append(f"analyzer fallback used: {exc}")
             return steps.deterministic_decompose(scenario)
 
-    def _retrieve(self, queries: list[str]) -> list[Chunk]:
-        found = self.retriever.search(queries, k=self.settings.retrieval_k)
+    def _retrieve(self, queries: list[str], trace: PlanTrace | None = None) -> list[Chunk]:
+        if hasattr(self.retriever, "search_with_trace"):
+            rtrace = self.retriever.search_with_trace(queries, k=self.settings.retrieval_k)
+            found = rtrace.chunks
+            if trace is not None:
+                trace.stage_timings_ms["bm25_ms"] = rtrace.bm25_ms
+                trace.stage_timings_ms["dense_ms"] = rtrace.dense_ms
+                trace.stage_timings_ms["rerank_ms"] = rtrace.rerank_ms
+        else:
+            found = self.retriever.search(queries, k=self.settings.retrieval_k)
         expanded = self.retriever.expand_with_amendments(found)
         known = {c.id for c in expanded}
         # Include page 1 header chunks for active circulars that explicitly supersede earlier docs
