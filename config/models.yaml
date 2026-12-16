@@ -24,6 +24,17 @@ models:
     timeout_s: 120
     roles: [decompose, draft, verify, judge]
 
+  - id: gemini-35-flash
+    enabled: false
+    api: openai
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai
+    api_key_env: GEMINI_API_KEY
+    model: gemini-3.5-flash
+    price_per_million_tokens: {input: 0.30, output: 1.20}
+    limits: {requests_per_minute: 8, tokens_per_minute: 250000}
+    timeout_s: 120
+    roles: [decompose, draft, verify, judge]
+
   - id: groq-gpt-oss-20b
     enabled: true
     api: openai
@@ -31,10 +42,21 @@ models:
     api_key_env: GROQ_API_KEY
     model: openai/gpt-oss-20b
     price_per_million_tokens: {input: 0.075, output: 0.30}
-    limits: {requests_per_minute: 30, tokens_per_minute: 8000}
+    limits: {requests_per_minute: 15, tokens_per_minute: 8000}
     timeout_s: 90
     extra_body: {reasoning_effort: low}
-    roles: [decompose, draft, verify]
+    roles: [decompose, verify]
+
+  - id: groq-qwen3-27b
+    enabled: true
+    api: openai
+    base_url: https://api.groq.com/openai/v1
+    api_key_env: GROQ_API_KEY
+    model: qwen/qwen3.8-27b
+    price_per_million_tokens: {input: 0.12, output: 0.48}
+    limits: {requests_per_minute: 15, tokens_per_minute: 8000}
+    timeout_s: 90
+    roles: [decompose, verify]
 
   - id: groq-gpt-oss-120b
     enabled: true
@@ -43,10 +65,10 @@ models:
     api_key_env: GROQ_API_KEY
     model: openai/gpt-oss-120b
     price_per_million_tokens: {input: 0.15, output: 0.60}
-    limits: {requests_per_minute: 30, tokens_per_minute: 8000}
+    limits: {requests_per_minute: 15, tokens_per_minute: 8000}
     timeout_s: 90
     extra_body: {reasoning_effort: low}
-    roles: [decompose, draft, verify, judge]
+    roles: [decompose, verify, judge]
 
   - id: openrouter-free
     enabled: true
@@ -55,13 +77,13 @@ models:
     api_key_env: OPENROUTER_API_KEY
     model: openrouter/free
     price_per_million_tokens: {input: 0.0, output: 0.0}
-    limits: {requests_per_minute: 20, tokens_per_minute: 60000}
-    timeout_s: 90
+    limits: {requests_per_minute: 15, tokens_per_minute: 60000}
+    timeout_s: 20
     supports_json_mode: false
-    roles: [decompose, draft, verify]
+    roles: [decompose]
 
   - id: claude-haiku
-    enabled: true
+    enabled: false
     api: anthropic
     base_url: https://api.anthropic.com
     api_key_env: ANTHROPIC_API_KEY

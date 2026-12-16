@@ -82,6 +82,14 @@ class ModelConfig(BaseModel):
             raise ValueError(f"model '{self.id}' must specify api_key_env for non-local endpoint")
         if self.local is False and is_local:
             raise ValueError(f"model '{self.id}' sets local=false on a localhost URL")
+        host = (urlparse(self.base_url).hostname or "").lower()
+        is_openrouter = host == "openrouter.ai" or host.endswith(".openrouter.ai") or self.api_key_env == "OPENROUTER_API_KEY"
+        if is_openrouter and self.enabled:
+            is_free_id = self.model == "openrouter/free" or self.model.endswith(":free")
+            if not is_free_id or self.price_per_million_tokens.input > 0 or self.price_per_million_tokens.output > 0:
+                raise ValueError(
+                    f"OpenRouter model '{self.id}' ({self.model}) must use ':free' or 'openrouter/free' with $0.00 pricing"
+                )
         return self
 
     def is_local(self) -> bool:
@@ -171,7 +179,7 @@ class Settings(BaseModel):
     request_timeout_s: float = 180.0
     max_retries: int = 3
     max_queue_wait_s: float = 10.0
-    retrieval_k: int = 20
+    retrieval_k: int = 18
     rrf_k: int = 60
     rerank_candidates: int = 50
     reranker_enabled: bool = False
@@ -206,7 +214,7 @@ class Settings(BaseModel):
             request_timeout_s=float(e("REQUEST_TIMEOUT_S", "180")),
             max_retries=int(e("MAX_RETRIES", "3")),
             max_queue_wait_s=float(e("MAX_QUEUE_WAIT_S", "10")),
-            retrieval_k=int(e("RETRIEVAL_K", "20")),
+            retrieval_k=int(e("RETRIEVAL_K", "18")),
             rrf_k=int(e("RRF_K", "60")),
             rerank_candidates=int(e("RERANK_CANDIDATES", "40")),
             reranker_enabled=e("RERANKER_ENABLED", "1").strip().lower() in {"1", "true", "yes"},
@@ -240,6 +248,17 @@ def load_selected(path: Path, models: ModelsFile) -> SelectedFile:
             raw = yaml.safe_load(f) or {}
         if isinstance(raw, dict) and isinstance(raw.get("steps"), dict):
             sel = SelectedFile.model_validate(raw)
+            opt_meta = raw.get("optimized")
+            if isinstance(opt_meta, dict):
+                saved_models_hash = opt_meta.get("models_hash")
+                cur_models_hash = models_config_hash(models)
+                if saved_models_hash and saved_models_hash != cur_models_hash:
+                    log.warning(
+                        "%s has stale models_hash (%s != %s); rerun optimizer to refresh selection",
+                        path,
+                        saved_models_hash,
+                        cur_models_hash,
+                    )
         else:
             log.warning("%s has no valid steps mapping; falling back to cheapest eligible models", path)
             sel = SelectedFile(steps={})

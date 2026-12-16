@@ -1,43 +1,50 @@
 # Evaluation report
 
-Models: decompose=groq-gpt-oss-20b, draft=gemini-31-flash-lite, verify=gemini-flash-lite
+Models: decompose=groq-gpt-oss-120b, draft=gemini-flash-lite, verify=gemini-flash-lite
+Dataset: `eval\heldout.jsonl` (hash `07bde55bce2774ca`) | Metric `v1` | Scorer `llm_judge` | Gate `PASS`
+Provenance: commit `941338c`, prompts `2ad93d6c8f768bae`, models `1eab7a6ad18a8ed2`, as_of `latest`, cache hits=0 (saved $0.0000)
 
 | metric | value |
 |---|---|
-| scenarios | 26 (failed 0) |
-| quality (composite) | 0.617 |
-| accuracy (key-point coverage) | 0.501 |
-| hallucination rate | 0.013 |
-| citation recall | 0.439 |
-| cost per answer | $0.00173 |
-| latency p50 / p95 | 14534 / 58232 ms |
-| judge cost (not in cost per answer) | $0.0101 |
+| scenarios | 8 (failed 0) |
+| scorer | llm_judge (metric v1) |
+| quality (composite) | 0.884 |
+| accuracy (key-point coverage) | 0.854 |
+| hallucination rate | 0.017 |
+| citation recall | 0.729 |
+| citation precision | 1.000 |
+| cost per answer | $0.00237 |
+| latency p50 / p95 | 17239 / 28923 ms |
+| judge cost (not in cost per answer) | $0.0035 |
 
-| id | category | quality | key points | expectations | citations | unsupported / claims | cost | error |
-|---|---|---|---|---|---|---|---|---|
-| s01 | plan | 0.82 | 0.83 | 1.00 | 0.33 | 0/11 | $0.0023 |  |
-| s02 | plan | 0.34 | 0.33 | 0.00 | 0.17 | 0/5 | $0.0019 |  |
-| s03 | not_allowed | 0.69 | 0.50 | 1.00 | 0.60 | 0/6 | $0.0020 |  |
-| s04 | not_allowed | 0.69 | 0.50 | 1.00 | 0.60 | 0/6 | $0.0018 |  |
-| s05 | not_allowed | 0.10 | 0.00 | 0.50 | 0.00 | 0/0 | $0.0010 |  |
-| s06 | not_allowed | 0.42 | 0.25 | 0.75 | 0.00 | 0/2 | $0.0011 |  |
-| s07 | not_allowed | 1.00 | 1.00 | 1.00 | 1.00 | 0/1 | $0.0010 |  |
-| s08 | not_allowed | 0.96 | 1.00 | 1.00 | 0.75 | 0/8 | $0.0023 |  |
-| s09 | unsettled | 0.78 | 0.75 | 0.50 | 1.00 | 0/4 | $0.0014 |  |
-| s10 | unsettled | 0.40 | 0.50 | 0.00 | 0.00 | 0/5 | $0.0017 |  |
-| s11 | unsettled | 0.60 | 0.50 | 1.00 | 0.00 | 0/6 | $0.0017 |  |
-| s12 | unsettled | 0.26 | 0.00 | 0.00 | 0.75 | 0/6 | $0.0017 |  |
-| s13 | unsettled | 0.62 | 0.75 | 0.50 | 0.00 | 0/6 | $0.0016 |  |
-| s14 | amended | 0.68 | 0.50 | 1.00 | 0.50 | 0/3 | $0.0012 |  |
-| s15 | amended | 0.84 | 0.80 | 1.00 | 0.75 | 1/8 | $0.0021 |  |
-| s16 | amended | 0.29 | 0.00 | 1.00 | 0.60 | 1/1 | $0.0009 |  |
-| s17 | amended | 0.54 | 0.25 | 1.00 | 0.40 | 0/1 | $0.0011 |  |
-| s18 | plan | 0.76 | 0.75 | 1.00 | 0.20 | 0/9 | $0.0021 |  |
-| s19 | plan | 0.77 | 0.60 | 1.00 | 0.80 | 0/10 | $0.0024 |  |
-| s20 | plan | 0.55 | 0.40 | 1.00 | 0.00 | 0/10 | $0.0022 |  |
-| s21 | plan | 0.68 | 0.40 | 1.00 | 0.83 | 0/7 | $0.0019 |  |
-| s22 | plan | 0.47 | 0.00 | 1.00 | 0.80 | 0/11 | $0.0025 |  |
-| s23 | plan | 0.60 | 0.40 | 1.00 | 0.33 | 0/8 | $0.0022 |  |
-| s24 | plan | 0.47 | 0.25 | 1.00 | 0.00 | 0/2 | $0.0015 |  |
-| s25 | plan | 0.93 | 1.00 | 1.00 | 0.50 | 0/6 | $0.0017 |  |
-| s26 | plan | 0.80 | 0.75 | 1.00 | 0.50 | 0/9 | $0.0021 |  |
+## Breakdown by category
+
+| category | n | failed | quality | accuracy | hallucination | cite recall | cite precision |
+|---|---|---|---|---|---|---|---|
+| amended | 2 | 0 | 0.867 | 0.833 | 0.000 | 0.667 | 1.000 |
+| not_allowed | 2 | 0 | 0.867 | 0.833 | 0.000 | 0.667 | 1.000 |
+| plan | 2 | 0 | 0.828 | 0.750 | 0.050 | 0.750 | 1.000 |
+| unsettled | 2 | 0 | 0.975 | 1.000 | 0.000 | 0.833 | 1.000 |
+
+## Breakdown by scenario
+
+| id | category | quality | key points | expectations | cite recall | cite prec | unsupported / claims | cost | error |
+|---|---|---|---|---|---|---|---|---|---|
+| h01 | plan | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0/12 | $0.0024 |  |
+| h02 | plan | 0.66 | 0.50 | 1.00 | 0.50 | 1.00 | 1/8 | $0.0028 |  |
+| h03 | not_allowed | 0.90 | 1.00 | 1.00 | 0.33 | 1.00 | 0/6 | $0.0021 |  |
+| h04 | not_allowed | 0.83 | 0.67 | 1.00 | 1.00 | 1.00 | 0/8 | $0.0023 |  |
+| h05 | unsettled | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0/10 | $0.0027 |  |
+| h06 | unsettled | 0.95 | 1.00 | 1.00 | 0.67 | 1.00 | 0/11 | $0.0027 |  |
+| h07 | amended | 0.95 | 1.00 | 1.00 | 0.67 | 1.00 | 0/3 | $0.0020 |  |
+| h08 | amended | 0.78 | 0.67 | 1.00 | 0.67 | 1.00 | 0/2 | $0.0018 |  |
+
+## Sample outputs
+
+### Verified passing example: `h01` (plan, quality=1.00)
+- First step: Comply with RA Regulations (specifically Regulation 24(7) introduced in force, superseding the superseded 2025 regulations) ensuring sole responsibility for security, confidentiali
+- Counts: plan=10, not_allowed=2, open_questions=1, dropped=0
+
+### Partial / flagged example: `h02` (plan, quality=0.66)
+- First step: Comply with Consolidated Circular for Non-Neat Frontend (NNF) Facility Ref No: NSE/INVG/73992 dated April 30, 2026, which replaces earlier consolidated circular NSE/MSD/67753 dated
+- Counts: plan=6, not_allowed=2, open_questions=1, dropped=0

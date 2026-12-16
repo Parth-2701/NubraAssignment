@@ -44,6 +44,7 @@ class ScenarioResult:
     latency_ms: int = 0
     dropped_by_pipeline: int = 0
     scorer: str = "llm_judge"
+    semantic_verification_status: str = "verified"
     response: dict[str, Any] | None = None
     unsupported: list[str] = field(default_factory=list)
 
@@ -220,6 +221,7 @@ async def run_one(
     result.cost_usd = response.usage.cost_usd + budget.cached_cost_usd
     result.latency_ms = response.usage.latency_ms + budget.cached_latency_ms
     result.dropped_by_pipeline = len(trace.dropped_claims)
+    result.semantic_verification_status = trace.semantic_verification_status
     if keep_response:
         result.response = response.model_dump()
     return result, judge_budget.spent_usd

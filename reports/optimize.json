@@ -1,0 +1,1142 @@
+{
+  "metadata": {
+    "eval_path": "eval\\scenarios.jsonl",
+    "dataset_hash": "f878a1009b3d5b41",
+    "metric_version": "v1",
+    "models_hash": "1eab7a6ad18a8ed2",
+    "prompt_hash": "2ad93d6c8f768bae",
+    "git_commit": "941338c",
+    "exploratory": false,
+    "cache_hits": 409,
+    "cache_misses": 327,
+    "cache_saved_usd": 0.313296,
+    "health_checks": [
+      {
+        "id": "gemini-flash-lite",
+        "model": "gemini-3.5-flash-lite",
+        "healthy": true,
+        "latency_ms": 0,
+        "error": ""
+      },
+      {
+        "id": "gemini-31-flash-lite",
+        "model": "gemini-3.1-flash-lite",
+        "healthy": true,
+        "latency_ms": 0,
+        "error": ""
+      },
+      {
+        "id": "groq-gpt-oss-20b",
+        "model": "openai/gpt-oss-20b",
+        "healthy": true,
+        "latency_ms": 0,
+        "error": ""
+      },
+      {
+        "id": "groq-qwen3-27b",
+        "model": "qwen/qwen3.8-27b",
+        "healthy": true,
+        "latency_ms": 0,
+        "error": ""
+      },
+      {
+        "id": "groq-gpt-oss-120b",
+        "model": "openai/gpt-oss-120b",
+        "healthy": true,
+        "latency_ms": 0,
+        "error": ""
+      },
+      {
+        "id": "openrouter-free",
+        "model": "openrouter/free",
+        "healthy": false,
+        "latency_ms": 32890,
+        "error": "all models rate limited for step 'health': openrouter-free: HTTP 429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model reques"
+      }
+    ],
+    "min_quality": 0.82,
+    "spent_usd": 1.201827
+  },
+  "chosen": {
+    "decompose": "groq-gpt-oss-120b",
+    "draft": "gemini-flash-lite",
+    "verify": "gemini-flash-lite"
+  },
+  "best_effort": {
+    "assignment": {
+      "decompose": "groq-gpt-oss-120b",
+      "draft": "gemini-flash-lite",
+      "verify": "gemini-flash-lite"
+    },
+    "quality": 0.8668,
+    "cost_per_answer_usd": 0.002635
+  },
+  "trials": [
+    {
+      "assignment": {
+        "decompose": "gemini-31-flash-lite",
+        "draft": "gemini-31-flash-lite",
+        "verify": "gemini-31-flash-lite"
+      },
+      "phase": "screen",
+      "passed": false,
+      "note": "29s",
+      "spend_after_usd": 0.944194,
+      "summary": {
+        "n": 8,
+        "failed": 0,
+        "quality": 0.7856,
+        "accuracy": 0.7312,
+        "hallucination_rate": 0.0,
+        "citation_recall": 0.6333,
+        "cost_per_answer_usd": 0.002649,
+        "p50_latency_ms": 16777,
+        "p95_latency_ms": 29439,
+        "judge_cost_usd": 0.0,
+        "citation_precision": 1.0,
+        "metric_version": "v1",
+        "scorer": "llm_judge",
+        "by_category": {
+          "amended": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.8,
+            "accuracy": 0.675,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.75,
+            "citation_precision": 1.0
+          },
+          "not_allowed": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.7675,
+            "accuracy": 0.625,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.7,
+            "citation_precision": 1.0
+          },
+          "plan": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.775,
+            "accuracy": 0.75,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.3333,
+            "citation_precision": 1.0
+          },
+          "unsettled": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.8,
+            "accuracy": 0.875,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.75,
+            "citation_precision": 1.0
+          }
+        },
+        "gate_passed": false,
+        "gate_reasons": [
+          "quality 0.7856 < 0.80"
+        ]
+      }
+    },
+    {
+      "assignment": {
+        "decompose": "gemini-31-flash-lite",
+        "draft": "gemini-flash-lite",
+        "verify": "gemini-31-flash-lite"
+      },
+      "phase": "screen",
+      "passed": false,
+      "note": "29s",
+      "spend_after_usd": 0.944194,
+      "summary": {
+        "n": 8,
+        "failed": 0,
+        "quality": 0.7972,
+        "accuracy": 0.725,
+        "hallucination_rate": 0.0,
+        "citation_recall": 0.7312,
+        "cost_per_answer_usd": 0.002701,
+        "p50_latency_ms": 16471,
+        "p95_latency_ms": 27471,
+        "judge_cost_usd": 0.0,
+        "citation_precision": 1.0,
+        "metric_version": "v1",
+        "scorer": "llm_judge",
+        "by_category": {
+          "amended": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.9313,
+            "accuracy": 0.9,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.875,
+            "citation_precision": 1.0
+          },
+          "not_allowed": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.845,
+            "accuracy": 0.75,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.8,
+            "citation_precision": 1.0
+          },
+          "plan": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.8,
+            "accuracy": 0.75,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.5,
+            "citation_precision": 1.0
+          },
+          "unsettled": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.6125,
+            "accuracy": 0.5,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.75,
+            "citation_precision": 1.0
+          }
+        },
+        "gate_passed": false,
+        "gate_reasons": [
+          "quality 0.7972 < 0.80"
+        ]
+      }
+    },
+    {
+      "assignment": {
+        "decompose": "gemini-31-flash-lite",
+        "draft": "gemini-flash-lite",
+        "verify": "groq-gpt-oss-120b"
+      },
+      "phase": "screen",
+      "passed": false,
+      "note": "144s; verifier_unavailable (4/8)",
+      "spend_after_usd": 0.950385,
+      "summary": {
+        "n": 8,
+        "failed": 0,
+        "quality": 0.8461,
+        "accuracy": 0.7979,
+        "hallucination_rate": 0.0,
+        "citation_recall": 0.7312,
+        "cost_per_answer_usd": 0.002378,
+        "p50_latency_ms": 54206,
+        "p95_latency_ms": 79204,
+        "judge_cost_usd": 0.003106,
+        "citation_precision": 1.0,
+        "metric_version": "v1",
+        "scorer": "llm_judge",
+        "by_category": {
+          "amended": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.9313,
+            "accuracy": 0.9,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.875,
+            "citation_precision": 1.0
+          },
+          "not_allowed": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.845,
+            "accuracy": 0.75,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.8,
+            "citation_precision": 1.0
+          },
+          "plan": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.7583,
+            "accuracy": 0.6667,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.5,
+            "citation_precision": 1.0
+          },
+          "unsettled": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.85,
+            "accuracy": 0.875,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.75,
+            "citation_precision": 1.0
+          }
+        },
+        "gate_passed": true,
+        "gate_reasons": []
+      }
+    },
+    {
+      "assignment": {
+        "decompose": "gemini-31-flash-lite",
+        "draft": "gemini-flash-lite",
+        "verify": "groq-gpt-oss-20b"
+      },
+      "phase": "screen",
+      "passed": false,
+      "note": "141s; verifier_unavailable (4/8)",
+      "spend_after_usd": 0.95211,
+      "summary": {
+        "n": 8,
+        "failed": 0,
+        "quality": 0.8566,
+        "accuracy": 0.8229,
+        "hallucination_rate": 0.0118,
+        "citation_recall": 0.7312,
+        "cost_per_answer_usd": 0.002153,
+        "p50_latency_ms": 57764,
+        "p95_latency_ms": 76875,
+        "judge_cost_usd": 0.000439,
+        "citation_precision": 1.0,
+        "metric_version": "v1",
+        "scorer": "llm_judge",
+        "by_category": {
+          "amended": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.9729,
+            "accuracy": 1.0,
+            "hallucination_rate": 0.0455,
+            "citation_recall": 0.875,
+            "citation_precision": 1.0
+          },
+          "not_allowed": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.845,
+            "accuracy": 0.75,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.8,
+            "citation_precision": 1.0
+          },
+          "plan": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.7583,
+            "accuracy": 0.6667,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.5,
+            "citation_precision": 1.0
+          },
+          "unsettled": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.85,
+            "accuracy": 0.875,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.75,
+            "citation_precision": 1.0
+          }
+        },
+        "gate_passed": true,
+        "gate_reasons": []
+      }
+    },
+    {
+      "assignment": {
+        "decompose": "gemini-31-flash-lite",
+        "draft": "gemini-flash-lite",
+        "verify": "gemini-flash-lite"
+      },
+      "phase": "screen",
+      "passed": true,
+      "note": "39s",
+      "spend_after_usd": 0.958256,
+      "summary": {
+        "n": 8,
+        "failed": 0,
+        "quality": 0.8232,
+        "accuracy": 0.7771,
+        "hallucination_rate": 0.0,
+        "citation_recall": 0.7312,
+        "cost_per_answer_usd": 0.002628,
+        "p50_latency_ms": 19346,
+        "p95_latency_ms": 32070,
+        "judge_cost_usd": 0.00106,
+        "citation_precision": 1.0,
+        "metric_version": "v1",
+        "scorer": "llm_judge",
+        "by_category": {
+          "amended": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.9313,
+            "accuracy": 0.9,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.875,
+            "citation_precision": 1.0
+          },
+          "not_allowed": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.845,
+            "accuracy": 0.75,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.8,
+            "citation_precision": 1.0
+          },
+          "plan": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.8417,
+            "accuracy": 0.8333,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.5,
+            "citation_precision": 1.0
+          },
+          "unsettled": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.675,
+            "accuracy": 0.625,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.75,
+            "citation_precision": 1.0
+          }
+        },
+        "gate_passed": true,
+        "gate_reasons": []
+      }
+    },
+    {
+      "assignment": {
+        "decompose": "groq-gpt-oss-120b",
+        "draft": "gemini-flash-lite",
+        "verify": "gemini-flash-lite"
+      },
+      "phase": "screen",
+      "passed": true,
+      "note": "72s",
+      "spend_after_usd": 0.98099,
+      "summary": {
+        "n": 8,
+        "failed": 0,
+        "quality": 0.8668,
+        "accuracy": 0.8229,
+        "hallucination_rate": 0.0,
+        "citation_recall": 0.7021,
+        "cost_per_answer_usd": 0.002635,
+        "p50_latency_ms": 13989,
+        "p95_latency_ms": 27826,
+        "judge_cost_usd": 0.004315,
+        "citation_precision": 1.0,
+        "metric_version": "v1",
+        "scorer": "llm_judge",
+        "by_category": {
+          "amended": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.8562,
+            "accuracy": 0.75,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.875,
+            "citation_precision": 1.0
+          },
+          "not_allowed": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.8775,
+            "accuracy": 0.875,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.6,
+            "citation_precision": 1.0
+          },
+          "plan": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.7709,
+            "accuracy": 0.6667,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.5833,
+            "citation_precision": 1.0
+          },
+          "unsettled": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.9625,
+            "accuracy": 1.0,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.75,
+            "citation_precision": 1.0
+          }
+        },
+        "gate_passed": true,
+        "gate_reasons": []
+      }
+    },
+    {
+      "assignment": {
+        "decompose": "groq-gpt-oss-20b",
+        "draft": "gemini-flash-lite",
+        "verify": "gemini-flash-lite"
+      },
+      "phase": "screen",
+      "passed": true,
+      "note": "76s",
+      "spend_after_usd": 1.003567,
+      "summary": {
+        "n": 8,
+        "failed": 0,
+        "quality": 0.8255,
+        "accuracy": 0.7917,
+        "hallucination_rate": 0.0,
+        "citation_recall": 0.6979,
+        "cost_per_answer_usd": 0.002407,
+        "p50_latency_ms": 16602,
+        "p95_latency_ms": 35183,
+        "judge_cost_usd": 0.004272,
+        "citation_precision": 1.0,
+        "metric_version": "v1",
+        "scorer": "llm_judge",
+        "by_category": {
+          "amended": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.9187,
+            "accuracy": 0.875,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.875,
+            "citation_precision": 1.0
+          },
+          "not_allowed": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.8,
+            "accuracy": 0.75,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.5,
+            "citation_precision": 1.0
+          },
+          "plan": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.9083,
+            "accuracy": 0.9167,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.6667,
+            "citation_precision": 1.0
+          },
+          "unsettled": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.675,
+            "accuracy": 0.625,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.75,
+            "citation_precision": 1.0
+          }
+        },
+        "gate_passed": true,
+        "gate_reasons": []
+      }
+    },
+    {
+      "assignment": {
+        "decompose": "gemini-31-flash-lite",
+        "draft": "gemini-31-flash-lite",
+        "verify": "groq-gpt-oss-120b"
+      },
+      "phase": "screen",
+      "passed": false,
+      "note": "71s",
+      "spend_after_usd": 1.00541,
+      "summary": {
+        "n": 8,
+        "failed": 0,
+        "quality": 0.7837,
+        "accuracy": 0.7,
+        "hallucination_rate": 0.0,
+        "citation_recall": 0.725,
+        "cost_per_answer_usd": 0.002822,
+        "p50_latency_ms": 18779,
+        "p95_latency_ms": 57385,
+        "judge_cost_usd": 0.0,
+        "citation_precision": 1.0,
+        "metric_version": "v1",
+        "scorer": "llm_judge",
+        "by_category": {
+          "amended": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.8,
+            "accuracy": 0.675,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.75,
+            "citation_precision": 1.0
+          },
+          "not_allowed": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.7975,
+            "accuracy": 0.625,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.9,
+            "citation_precision": 1.0
+          },
+          "plan": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.675,
+            "accuracy": 0.5,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.5,
+            "citation_precision": 1.0
+          },
+          "unsettled": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.8625,
+            "accuracy": 1.0,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.75,
+            "citation_precision": 1.0
+          }
+        },
+        "gate_passed": false,
+        "gate_reasons": [
+          "quality 0.7837 < 0.80"
+        ]
+      }
+    },
+    {
+      "assignment": {
+        "decompose": "gemini-31-flash-lite",
+        "draft": "gemini-31-flash-lite",
+        "verify": "groq-gpt-oss-20b"
+      },
+      "phase": "screen",
+      "passed": false,
+      "note": "74s",
+      "spend_after_usd": 1.006122,
+      "summary": {
+        "n": 8,
+        "failed": 0,
+        "quality": 0.8087,
+        "accuracy": 0.75,
+        "hallucination_rate": 0.0,
+        "citation_recall": 0.725,
+        "cost_per_answer_usd": 0.002368,
+        "p50_latency_ms": 18644,
+        "p95_latency_ms": 64790,
+        "judge_cost_usd": 0.0,
+        "citation_precision": 1.0,
+        "metric_version": "v1",
+        "scorer": "llm_judge",
+        "by_category": {
+          "amended": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.9,
+            "accuracy": 0.875,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.75,
+            "citation_precision": 1.0
+          },
+          "not_allowed": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.7975,
+            "accuracy": 0.625,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.9,
+            "citation_precision": 1.0
+          },
+          "plan": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.675,
+            "accuracy": 0.5,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.5,
+            "citation_precision": 1.0
+          },
+          "unsettled": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.8625,
+            "accuracy": 1.0,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.75,
+            "citation_precision": 1.0
+          }
+        },
+        "gate_passed": true,
+        "gate_reasons": []
+      }
+    },
+    {
+      "assignment": {
+        "decompose": "gemini-31-flash-lite",
+        "draft": "gemini-31-flash-lite",
+        "verify": "gemini-flash-lite"
+      },
+      "phase": "screen",
+      "passed": false,
+      "note": "30s",
+      "spend_after_usd": 1.006122,
+      "summary": {
+        "n": 8,
+        "failed": 0,
+        "quality": 0.8087,
+        "accuracy": 0.75,
+        "hallucination_rate": 0.0,
+        "citation_recall": 0.725,
+        "cost_per_answer_usd": 0.002584,
+        "p50_latency_ms": 19468,
+        "p95_latency_ms": 34532,
+        "judge_cost_usd": 0.0,
+        "citation_precision": 1.0,
+        "metric_version": "v1",
+        "scorer": "llm_judge",
+        "by_category": {
+          "amended": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.9,
+            "accuracy": 0.875,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.75,
+            "citation_precision": 1.0
+          },
+          "not_allowed": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.7975,
+            "accuracy": 0.625,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.9,
+            "citation_precision": 1.0
+          },
+          "plan": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.675,
+            "accuracy": 0.5,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.5,
+            "citation_precision": 1.0
+          },
+          "unsettled": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.8625,
+            "accuracy": 1.0,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.75,
+            "citation_precision": 1.0
+          }
+        },
+        "gate_passed": true,
+        "gate_reasons": []
+      }
+    },
+    {
+      "assignment": {
+        "decompose": "groq-gpt-oss-120b",
+        "draft": "gemini-31-flash-lite",
+        "verify": "gemini-31-flash-lite"
+      },
+      "phase": "screen",
+      "passed": false,
+      "note": "44s",
+      "spend_after_usd": 1.014441,
+      "summary": {
+        "n": 8,
+        "failed": 0,
+        "quality": 0.8133,
+        "accuracy": 0.7604,
+        "hallucination_rate": 0.0,
+        "citation_recall": 0.7208,
+        "cost_per_answer_usd": 0.002787,
+        "p50_latency_ms": 15270,
+        "p95_latency_ms": 20065,
+        "judge_cost_usd": 0.003459,
+        "citation_precision": 1.0,
+        "metric_version": "v1",
+        "scorer": "llm_judge",
+        "by_category": {
+          "amended": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.8375,
+            "accuracy": 0.75,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.75,
+            "citation_precision": 1.0
+          },
+          "not_allowed": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.845,
+            "accuracy": 0.75,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.8,
+            "citation_precision": 1.0
+          },
+          "plan": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.7709,
+            "accuracy": 0.6667,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.5833,
+            "citation_precision": 1.0
+          },
+          "unsettled": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.8,
+            "accuracy": 0.875,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.75,
+            "citation_precision": 1.0
+          }
+        },
+        "gate_passed": true,
+        "gate_reasons": []
+      }
+    },
+    {
+      "assignment": {
+        "decompose": "groq-gpt-oss-20b",
+        "draft": "gemini-31-flash-lite",
+        "verify": "gemini-31-flash-lite"
+      },
+      "phase": "screen",
+      "passed": false,
+      "note": "55s",
+      "spend_after_usd": 1.021309,
+      "summary": {
+        "n": 8,
+        "failed": 0,
+        "quality": 0.7948,
+        "accuracy": 0.7688,
+        "hallucination_rate": 0.0137,
+        "citation_recall": 0.7521,
+        "cost_per_answer_usd": 0.002639,
+        "p50_latency_ms": 16479,
+        "p95_latency_ms": 38472,
+        "judge_cost_usd": 0.001749,
+        "citation_precision": 1.0,
+        "metric_version": "v1",
+        "scorer": "llm_judge",
+        "by_category": {
+          "amended": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.8313,
+            "accuracy": 0.7,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.875,
+            "citation_precision": 1.0
+          },
+          "not_allowed": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.7732,
+            "accuracy": 0.625,
+            "hallucination_rate": 0.0556,
+            "citation_recall": 0.8,
+            "citation_precision": 1.0
+          },
+          "plan": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.7125,
+            "accuracy": 0.75,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.5833,
+            "citation_precision": 1.0
+          },
+          "unsettled": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.8625,
+            "accuracy": 1.0,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.75,
+            "citation_precision": 1.0
+          }
+        },
+        "gate_passed": false,
+        "gate_reasons": [
+          "quality 0.7948 < 0.80"
+        ]
+      }
+    },
+    {
+      "assignment": {
+        "decompose": "gemini-flash-lite",
+        "draft": "gemini-31-flash-lite",
+        "verify": "gemini-31-flash-lite"
+      },
+      "phase": "screen",
+      "passed": true,
+      "note": "61s",
+      "spend_after_usd": 1.028062,
+      "summary": {
+        "n": 8,
+        "failed": 0,
+        "quality": 0.8233,
+        "accuracy": 0.7479,
+        "hallucination_rate": 0.0137,
+        "citation_recall": 0.675,
+        "cost_per_answer_usd": 0.002674,
+        "p50_latency_ms": 20098,
+        "p95_latency_ms": 26671,
+        "judge_cost_usd": 0.002028,
+        "citation_precision": 1.0,
+        "metric_version": "v1",
+        "scorer": "llm_judge",
+        "by_category": {
+          "amended": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.75,
+            "accuracy": 0.575,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.75,
+            "citation_precision": 1.0
+          },
+          "not_allowed": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.83,
+            "accuracy": 0.75,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.7,
+            "citation_precision": 1.0
+          },
+          "plan": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.7208,
+            "accuracy": 0.6667,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.25,
+            "citation_precision": 1.0
+          },
+          "unsettled": {
+            "n": 2,
+            "failed": 0,
+            "quality": 0.9925,
+            "accuracy": 1.0,
+            "hallucination_rate": 0.0588,
+            "citation_recall": 1.0,
+            "citation_precision": 1.0
+          }
+        },
+        "gate_passed": true,
+        "gate_reasons": []
+      }
+    },
+    {
+      "assignment": {
+        "decompose": "groq-gpt-oss-20b",
+        "draft": "gemini-flash-lite",
+        "verify": "gemini-flash-lite"
+      },
+      "phase": "full",
+      "passed": false,
+      "note": "205s",
+      "spend_after_usd": 1.086275,
+      "summary": {
+        "n": 26,
+        "failed": 0,
+        "quality": 0.7902,
+        "accuracy": 0.7167,
+        "hallucination_rate": 0.0037,
+        "citation_recall": 0.6282,
+        "cost_per_answer_usd": 0.002582,
+        "p50_latency_ms": 15080,
+        "p95_latency_ms": 21120,
+        "judge_cost_usd": 0.010342,
+        "citation_precision": 1.0,
+        "metric_version": "v1",
+        "scorer": "llm_judge",
+        "by_category": {
+          "amended": {
+            "n": 4,
+            "failed": 0,
+            "quality": 0.8819,
+            "accuracy": 0.8125,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.8375,
+            "citation_precision": 1.0
+          },
+          "not_allowed": {
+            "n": 6,
+            "failed": 0,
+            "quality": 0.8729,
+            "accuracy": 0.8333,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.7083,
+            "citation_precision": 1.0
+          },
+          "plan": {
+            "n": 11,
+            "failed": 0,
+            "quality": 0.8013,
+            "accuracy": 0.7394,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.5439,
+            "citation_precision": 1.0
+          },
+          "unsettled": {
+            "n": 5,
+            "failed": 0,
+            "quality": 0.5932,
+            "accuracy": 0.45,
+            "hallucination_rate": 0.0303,
+            "citation_recall": 0.55,
+            "citation_precision": 1.0
+          }
+        },
+        "gate_passed": false,
+        "gate_reasons": [
+          "quality 0.7902 < 0.80"
+        ]
+      }
+    },
+    {
+      "assignment": {
+        "decompose": "gemini-31-flash-lite",
+        "draft": "gemini-flash-lite",
+        "verify": "gemini-flash-lite"
+      },
+      "phase": "full",
+      "passed": false,
+      "note": "192s",
+      "spend_after_usd": 1.14148,
+      "summary": {
+        "n": 26,
+        "failed": 0,
+        "quality": 0.8156,
+        "accuracy": 0.7641,
+        "hallucination_rate": 0.008,
+        "citation_recall": 0.6436,
+        "cost_per_answer_usd": 0.002713,
+        "p50_latency_ms": 16170,
+        "p95_latency_ms": 31921,
+        "judge_cost_usd": 0.009098,
+        "citation_precision": 1.0,
+        "metric_version": "v1",
+        "scorer": "llm_judge",
+        "by_category": {
+          "amended": {
+            "n": 4,
+            "failed": 0,
+            "quality": 0.8031,
+            "accuracy": 0.7,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.6875,
+            "citation_precision": 1.0
+          },
+          "not_allowed": {
+            "n": 6,
+            "failed": 0,
+            "quality": 0.8271,
+            "accuracy": 0.75,
+            "hallucination_rate": 0.0189,
+            "citation_recall": 0.8083,
+            "citation_precision": 1.0
+          },
+          "plan": {
+            "n": 11,
+            "failed": 0,
+            "quality": 0.8245,
+            "accuracy": 0.7788,
+            "hallucination_rate": 0.0071,
+            "citation_recall": 0.5803,
+            "citation_precision": 1.0
+          },
+          "unsettled": {
+            "n": 5,
+            "failed": 0,
+            "quality": 0.7925,
+            "accuracy": 0.8,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.55,
+            "citation_precision": 1.0
+          }
+        },
+        "gate_passed": true,
+        "gate_reasons": []
+      }
+    },
+    {
+      "assignment": {
+        "decompose": "groq-gpt-oss-120b",
+        "draft": "gemini-flash-lite",
+        "verify": "gemini-flash-lite"
+      },
+      "phase": "full",
+      "passed": true,
+      "note": "223s",
+      "spend_after_usd": 1.201827,
+      "summary": {
+        "n": 26,
+        "failed": 0,
+        "quality": 0.844,
+        "accuracy": 0.7859,
+        "hallucination_rate": 0.004,
+        "citation_recall": 0.6801,
+        "cost_per_answer_usd": 0.00274,
+        "p50_latency_ms": 14405,
+        "p95_latency_ms": 33654,
+        "judge_cost_usd": 0.010198,
+        "citation_precision": 1.0,
+        "metric_version": "v1",
+        "scorer": "llm_judge",
+        "by_category": {
+          "amended": {
+            "n": 4,
+            "failed": 0,
+            "quality": 0.8044,
+            "accuracy": 0.6875,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.7375,
+            "citation_precision": 1.0
+          },
+          "not_allowed": {
+            "n": 6,
+            "failed": 0,
+            "quality": 0.8467,
+            "accuracy": 0.7917,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.6722,
+            "citation_precision": 1.0
+          },
+          "plan": {
+            "n": 11,
+            "failed": 0,
+            "quality": 0.8167,
+            "accuracy": 0.7439,
+            "hallucination_rate": 0.0,
+            "citation_recall": 0.6318,
+            "citation_precision": 1.0
+          },
+          "unsettled": {
+            "n": 5,
+            "failed": 0,
+            "quality": 0.9325,
+            "accuracy": 0.95,
+            "hallucination_rate": 0.0222,
+            "citation_recall": 0.75,
+            "citation_precision": 1.0
+          }
+        },
+        "gate_passed": true,
+        "gate_reasons": []
+      }
+    }
+  ]
+}

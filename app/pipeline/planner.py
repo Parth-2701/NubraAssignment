@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 import time
 from dataclasses import dataclass, field
 from typing import Any
@@ -70,7 +71,7 @@ class Planner:
         trace.queries = merged_queries[:14]
 
         passages = self._retrieve(trace.queries)
-        passages = self._ensure_evidence_sufficiency(decomposition, passages)
+        passages = self._ensure_evidence_sufficiency(decomposition, passages, det_queries=det_queries)
         trace.passages = [c.id for c in passages]
         by_id = {c.id: c for c in passages}
 
@@ -188,19 +189,44 @@ class Planner:
 
     def _retrieve(self, queries: list[str]) -> list[Chunk]:
         found = self.retriever.search(queries, k=self.settings.retrieval_k)
-        return self.retriever.expand_with_amendments(found)
+        expanded = self.retriever.expand_with_amendments(found)
+        known = {c.id for c in expanded}
+        # Include page 1 header chunks for active circulars that explicitly supersede earlier docs
+        seen_docs = list(dict.fromkeys(c.document for c in expanded))
+        extra_headers: list[Chunk] = []
+        for doc in seen_docs:
+            meta = self.retriever.registry.get(doc)
+            if meta is not None and meta.supersedes and self.retriever.effective_status(doc) != "superseded":
+                for c in self.retriever.chunks:
+                    if c.document == doc and c.page == 1 and c.id not in known:
+                        extra_headers.append(c)
+                        known.add(c.id)
+                        if len(extra_headers) >= 2:
+                            break
+            if len(extra_headers) >= 2:
+                break
+        return [*expanded, *extra_headers]
 
-    def _ensure_evidence_sufficiency(self, decomposition: steps.Decomposition, passages: list[Chunk]) -> list[Chunk]:
+    def _ensure_evidence_sufficiency(
+        self,
+        decomposition: steps.Decomposition,
+        passages: list[Chunk],
+        det_queries: list[str] | None = None,
+    ) -> list[Chunk]:
         if not passages:
             return passages
         covered_tokens = {tok for c in passages for tok in tokenize(c.text)}
         missing_concepts: list[str] = []
+        for q in (det_queries or []):
+            qtoks = set(tokenize(q))
+            if qtoks and (len(qtoks & covered_tokens) / len(qtoks)) < 0.55 and q not in missing_concepts:
+                missing_concepts.append(q)
         for concept in [*decomposition.concerns, *decomposition.activities]:
             ctoks = set(tokenize(concept))
             if not ctoks:
                 continue
             overlap = len(ctoks & covered_tokens) / len(ctoks)
-            if overlap < 0.4:
+            if overlap < 0.4 and concept not in missing_concepts:
                 missing_concepts.append(concept)
         if not missing_concepts:
             return passages
@@ -208,7 +234,7 @@ class Planner:
         known = {c.id for c in passages}
         extra: list[Chunk] = []
         for concept in missing_concepts[:SUFFICIENCY_MAX_QUERIES]:
-            for chunk in self.retriever.search([concept], k=3):
+            for chunk in self.retriever.search([concept], k=6):
                 if chunk.id not in known:
                     known.add(chunk.id)
                     extra.append(chunk)
@@ -239,9 +265,16 @@ class Planner:
             eff_status = self.retriever.effective_status(chunk.document)
             relation = ""
             if meta is not None:
+                parts: list[str] = []
                 newer = [n for n in meta.newer_versions() if self.retriever.effective_status(n) != "future"]
                 if newer:
-                    relation = f"; amended/replaced by {', '.join(newer)}"
+                    parts.append(f"amended/replaced by {', '.join(newer)}")
+                if meta.supersedes:
+                    parts.append(f"supersedes {', '.join(meta.supersedes)}")
+                if meta.amends:
+                    parts.append(f"amends {', '.join(meta.amends)}")
+                if parts:
+                    relation = "; " + "; ".join(parts)
             page_note = f"page {chunk.page} (estimated)" if chunk.page_estimated else f"page {chunk.page}"
             loc_note = f" | {chunk.section_locator}" if chunk.section_locator else ""
             header = (
@@ -280,6 +313,19 @@ class Planner:
             repaired = self.retriever.extract_exact_quote(chunk.document, best_page, quote) or quote
             trace.repaired_pages += 1
             return Citation(document=chunk.document, page=best_page, quote=repaired)
+        # Recover exact page-verified clause if the quote bridged a page boundary or included an ellipsis.
+        for piece in [p.strip() for p in re.split(r"\.\.\.|…|[.;\n]", quote) if len(p.split()) >= 5]:
+            exact = self.retriever.extract_exact_quote(chunk.document, chunk.page, piece)
+            if exact is not None:
+                trace.repaired_quotes += 1
+                return Citation(document=chunk.document, page=chunk.page, quote=exact)
+        words = quote.split()
+        if len(words) > 8:
+            for sub in (" ".join(words[:8]), " ".join(words[-8:])):
+                exact = self.retriever.extract_exact_quote(chunk.document, chunk.page, sub)
+                if exact is not None:
+                    trace.repaired_quotes += 1
+                    return Citation(document=chunk.document, page=chunk.page, quote=exact)
         trace.dropped_citations.append({"reason": "quote not found in document", **raw})
         return None
 
@@ -317,7 +363,7 @@ class Planner:
         at = lowered.find(needle)
         if at == -1:
             return citation.quote
-        return page[max(0, at - 300) : at + len(citation.quote) + 300]
+        return page[max(0, at - 450) : at + len(citation.quote) + 450]
 
     async def _verify(self, plan, not_allowed, by_id, assignment, budget, models_used, trace, deadline=None):
         claims = []
