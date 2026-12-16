@@ -54,12 +54,16 @@ def cache_key(
     temperature: float = 0.0,
     prompt_version: str = "",
     model_hash: str = "",
+    index_hash: str = "",
+    metric_version: str = "",
 ) -> str:
     payload = json.dumps(
         [
             model_id,
             model_hash,
             prompt_version,
+            index_hash,
+            metric_version,
             bool(json_mode),
             round(float(temperature), 6),
             max_output_tokens,
@@ -78,11 +82,15 @@ class CachingGateway:
         enabled: bool = True,
         db_path: Path | None = None,
         prompt_version: str | None = None,
+        index_hash: str = "",
+        metric_version: str = "",
     ):
         self.gateway = gateway
         self.enabled = enabled
         self.db_path = Path(db_path) if db_path is not None else None
         self.prompt_version = prompt_version_hash() if prompt_version is None else prompt_version
+        self.index_hash = index_hash
+        self.metric_version = metric_version
         self.cache: dict[str, LLMResult] = {}
         self.locks: dict[str, asyncio.Lock] = {}
         self.hits = 0
@@ -187,6 +195,8 @@ class CachingGateway:
             temperature=temperature,
             prompt_version=self.prompt_version,
             model_hash=model_hash,
+            index_hash=self.index_hash,
+            metric_version=self.metric_version,
         )
         lock = self.locks.setdefault(key, asyncio.Lock())
         async with lock:

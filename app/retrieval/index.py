@@ -15,7 +15,7 @@ import numpy as np
 from rank_bm25 import BM25Okapi
 
 from app.config import get_settings
-from app.ingest.build import DOCUMENTS_DIR, build_index_data
+from app.ingest.build import DOCUMENTS_DIR, PARSER_VERSION, build_index_data, compute_index_hash
 from app.retrieval.embeddings import Embedder, load_or_build_vectors, passage_text
 from app.retrieval.registry import DocMeta, load_registry, registry_from_dict
 from app.retrieval.rerank import Reranker
@@ -182,6 +182,11 @@ class Retriever:
         self._reranker_status = reranker_status
         self._rrf_k = rrf_k
         self._rerank_candidates = rerank_candidates
+        self._parser_version = str(data.get("parser_version", PARSER_VERSION))
+        raw_hashes = data.get("source_hashes") if isinstance(data.get("source_hashes"), dict) else {}
+        self._index_hash = str(
+            data.get("index_hash") or compute_index_hash(raw_hashes, data.get("chunks", []))
+        )
 
     @classmethod
     def load(
@@ -238,6 +243,14 @@ class Retriever:
     @property
     def as_of_date(self) -> str:
         return self._as_of_date
+
+    @property
+    def index_hash(self) -> str:
+        return self._index_hash
+
+    @property
+    def parser_version(self) -> str:
+        return self._parser_version
 
     def effective_status(self, document: str) -> str:
         meta = self._registry.get(document)

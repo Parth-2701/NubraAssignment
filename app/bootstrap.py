@@ -5,7 +5,7 @@ from pathlib import Path
 
 from app.config import ModelConfig, ModelsFile, Settings, load_models
 from app.evaluation.caching import CachingGateway
-from app.evaluation.judge import Judge
+from app.evaluation.judge import METRIC_VERSION, Judge
 from app.llm.gateway import LLMGateway
 from app.pipeline.planner import Planner
 from app.retrieval.embeddings import make_embedder
@@ -45,14 +45,20 @@ def build_offline_stack(
     if not available:
         names = ", ".join(sorted({m.api_key_env for m in models.models}))
         raise SystemExit(f"no usable models: set at least one of these environment variables: {names}")
-    resolved_cache_path = cache_path if cache_path is not None else (settings.ledger_path.parent / "eval_cache.db")
-    gateway = CachingGateway(raw_gateway, enabled=cache_enabled, db_path=resolved_cache_path)
     reranker, reranker_status = make_reranker(settings)
     retriever = Retriever.load(
         settings.index_path,
         embedder=make_embedder(settings),
         reranker=reranker,
         reranker_status=reranker_status,
+    )
+    resolved_cache_path = cache_path if cache_path is not None else (settings.ledger_path.parent / "eval_cache.db")
+    gateway = CachingGateway(
+        raw_gateway,
+        enabled=cache_enabled,
+        db_path=resolved_cache_path,
+        index_hash=retriever.index_hash,
+        metric_version=METRIC_VERSION,
     )
     planner = Planner(gateway, retriever, settings)
     judge = Judge(gateway, retriever, judge_chain(models, available))

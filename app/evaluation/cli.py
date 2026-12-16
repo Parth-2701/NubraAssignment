@@ -75,7 +75,12 @@ def git_commit_sha() -> str:
     return "unknown"
 
 
-def load_frozen_selected(path: Path, models: ModelsFile) -> SelectedFile:
+def load_frozen_selected(
+    path: Path,
+    models: ModelsFile,
+    *,
+    index_hash: str | None = None,
+) -> SelectedFile:
     """Strictly validate a frozen selected.yaml assignment without silent fallback substitution."""
     if not path.exists():
         raise SystemExit(f"frozen selection failed: {path} does not exist")
@@ -101,6 +106,10 @@ def load_frozen_selected(path: Path, models: ModelsFile) -> SelectedFile:
     if meta.get("prompt_hash") and meta["prompt_hash"] != cur_prompt_hash:
         raise SystemExit(
             f"frozen selection failed: stale prompt_hash ({meta['prompt_hash']} != {cur_prompt_hash})"
+        )
+    if index_hash and meta.get("index_hash") and meta["index_hash"] != index_hash:
+        raise SystemExit(
+            f"frozen selection failed: stale index_hash ({meta['index_hash']} != {index_hash})"
         )
     return sel
 
@@ -217,7 +226,7 @@ async def run(args: argparse.Namespace, transport=None) -> int:
     if args.no_judge:
         stack.judge.use_llm = False
     selected = (
-        load_frozen_selected(args.selected, stack.models)
+        load_frozen_selected(args.selected, stack.models, index_hash=stack.planner.retriever.index_hash)
         if args.frozen_selection
         else load_selected(args.selected, stack.models)
     )
@@ -249,6 +258,7 @@ async def run(args: argparse.Namespace, transport=None) -> int:
         "prompt_hash": prompt_version_hash(),
         "judge_prompt_hash": judge_prompt_version(),
         "models_hash": models_config_hash(stack.models),
+        "index_hash": stack.planner.retriever.index_hash,
         "as_of_date": settings.as_of_date or "latest",
         "cache_enabled": not args.no_cache,
         "cache_hits": stack.gateway.hits,

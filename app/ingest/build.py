@@ -17,6 +17,23 @@ from app.retrieval.registry import list_document_files, load_registry, validate_
 DOCUMENTS_DIR = ROOT / "documents"
 OCR_OVERRIDES_PATH = ROOT / "config" / "ocr_overrides.yaml"
 REPORTS_DIR = ROOT / "reports"
+PARSER_VERSION = "v2"
+
+
+def compute_index_hash(source_hashes: dict[str, str], chunks: list[dict[str, Any]]) -> str:
+    """Compute a deterministic hash over parser version, source SHA-256s, and chunk contents."""
+    chunk_digest = hashlib.sha256(
+        json.dumps(
+            [[c.get("id"), c.get("document"), c.get("page"), c.get("text")] for c in chunks],
+            ensure_ascii=False,
+        ).encode("utf-8")
+    ).hexdigest()
+    payload = {
+        "parser_version": PARSER_VERSION,
+        "source_hashes": dict(sorted(source_hashes.items())),
+        "chunks_sha256": chunk_digest,
+    }
+    return hashlib.sha256(json.dumps(payload, sort_keys=True).encode("utf-8")).hexdigest()[:16]
 
 
 def sha256_file(path: Path) -> str:
@@ -122,7 +139,12 @@ def build_index_data(
     if write_audits:
         _write_audit_reports(reports_dir, doc_audits, manifest, redline_audit, ocr_audit)
 
+    source_hashes = {item["file"]: item["sha256"] for item in manifest}
+    index_hash = compute_index_hash(source_hashes, chunks)
     return {
+        "parser_version": PARSER_VERSION,
+        "index_hash": index_hash,
+        "source_hashes": source_hashes,
         "registry": {file: meta.to_dict() for file, meta in registry.items()},
         "pages": pages,
         "chunks": chunks,
