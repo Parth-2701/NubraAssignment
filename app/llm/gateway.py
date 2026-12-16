@@ -21,7 +21,7 @@ from app.errors import (
 )
 from app.llm.budget import RequestBudget, estimate_worst_case_cost_usd
 from app.llm.providers import ModelAdapter, estimate_input_tokens, is_local_url, make_provider
-from app.llm.ratelimit import RateLimiter
+from app.llm.ratelimit import RateLimiter, Ticket
 from app.llm.types import LLMResult, Message, ModelResponse
 
 log = logging.getLogger("compliance_planner.gateway")
@@ -149,6 +149,16 @@ class LLMGateway:
             )
             for m in models.models
         }
+        self.group_limiters: dict[str, RateLimiter] = {
+            group_name: RateLimiter(
+                limits.requests_per_minute,
+                limits.tokens_per_minute,
+                clock=clock,
+                sleep=sleep,
+                name=f"quota_group:{group_name}",
+            )
+            for group_name, limits in models.resolved_quota_groups().items()
+        }
         self.breakers = {m.id: CircuitBreaker(breaker_threshold, breaker_cooldown_s, clock) for m in models.models}
         self.model_stats = {m.id: ModelStats() for m in models.models}
 
@@ -177,9 +187,20 @@ class LLMGateway:
         return {
             model_id: {
                 **self.limiters[model_id].stats(),
+                "quota_group": self.models[model_id].quota_group or "",
                 "unavailable_reason": self.model_stats[model_id].unavailable_reason,
             }
             for model_id in self.model_stats
+        }
+
+    def quota_group_stats(self) -> dict[str, dict[str, int | str]]:
+        return {
+            group_name: {
+                **lim.stats(),
+                "rpm_limit": lim.rpm,
+                "tpm_limit": lim.tpm,
+            }
+            for group_name, lim in self.group_limiters.items()
         }
 
     async def complete(
@@ -267,10 +288,14 @@ class LLMGateway:
                 call.problems.append(f"{model_id}: request exceeds context_window {model.context_window}")
                 return None
 
-        if est_input + output_tokens > model.limits.tokens_per_minute:
+        group_limiter = self.group_limiters.get(model.quota_group) if model.quota_group else None
+        effective_tpm = model.limits.tokens_per_minute
+        if group_limiter is not None:
+            effective_tpm = min(effective_tpm, group_limiter.tpm)
+        if est_input + output_tokens > effective_tpm:
             call.problems.append(
                 f"{model_id}: request of about {est_input + output_tokens} tokens exceeds its "
-                f"{model.limits.tokens_per_minute} tokens-per-minute limit"
+                f"{effective_tpm} tokens-per-minute limit"
             )
             return None
 
@@ -325,6 +350,27 @@ class LLMGateway:
             provider_request_id=reply.provider_request_id,
         )
 
+    async def _acquire_limiters(
+        self,
+        model: ModelConfig,
+        estimated_tokens: int,
+        max_wait_s: float | None,
+    ) -> tuple[Ticket, RateLimiter | None, Ticket | None]:
+        limiter = self.limiters[model.id]
+        group_limiter = self.group_limiters.get(model.quota_group) if model.quota_group else None
+        if group_limiter is None:
+            return await limiter.acquire(estimated_tokens, max_wait_s=max_wait_s), None, None
+
+        deadline_q = None if max_wait_s is None else self.clock() + max(0.0, max_wait_s)
+        group_ticket = await group_limiter.acquire(estimated_tokens, max_wait_s=max_wait_s)
+        try:
+            rem_wait = None if deadline_q is None else max(0.0, deadline_q - self.clock())
+            ticket = await limiter.acquire(estimated_tokens, max_wait_s=rem_wait)
+        except BaseException:
+            await group_limiter.release(group_ticket)
+            raise
+        return ticket, group_limiter, group_ticket
+
     async def _call_with_retries(
         self,
         model: ModelConfig,
@@ -362,7 +408,9 @@ class LLMGateway:
                 attempt=attempts + 1,
             )
             try:
-                ticket = await limiter.acquire(cur_est_input + output_tokens, max_wait_s=max_queue_wait_s)
+                ticket, group_limiter, group_ticket = await self._acquire_limiters(
+                    model, cur_est_input + output_tokens, max_queue_wait_s
+                )
             except BaseException as exc:
                 await budget.release(reservation, error_type=type(exc).__name__)
                 raise
@@ -421,7 +469,10 @@ class LLMGateway:
                 raise
             else:
                 elapsed_ms = int((time.perf_counter() - started) * 1000)
-                limiter.record(ticket, reply.input_tokens + reply.output_tokens)
+                actual_tokens = reply.input_tokens + reply.output_tokens
+                limiter.record(ticket, actual_tokens)
+                if group_limiter is not None and group_ticket is not None:
+                    group_limiter.record(group_ticket, actual_tokens)
                 breaker.record_success()
                 stats.unavailable_reason = ""
                 is_paid = model.price_per_million_tokens.input > 0 or model.price_per_million_tokens.output > 0

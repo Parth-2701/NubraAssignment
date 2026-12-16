@@ -62,6 +62,7 @@ class ModelConfig(BaseModel):
     timeout_s: float = Field(default=60.0, gt=0)
     supports_json_mode: bool = True
     roles: list[RoleName] = Field(default_factory=lambda: ["decompose", "draft", "verify", "judge"])
+    quota_group: str | None = None
     local: bool | None = None
     extra_headers: dict[str, str] = Field(default_factory=dict)
     extra_body: dict[str, Any] = Field(default_factory=dict)
@@ -77,6 +78,8 @@ class ModelConfig(BaseModel):
 
     @model_validator(mode="after")
     def validate_model_config(self) -> "ModelConfig":
+        if self.quota_group is not None:
+            self.quota_group = self.quota_group.strip() or None
         is_local = self.is_local()
         if not is_local and not self.api_key_env.strip():
             raise ValueError(f"model '{self.id}' must specify api_key_env for non-local endpoint")
@@ -118,6 +121,7 @@ class ModelsFile(BaseModel):
     version: int = 1
     models: list[ModelConfig]
     judge: str | None = None
+    quota_groups: dict[str, Limits] = Field(default_factory=dict)
 
     @field_validator("models")
     @classmethod
@@ -128,6 +132,26 @@ class ModelsFile(BaseModel):
         if not v:
             raise ValueError("at least one model is required")
         return v
+
+    @model_validator(mode="after")
+    def validate_quota_groups(self) -> "ModelsFile":
+        if self.quota_groups:
+            for m in self.models:
+                if m.quota_group and m.quota_group not in self.quota_groups:
+                    raise ValueError(f"model '{m.id}' references unknown quota_group '{m.quota_group}'")
+        return self
+
+    def resolved_quota_groups(self) -> dict[str, Limits]:
+        groups: dict[str, Limits] = dict(self.quota_groups)
+        for m in self.models:
+            if not m.quota_group or m.quota_group in groups:
+                continue
+            members = [other for other in self.models if other.quota_group == m.quota_group]
+            groups[m.quota_group] = Limits(
+                requests_per_minute=min(other.limits.requests_per_minute for other in members),
+                tokens_per_minute=min(other.limits.tokens_per_minute for other in members),
+            )
+        return groups
 
     def by_id(self) -> dict[str, ModelConfig]:
         return {m.id: m for m in self.models}

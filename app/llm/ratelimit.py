@@ -64,6 +64,14 @@ class RateLimiter:
     def record(self, ticket: Ticket, actual_tokens: int) -> None:
         ticket.tokens = max(0, actual_tokens)
 
+    async def release(self, ticket: Ticket) -> None:
+        """Remove an unused ticket if a multi-limiter acquire aborts before dispatch."""
+        async with self._lock:
+            try:
+                self._tickets.remove(ticket)
+            except ValueError:
+                pass
+
     def usage(self) -> tuple[int, int]:
         self._drop_expired(self.clock())
         return len(self._tickets), sum(t.tokens for t in self._tickets)

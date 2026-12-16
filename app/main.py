@@ -158,6 +158,10 @@ def create_app(container: Container | None = None) -> FastAPI:
     async def health(request: Request) -> dict:
         c: Container = request.app.state.container
         viable = [m.id for m in c.models.enabled_models() if c.gateway.is_available(m)]
+        credentials = {
+            env_name: any(c.gateway.is_available(m) for m in c.models.models if m.api_key_env == env_name)
+            for env_name in sorted({m.api_key_env for m in c.models.models if m.api_key_env})
+        }
         return {
             "status": "ok",
             "ready": bool(viable) and len(c.planner.retriever.chunks) > 0,
@@ -166,6 +170,7 @@ def create_app(container: Container | None = None) -> FastAPI:
             "selected": c.selected.steps,
             "retrieval": "hybrid" if c.planner.retriever.hybrid else "keyword",
             "reranker": c.planner.retriever.reranker_status,
+            "credentials": credentials,
         }
 
     @app.get("/readyz")
@@ -189,6 +194,7 @@ def create_app(container: Container | None = None) -> FastAPI:
             "ledger": c.ledger.snapshot(),
             "models": c.gateway.stats(),
             "limiters": c.gateway.limiter_stats(),
+            "quota_groups": c.gateway.quota_group_stats(),
         }
 
     @app.post("/v1/plan", response_model=PlanResponse)

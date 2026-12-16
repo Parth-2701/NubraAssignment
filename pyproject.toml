@@ -40,3 +40,6 @@ asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
 pythonpath = ["."]
+markers = [
+    "live: marks tests requiring live upstream LLM API keys (excluded cleanly with -m 'not live')",
+]
