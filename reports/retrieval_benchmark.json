@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-15T17:27:04.063731+00:00",
+  "generated_at": "2026-12-16T20:01:19.643679+00:00",
   "embedding_model": "BAAI/bge-base-en-v1.5",
   "reranker_model": "Xenova/ms-marco-MiniLM-L-6-v2",
   "rerank_pool": 40,
@@ -18,12 +18,12 @@
         "ndcg_at_10": 0.5349,
         "supersession_current_recall_at_20": 1.0,
         "avg_latency_ms": {
-          "bm25_ms": 8.44,
+          "bm25_ms": 18.03,
           "dense_ms": 0.0,
-          "rrf_ms": 0.04,
+          "rrf_ms": 0.07,
           "rerank_ms": 0.0,
-          "authority_ms": 0.02,
-          "total_ms": 8.51
+          "authority_ms": 0.04,
+          "total_ms": 18.18
         },
         "misses_count": 25,
         "sample_misses": [
@@ -177,11 +177,11 @@
         "supersession_current_recall_at_20": 0.75,
         "avg_latency_ms": {
           "bm25_ms": 0.0,
-          "dense_ms": 27.2,
-          "rrf_ms": 0.05,
+          "dense_ms": 489.54,
+          "rrf_ms": 0.09,
           "rerank_ms": 0.0,
-          "authority_ms": 0.02,
-          "total_ms": 27.29
+          "authority_ms": 0.05,
+          "total_ms": 489.72
         },
         "misses_count": 22,
         "sample_misses": [
@@ -334,12 +334,12 @@
         "ndcg_at_10": 0.7127,
         "supersession_current_recall_at_20": 0.75,
         "avg_latency_ms": {
-          "bm25_ms": 10.54,
-          "dense_ms": 26.44,
-          "rrf_ms": 0.07,
+          "bm25_ms": 64.02,
+          "dense_ms": 447.34,
+          "rrf_ms": 0.13,
           "rerank_ms": 0.0,
-          "authority_ms": 0.02,
-          "total_ms": 37.11
+          "authority_ms": 0.05,
+          "total_ms": 511.6
         },
         "misses_count": 20,
         "sample_misses": [
@@ -492,12 +492,12 @@
         "ndcg_at_10": 0.7051,
         "supersession_current_recall_at_20": 1.0,
         "avg_latency_ms": {
-          "bm25_ms": 9.0,
-          "dense_ms": 27.81,
-          "rrf_ms": 0.07,
+          "bm25_ms": 23.61,
+          "dense_ms": 139.97,
+          "rrf_ms": 0.09,
           "rerank_ms": 0.0,
-          "authority_ms": 0.04,
-          "total_ms": 36.96
+          "authority_ms": 0.07,
+          "total_ms": 163.79
         },
         "misses_count": 17,
         "sample_misses": [
@@ -650,12 +650,12 @@
         "ndcg_at_10": 0.6597,
         "supersession_current_recall_at_20": 0.75,
         "avg_latency_ms": {
-          "bm25_ms": 10.78,
-          "dense_ms": 53.42,
-          "rrf_ms": 0.09,
-          "rerank_ms": 1595.56,
-          "authority_ms": 0.05,
-          "total_ms": 1659.94
+          "bm25_ms": 11.92,
+          "dense_ms": 65.56,
+          "rrf_ms": 0.08,
+          "rerank_ms": 1655.71,
+          "authority_ms": 0.06,
+          "total_ms": 1733.37
         },
         "misses_count": 17,
         "sample_misses": [
@@ -808,12 +808,12 @@
         "ndcg_at_10": 0.6474,
         "supersession_current_recall_at_20": 1.0,
         "avg_latency_ms": {
-          "bm25_ms": 7.8,
-          "dense_ms": 46.99,
+          "bm25_ms": 8.24,
+          "dense_ms": 45.9,
           "rrf_ms": 0.09,
-          "rerank_ms": 1596.71,
-          "authority_ms": 0.07,
-          "total_ms": 1651.69
+          "rerank_ms": 1611.97,
+          "authority_ms": 0.09,
+          "total_ms": 1666.33
         },
         "misses_count": 15,
         "sample_misses": [
@@ -968,12 +968,12 @@
         "ndcg_at_10": 0.5205,
         "supersession_current_recall_at_20": 1.0,
         "avg_latency_ms": {
-          "bm25_ms": 35.99,
+          "bm25_ms": 37.35,
           "dense_ms": 0.0,
-          "rrf_ms": 0.17,
+          "rrf_ms": 0.16,
           "rerank_ms": 0.0,
           "authority_ms": 0.02,
-          "total_ms": 36.2
+          "total_ms": 37.56
         },
         "misses_count": 21,
         "sample_misses": [
@@ -1127,11 +1127,11 @@
         "supersession_current_recall_at_20": 1.0,
         "avg_latency_ms": {
           "bm25_ms": 0.0,
-          "dense_ms": 254.51,
-          "rrf_ms": 0.16,
+          "dense_ms": 942.6,
+          "rrf_ms": 0.21,
           "rerank_ms": 0.0,
-          "authority_ms": 0.02,
-          "total_ms": 254.72
+          "authority_ms": 0.04,
+          "total_ms": 942.89
         },
         "misses_count": 28,
         "sample_misses": [
@@ -1284,12 +1284,12 @@
         "ndcg_at_10": 0.6401,
         "supersession_current_recall_at_20": 1.0,
         "avg_latency_ms": {
-          "bm25_ms": 41.66,
-          "dense_ms": 259.28,
-          "rrf_ms": 0.28,
+          "bm25_ms": 276.71,
+          "dense_ms": 1738.29,
+          "rrf_ms": 0.76,
           "rerank_ms": 0.0,
-          "authority_ms": 0.02,
-          "total_ms": 301.28
+          "authority_ms": 0.05,
+          "total_ms": 2015.88
         },
         "misses_count": 21,
         "sample_misses": [
@@ -1442,12 +1442,12 @@
         "ndcg_at_10": 0.6354,
         "supersession_current_recall_at_20": 1.0,
         "avg_latency_ms": {
-          "bm25_ms": 39.45,
-          "dense_ms": 256.45,
-          "rrf_ms": 0.27,
+          "bm25_ms": 166.11,
+          "dense_ms": 1739.01,
+          "rrf_ms": 0.59,
           "rerank_ms": 0.0,
-          "authority_ms": 0.04,
-          "total_ms": 296.26
+          "authority_ms": 0.11,
+          "total_ms": 1906.13
         },
         "misses_count": 19,
         "sample_misses": [
@@ -1600,12 +1600,12 @@
         "ndcg_at_10": 0.6977,
         "supersession_current_recall_at_20": 1.0,
         "avg_latency_ms": {
-          "bm25_ms": 41.55,
-          "dense_ms": 563.18,
-          "rrf_ms": 0.3,
-          "rerank_ms": 1441.2,
-          "authority_ms": 0.05,
-          "total_ms": 2046.33
+          "bm25_ms": 262.5,
+          "dense_ms": 2772.09,
+          "rrf_ms": 0.79,
+          "rerank_ms": 5954.6,
+          "authority_ms": 0.31,
+          "total_ms": 8990.37
         },
         "misses_count": 15,
         "sample_misses": [
@@ -1758,12 +1758,12 @@
         "ndcg_at_10": 0.6867,
         "supersession_current_recall_at_20": 1.0,
         "avg_latency_ms": {
-          "bm25_ms": 39.25,
-          "dense_ms": 422.62,
-          "rrf_ms": 0.28,
-          "rerank_ms": 1444.22,
-          "authority_ms": 0.08,
-          "total_ms": 1906.5
+          "bm25_ms": 142.34,
+          "dense_ms": 1823.69,
+          "rrf_ms": 0.6,
+          "rerank_ms": 5924.76,
+          "authority_ms": 0.26,
+          "total_ms": 7891.73
         },
         "misses_count": 13,
         "sample_misses": [
@@ -1900,12 +1900,12 @@
         "ndcg_at_10": 0.3505,
         "supersession_current_recall_at_20": 1.0,
         "avg_latency_ms": {
-          "bm25_ms": 9.02,
+          "bm25_ms": 17.92,
           "dense_ms": 0.0,
-          "rrf_ms": 0.04,
+          "rrf_ms": 0.07,
           "rerank_ms": 0.0,
-          "authority_ms": 0.02,
-          "total_ms": 9.1
+          "authority_ms": 0.04,
+          "total_ms": 18.07
         },
         "misses_count": 40,
         "sample_misses": [
@@ -2059,11 +2059,11 @@
         "supersession_current_recall_at_20": 1.0,
         "avg_latency_ms": {
           "bm25_ms": 0.0,
-          "dense_ms": 23.57,
-          "rrf_ms": 0.04,
+          "dense_ms": 399.35,
+          "rrf_ms": 0.09,
           "rerank_ms": 0.0,
-          "authority_ms": 0.02,
-          "total_ms": 23.66
+          "authority_ms": 0.05,
+          "total_ms": 399.53
         },
         "misses_count": 37,
         "sample_misses": [
@@ -2216,12 +2216,12 @@
         "ndcg_at_10": 0.4709,
         "supersession_current_recall_at_20": 1.0,
         "avg_latency_ms": {
-          "bm25_ms": 9.89,
-          "dense_ms": 24.21,
-          "rrf_ms": 0.08,
+          "bm25_ms": 62.4,
+          "dense_ms": 399.09,
+          "rrf_ms": 0.15,
           "rerank_ms": 0.0,
-          "authority_ms": 0.02,
-          "total_ms": 34.24
+          "authority_ms": 0.06,
+          "total_ms": 461.75
         },
         "misses_count": 29,
         "sample_misses": [
@@ -2374,12 +2374,12 @@
         "ndcg_at_10": 0.5038,
         "supersession_current_recall_at_20": 1.0,
         "avg_latency_ms": {
-          "bm25_ms": 9.13,
-          "dense_ms": 24.55,
-          "rrf_ms": 0.08,
+          "bm25_ms": 52.79,
+          "dense_ms": 409.0,
+          "rrf_ms": 0.15,
           "rerank_ms": 0.0,
-          "authority_ms": 0.04,
-          "total_ms": 33.83
+          "authority_ms": 0.12,
+          "total_ms": 462.12
         },
         "misses_count": 29,
         "sample_misses": [
@@ -2532,12 +2532,12 @@
         "ndcg_at_10": 0.479,
         "supersession_current_recall_at_20": 1.0,
         "avg_latency_ms": {
-          "bm25_ms": 11.5,
-          "dense_ms": 69.33,
-          "rrf_ms": 0.09,
-          "rerank_ms": 1504.03,
-          "authority_ms": 0.05,
-          "total_ms": 1585.04
+          "bm25_ms": 62.56,
+          "dense_ms": 851.86,
+          "rrf_ms": 0.81,
+          "rerank_ms": 5984.3,
+          "authority_ms": 0.38,
+          "total_ms": 6900.47
         },
         "misses_count": 28,
         "sample_misses": [
@@ -2687,15 +2687,15 @@
         "exact_page_recall_at_20": 0.6748,
         "required_doc_recall_at_20": 0.9187,
         "mrr": 0.6834,
-        "ndcg_at_10": 0.5329,
+        "ndcg_at_10": 0.5331,
         "supersession_current_recall_at_20": 1.0,
         "avg_latency_ms": {
-          "bm25_ms": 9.24,
-          "dense_ms": 105.01,
-          "rrf_ms": 0.1,
-          "rerank_ms": 1522.2,
-          "authority_ms": 0.08,
-          "total_ms": 1636.68
+          "bm25_ms": 49.21,
+          "dense_ms": 648.87,
+          "rrf_ms": 0.3,
+          "rerank_ms": 6002.08,
+          "authority_ms": 0.8,
+          "total_ms": 6701.34
         },
         "misses_count": 29,
         "sample_misses": [
@@ -2767,8 +2767,8 @@
             "expected": "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.48",
             "top3": [
               "11_NSE_2026-04-30_Trading-Software-Circular.pdf p.40",
-              "10_NSE_2025-04-29_Trading-Software-Circular.pdf p.33",
-              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3"
+              "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf p.3",
+              "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf p.14"
             ]
           },
           {
@@ -2850,12 +2850,12 @@
         "ndcg_at_10": 0.4363,
         "supersession_current_recall_at_20": 1.0,
         "avg_latency_ms": {
-          "bm25_ms": 36.86,
+          "bm25_ms": 81.48,
           "dense_ms": 0.0,
-          "rrf_ms": 0.17,
+          "rrf_ms": 0.32,
           "rerank_ms": 0.0,
-          "authority_ms": 0.02,
-          "total_ms": 37.08
+          "authority_ms": 0.05,
+          "total_ms": 81.89
         },
         "misses_count": 32,
         "sample_misses": [
@@ -3009,11 +3009,11 @@
         "supersession_current_recall_at_20": 1.0,
         "avg_latency_ms": {
           "bm25_ms": 0.0,
-          "dense_ms": 244.74,
-          "rrf_ms": 0.18,
+          "dense_ms": 1745.31,
+          "rrf_ms": 0.29,
           "rerank_ms": 0.0,
-          "authority_ms": 0.02,
-          "total_ms": 244.97
+          "authority_ms": 0.05,
+          "total_ms": 1745.69
         },
         "misses_count": 36,
         "sample_misses": [
@@ -3166,12 +3166,12 @@
         "ndcg_at_10": 0.554,
         "supersession_current_recall_at_20": 1.0,
         "avg_latency_ms": {
-          "bm25_ms": 44.79,
-          "dense_ms": 253.15,
-          "rrf_ms": 0.31,
+          "bm25_ms": 276.48,
+          "dense_ms": 1703.1,
+          "rrf_ms": 0.52,
           "rerank_ms": 0.0,
-          "authority_ms": 0.02,
-          "total_ms": 298.31
+          "authority_ms": 0.05,
+          "total_ms": 1980.34
         },
         "misses_count": 20,
         "sample_misses": [
@@ -3324,12 +3324,12 @@
         "ndcg_at_10": 0.6026,
         "supersession_current_recall_at_20": 1.0,
         "avg_latency_ms": {
-          "bm25_ms": 42.82,
-          "dense_ms": 246.27,
-          "rrf_ms": 0.31,
+          "bm25_ms": 156.67,
+          "dense_ms": 1657.52,
+          "rrf_ms": 0.51,
           "rerank_ms": 0.0,
-          "authority_ms": 0.04,
-          "total_ms": 289.49
+          "authority_ms": 0.38,
+          "total_ms": 1815.14
         },
         "misses_count": 18,
         "sample_misses": [
@@ -3482,12 +3482,12 @@
         "ndcg_at_10": 0.5779,
         "supersession_current_recall_at_20": 1.0,
         "avg_latency_ms": {
-          "bm25_ms": 45.3,
-          "dense_ms": 575.65,
-          "rrf_ms": 0.34,
-          "rerank_ms": 1427.45,
-          "authority_ms": 0.05,
-          "total_ms": 2048.84
+          "bm25_ms": 278.85,
+          "dense_ms": 2781.56,
+          "rrf_ms": 0.64,
+          "rerank_ms": 5925.81,
+          "authority_ms": 0.24,
+          "total_ms": 8987.18
         },
         "misses_count": 20,
         "sample_misses": [
@@ -3640,12 +3640,12 @@
         "ndcg_at_10": 0.6293,
         "supersession_current_recall_at_20": 1.0,
         "avg_latency_ms": {
-          "bm25_ms": 41.47,
-          "dense_ms": 404.97,
-          "rrf_ms": 0.3,
-          "rerank_ms": 1401.62,
-          "authority_ms": 0.08,
-          "total_ms": 1848.49
+          "bm25_ms": 143.99,
+          "dense_ms": 1835.69,
+          "rrf_ms": 0.52,
+          "rerank_ms": 5867.85,
+          "authority_ms": 0.96,
+          "total_ms": 7849.1
         },
         "misses_count": 18,
         "sample_misses": [

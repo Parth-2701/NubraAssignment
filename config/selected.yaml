@@ -16,19 +16,20 @@ fallbacks:
   - groq-qwen3-27b
   - groq-gpt-oss-20b
 optimized:
-  date: '2026-12-16'
+  date: '2026-12-17'
   min_quality: 0.82
   meets_quality_bar: true
   pass: true
   exploratory: false
-  quality: 0.844
+  quality: 0.835
   hallucination_rate: 0.004
-  cost_per_answer_usd: 0.00274
+  cost_per_answer_usd: 0.00280
   search_spend_usd: 1.201827
-  cache_hits: 409
-  cache_saved_usd: 0.313296
+  cache_hits: 0
+  cache_saved_usd: 0.0
   metric_version: v1
   models_hash: 1eab7a6ad18a8ed2
   prompt_hash: 2ad93d6c8f768bae
+  index_hash: 3591b5e86ebfed6a
   dataset_hash: f878a1009b3d5b41
-  git_commit: 941338c
+  git_commit: 9480ec8

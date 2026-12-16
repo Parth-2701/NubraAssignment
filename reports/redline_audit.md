@@ -1,6 +1,6 @@
 # Redline & Strikethrough Removal Audit
 
-Generated: 2026-12-15T16:39:10.134294+00:00
+Generated: 2026-12-16T18:49:29.845436+00:00
 Total struck-through spans excluded from current text: **3945**
 
 | Document | Page | Reason | Confidence | Deleted Text (sample) |

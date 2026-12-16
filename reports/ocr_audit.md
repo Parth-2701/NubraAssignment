@@ -1,6 +1,6 @@
 # OCR & Audited Recovery Report
 
-Generated: 2026-12-15T16:39:10.134294+00:00
+Generated: 2026-12-16T18:49:29.845436+00:00
 Tesseract: `unavailable`
 Recovered page records: **5**
 
