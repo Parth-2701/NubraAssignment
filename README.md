@@ -1,219 +1,434 @@
 # Compliance Planner
 
-Given a business scenario, this FastAPI service returns a structured, citation-grounded **compliance plan** under SEBI and NSE algorithmic trading regulations using only the 16 source documents in [documents/](documents/). Every plan step and prohibition cites a verified document, page number, and exact verbatim quote; unresolved or ambiguous points are surfaced explicitly in `open_questions`.
+A citation-grounded compliance planning API for business workflows involving **SEBI and NSE retail algorithmic-trading regulations**.
 
-> **Disclaimer:** This is an engineering exercise, not legal advice.
+Describe a broker or fintech scenario and the service returns a structured plan, prohibited actions, and unresolved questions. Each generated plan item and prohibition is tied to a source document, page number, and a quote checked against the indexed source text. The system is deliberately scoped to the **16 regulatory documents included in this repository**; it is an engineering exercise, not legal advice.
 
----
+<p align="center">
+  <img src="docs/figures/architecture.png" alt="Compliance Planner system architecture" width="100%" />
+</p>
 
-## Architecture & Pipeline
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white" alt="Python 3.11+" />
+  <img src="https://img.shields.io/badge/FastAPI-async%20API-009688?logo=fastapi&logoColor=white" alt="FastAPI" />
+  <img src="https://img.shields.io/badge/Pydantic-v2-E92063?logo=pydantic&logoColor=white" alt="Pydantic v2" />
+  <img src="https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white" alt="Docker" />
+  <img src="https://img.shields.io/badge/Retrieval-BM25%20%2B%20Dense%20%2B%20Reranking-6C63FF" alt="Hybrid retrieval" />
+</p>
 
-```text
-scenario
-  -> decompose (LLM)     extract actors, activities, regulatory terms & search queries
-  -> retrieve (local)    BM25 + BAAI/bge-base-en-v1.5 dense search -> RRF merge ->
-                         Xenova/ms-marco-MiniLM-L-6-v2 cross-encoder -> deterministic authority sort ->
-                         amendment expansion + deterministic sufficiency pass
-  -> draft (LLM)         structured JSON {plan, not_allowed, open_questions} with verbatim quotes
-  -> quote check (code)  exact substring verification on cited page (bounded repair or drop)
-  -> verify (LLM)        fail-closed semantic entailment check per claim; discloses outages cleanly
-  -> JSON response       validated PlanResponse + per-step model usage & atomic SQLite settlement
-```
-
-### Document Preparation Traps Resolved ([app/ingest/](app/ingest/))
-- **Word Compare redlines (`Doc 16`):** Horizontal strikethrough line-span intersection (`35%–68%` span height) removes `3,945` deleted spans while preserving insertion underlines (`78%–105%`).
-- **Shape-drawn PDF text (`Doc 03`, `Doc 10`):** Recovered via Tesseract OCR TSV recovery in Docker (`tesseract-ocr`, `1,736` chunks) and audited [config/ocr_overrides.yaml](config/ocr_overrides.yaml) locally (`1,724` chunks; e.g., rule B.3 `"wouldn't"` negation and C.4 third-party algo language).
-- **Repealed-wording footnotes (`Docs 13/14`):** Stripped `"Prior to substitution ... read as under"` notes while preserving `w.e.f.` amendment dates.
-- **Provenance & Authority ([config/documents.yaml](config/documents.yaml)):** Page-aligned chunks carry `char_start`, `char_end`, `page_hash`, `PARSER_VERSION="v2"`, and deterministic `index_hash` (`3591b5e86ebfed6a`). Authority hierarchy enforces `in_force > amended > uncertain > superseded`, supports `AS_OF_DATE` time-scoping, and drops superseded-only citations in code.
-
-Full implementation details live in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and the two-page report [docs/writeup.pdf](docs/writeup.pdf).
+**Technical details:** [Architecture & module contracts](docs/ARCHITECTURE.md) · [Two-page technical write-up](docs/writeup.pdf) · [API schema](app/schemas.py)
 
 ---
 
-## Clean-Clone Quick Start (Docker Recommended)
+## What the system does
 
-Docker runs as a dedicated non-root user (`appuser`, UID `10001`) on Python 3.12 with `tesseract-ocr`, pre-builds `/srv/data/index.json` + dense vectors + reranker cache during image build, persists mutable state in named volume `planner-state:/srv/state`, and starts cleanly even with zero `.env` or API keys (`/healthz` = `200`, `/health` `ready: false`, `/readyz` & `/v1/plan` = `503`).
+- **Grounds outputs in a fixed source set.** Uses the 16 supplied SEBI/NSE PDFs and DOCX files rather than searching the open web or introducing external case law.
+- **Retrieves evidence with multiple signals.** Combines BM25 keyword retrieval with local BGE embeddings, Reciprocal Rank Fusion (RRF), and a configurable cross-encoder reranker.
+- **Accounts for regulatory status.** Uses the document registry's issuer, authority tier, effective date, amendment, and supersession relationships when ranking and expanding evidence.
+- **Checks citations in code.** Validates that a quote exists on the cited page, attempts page/quote repair when possible, and removes citations or claims that cannot be substantiated.
+- **Verifies claim support.** A separate semantic verification step checks whether cited passages support each claim; unsupported or uncertain material is not silently presented as established guidance.
+- **Controls model usage.** Supports primary/fallback model chains, bounded retries, circuit breakers, rate limits, per-request limits, and a persistent spend ledger.
+- **Exposes a typed response and SDK.** Returns structured JSON and includes a separate synchronous/asynchronous Python client in [`client/`](client/).
+
+## Architecture & request lifecycle
+
+The architecture image above separates two concerns:
+
+### Offline / control plane
+
+1. **Document preparation** — `documents/` and `config/documents.yaml` define the source corpus and its regulatory metadata. PDF/DOCX parsing produces page-aligned text and chunks.
+2. **Extraction recovery** — Tesseract OCR is used when available; audited overrides in `config/ocr_overrides.yaml` provide configured recovery when it is not. The parser also handles tracked-change/strikethrough content and removes quoted earlier wording from amendment footnotes.
+3. **Index construction** — the build step writes the page/chunk index. Local embeddings and reranker assets are loaded or generated according to the environment configuration. Chunk metadata retains document/page provenance and a deterministic index hash.
+4. **Model selection and evaluation** — the optimizer evaluates configured model combinations under a budget and writes the selected step/fallback configuration. The evaluation runner scores development and held-out scenarios and writes reports under `reports/`.
+
+### Online / data plane
+
+A `POST /v1/plan` request follows this path:
+
+1. **Validate and protect the request.** Pydantic validates the scenario and optional cost cap. The API establishes a request deadline and can use an `Idempotency-Key` backed by SQLite.
+2. **Decompose the scenario.** The configured `decompose` model extracts actors, activities, regulatory concerns, and search queries. A deterministic decomposition is available when this model step cannot be used.
+3. **Retrieve supporting passages.** BM25 and dense rankings are fused with RRF. The candidate set can be reranked by the configured MiniLM cross-encoder; regulatory lifecycle and authority weights are then applied. Amendment links and an evidence-sufficiency pass expand the context where needed.
+4. **Draft a structured answer.** The `draft` model produces `plan`, `not_allowed`, and `open_questions` entries that refer to retrieved passage IDs.
+5. **Check quotes and pages.** Application code checks the quote against the cited source page, repairs a page/quote when a matching source passage can be found, and drops unsupported citations or claims.
+6. **Verify semantic support.** The `verify` model checks whether each remaining claim is supported by its cited passage. Unsupported or unclear points are handled conservatively.
+7. **Return the response.** The API returns the structured plan together with documents relied on and per-request token, cost, latency, and model usage.
+
+The `decompose`, `draft`, and `verify` calls go through a shared LLM gateway. Provider adapters, fallback chains, sliding-window RPM/TPM limiters, retries, circuit breakers, deadlines, and cost reservations are handled there rather than in the planning steps.
+
+## Quick start
+
+### Option A — Docker Compose (recommended)
+
+Prerequisites: Docker Engine/Desktop with the Compose plugin.
 
 ```bash
+# Validate the Compose configuration
+
 docker compose config --quiet
-cp .env.example .env            # add GEMINI_API_KEY, GROQ_API_KEY, and/or OPENROUTER_API_KEY (POSIX)
-# Windows PowerShell: Copy-Item .env.example .env
-docker compose up --build -d    # starts API on http://localhost:8000
+
+# Create the environment file
+cp .env.example .env
+
+# Add at least one configured provider key to .env, then build and start
+
+docker compose up --build -d
 ```
 
-Routine shutdown (preserving persistent `planner-state` ledger/idempotency DBs):
+Windows PowerShell equivalent for creating the environment file:
 
-```bash
-docker compose down             # avoid `down -v` unless intentionally resetting state volumes
+```powershell
+Copy-Item .env.example .env
 ```
 
-Health & usage checks:
+The API is exposed at `http://localhost:8000`. The Docker image uses Python 3.12, installs Tesseract, builds the document index and retrieval assets during image construction, and runs the service as a non-root user. The named `planner-state` volume stores the mutable SQLite ledger and idempotency state.
+
+Useful checks:
 
 ```bash
-curl -s http://localhost:8000/healthz      # liveness (no paid calls)
-curl -s http://localhost:8000/health       # readiness + credential booleans + retrieval mode (no secrets)
-curl -s http://localhost:8000/readyz       # 200 ready | 503 if unkeyed/empty index
-curl -s http://localhost:8000/v1/usage     # SQLite WAL ledger totals + limiter & quota_group telemetry
+curl -s http://localhost:8000/healthz
+curl -s http://localhost:8000/health
+curl -s http://localhost:8000/readyz
+curl -s http://localhost:8000/v1/usage
 ```
 
-### Local Setup (Windows PowerShell / macOS / Linux)
+`/healthz` is a liveness check. `/health` reports readiness details. `/readyz` returns `503` when there is no viable credentialed model or the retrieval index is empty. The container can start without provider keys, but a live planning request requires at least one usable configured model credential.
 
-Python 3.11+ (Windows without system `tesseract` on `PATH` uses audited [config/ocr_overrides.yaml](config/ocr_overrides.yaml); Docker runs full live Tesseract OCR).
+Stop the service while retaining its named state volume:
 
-**Linux / macOS:**
 ```bash
-python3 -m venv .venv && . .venv/bin/activate
+docker compose down
+```
+
+Avoid `docker compose down -v` unless you intentionally want to remove the persistent volume.
+
+### Option B — Local Python setup
+
+Prerequisites: Python 3.11 or newer. Tesseract is optional locally; when it is unavailable, configured audited OCR overrides are used where present.
+
+**Linux / macOS**
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
 pip install --no-deps -e .
-pip install -e "./client[dev]"
+
+cp .env.example .env
+# Add at least one provider API key to .env
+
 python -m app.ingest.build
-uvicorn app.main:app --port 8000
+uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
-**Windows PowerShell:**
+**Windows PowerShell**
+
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 pip install --no-deps -e .
-pip install -e ".\client[dev]"
+
+Copy-Item .env.example .env
+# Add at least one provider API key to .env
+
 python -m app.ingest.build
-uvicorn app.main:app --port 8000
+uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
+
+The manual `python -m app.ingest.build` step creates the index used by the API. The Docker build performs this indexing step as part of image construction.
 
 ---
 
-## Model Adapters, Shared Quota Groups & Budget Caps
+## API
 
-All providers are configured in [config/models.yaml](config/models.yaml); adding or swapping providers/keys requires only YAML or `.env` changes:
-- **`api: openai`**: OpenAI-compatible Chat Completions (Gemini OpenAI endpoint, Groq, OpenRouter, OpenAI, vLLM/Ollama).
-- **`api: anthropic`**: Anthropic Messages API (`/v1/messages`, supporting both base URLs and `529` overload retries).
-- **Shared `quota_group`s:** Aliases sharing one account key share sliding 60s RPM/TPM limiters (`gemini_free`, `groq_free`, `openrouter_free`) with atomic rollback when per-model queues reject busy calls.
-- **Paid models:** any model, including paid OpenRouter ones, loads with just the section 4.1 fields. If a provider answers HTTP 400 for `max_tokens`, `temperature`, `top_p` or `response_format`, the request is retried once per parameter with it renamed (`max_completion_tokens`) or removed, and the choice is remembered per model in memory. Optional `send_temperature` and `token_limit_param` fields can force this up front.
+### `POST /v1/plan`
 
-### Add Your Own Model (3 steps, no code change)
+Request body:
 
-1. Put the key in `.env` (the variable name is yours):
-   ```
-   MY_MODEL_KEY=sk-...
-   ```
-2. Add the model to `config/models.yaml` with only the assignment's section 4.1 fields:
-   ```yaml
-   models:
-     - id: my-model                      # your name for it
-       api: openai                       # openai | anthropic
-       base_url: https://api.openai.com/v1
-       api_key_env: MY_MODEL_KEY
-       model: gpt-4.1                    # provider model name
-       price_per_million_tokens: {input: 3.00, output: 15.00}
-       limits: {requests_per_minute: 60, tokens_per_minute: 200000}
-   ```
-   Claude works the same way with `api: anthropic` and `base_url: https://api.anthropic.com`. A model that refuses `temperature` or `max_tokens` is handled automatically: the request is retried once without or with the renamed parameter, and the choice is remembered.
-3. Let the optimizer pick where to use it (it reads the model list, no code changes):
-   ```bash
-   docker compose run --rm planner optimize --eval eval/scenarios.jsonl --min-quality 0.8 --budget-usd 5
-   ```
-   It writes `config/selected.yaml` and `reports/optimize.csv` (both are mounted from the host).
+```json
+{
+  "scenario": "A broker wants to let retail clients run their own Python-based trading strategies through its API.",
+  "max_cost_usd": 0.05
+}
+```
 
-**Run everything through Docker:**
+- `scenario` is required and must contain 10–4,000 characters.
+- `max_cost_usd` is optional, must be positive, and can only lower the configured per-request cost cap.
+- An optional `Idempotency-Key` request header enables safe replay of a completed request with the same key and payload. Reusing a key with a different payload is treated as a conflict.
+
+A successful response follows the `PlanResponse` schema:
+
+```json
+{
+  "plan": [
+    {
+      "step": "A concrete compliance action",
+      "why": "The regulatory reason for the action",
+      "citations": [
+        {
+          "document": "01_SEBI_...pdf",
+          "page": 3,
+          "quote": "Exact text extracted from the cited page"
+        }
+      ]
+    }
+  ],
+  "not_allowed": [
+    {
+      "what": "A restricted activity",
+      "alternative": "A supported alternative, when identified",
+      "citations": []
+    }
+  ],
+  "open_questions": [
+    {
+      "question": "A point the source set does not settle",
+      "why_unclear": "Why the available evidence is insufficient"
+    }
+  ],
+  "documents_relied_on": ["01_SEBI_...pdf"],
+  "usage": {
+    "cost_usd": 0.004,
+    "input_tokens": 9000,
+    "output_tokens": 1200,
+    "latency_ms": 12000,
+    "models": [
+      {"step": "decompose", "model": "configured-model-id"},
+      {"step": "draft", "model": "configured-model-id"},
+      {"step": "verify", "model": "configured-model-id"}
+    ]
+  }
+}
+```
+
+The values above illustrate the response shape; they are not a captured benchmark response. The authoritative field definitions are in [`app/schemas.py`](app/schemas.py).
+
+### Operational endpoints
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /healthz` | Liveness check; does not require a paid model call. |
+| `GET /health` | Reports readiness, configured/viable models, selected steps, retrieval mode, reranker state, and credential availability flags. |
+| `GET /readyz` | Readiness check; returns `503` when no viable model credential or no indexed chunks are available. |
+| `GET /v1/usage` | Returns the SQLite spend ledger, model statistics, limiter statistics, and quota-group statistics. |
+
+FastAPI's interactive API documentation is available at `http://localhost:8000/docs` while the service is running.
+
+### Error responses
+
+Errors use a structured envelope containing `type`, `message`, `request_id`, and `retryable`; usage is also included when a request has already incurred model spend.
+
+| HTTP status | Error type | Meaning |
+|---:|---|---|
+| `400` | `invalid_request` | Invalid request body or parameters. |
+| `402` | `budget_exceeded` | The next model call would exceed the request or configured spend budget. |
+| `409` | `idempotency_conflict` | An idempotency key was reused with a different request payload. |
+| `429` | `rate_limited` | The configured model chain cannot currently accept the request within the rate-limit policy. |
+| `502` | `provider_error` / `bad_model_output` | Provider failure or unusable model output. |
+| `503` | `service_unavailable` / `upstream_unavailable` | Readiness check has no viable model/index, or no usable model remains in the configured chain. |
+| `504` | `timeout` | The request exceeded its configured deadline. |
+| `500` | `internal_error` | Unexpected server-side failure. |
+
+---
+
+## Document preparation & regulatory precedence
+
+The retrieval system depends on the quality and provenance of the source text, not just vector similarity.
+
+- **Curated source registry:** [`config/documents.yaml`](config/documents.yaml) records issuer, date, document type, status, effective date, and amendment/supersession relationships for the 16 documents.
+- **Authority ordering:** the registry distinguishes SEBI regulations, SEBI circulars, NSE circulars, and NSE FAQs. These tiers and each document's lifecycle status influence retrieval ordering.
+- **Point-in-time status:** `AS_OF_DATE` can be set to a `YYYY-MM-DD` snapshot. Documents that are not yet effective on that date are excluded from current evidence, and replacement rules are applied according to their effective dates.
+- **Redline handling:** the parser detects strikethrough spans in the tracked-change source and avoids indexing deleted wording as current text.
+- **OCR recovery:** Docker includes Tesseract. If Tesseract is not available, the build reports that condition and applies the checked-in overrides in [`config/ocr_overrides.yaml`](config/ocr_overrides.yaml) where configured.
+- **Amendment-footnote cleanup:** quoted earlier wording introduced by amendment notes is removed while the amendment/effective-date context is retained.
+- **Traceable chunks:** page number, extraction method, section locator, page hash, character offsets, parser version, and deterministic index hash are retained in the built index.
+
+The source documents and their metadata are the boundary of this system. It does not fetch new circulars automatically, search external URLs, or provide a legal opinion.
+
+## Retrieval design
+
+The retriever can operate in keyword-only mode or use the configured hybrid stack:
+
+| Stage | Implementation | Role |
+|---|---|---|
+| Lexical retrieval | BM25 (`rank-bm25`) | Matches exact regulatory terms, identifiers, and domain vocabulary. |
+| Dense retrieval | `BAAI/bge-base-en-v1.5` through `fastembed` | Adds semantic matches for paraphrased scenarios and queries. |
+| Rank fusion | Reciprocal Rank Fusion (RRF, `k=60`) | Combines rankings without requiring their raw scores to share a scale. |
+| Reranking | `Xenova/ms-marco-MiniLM-L-6-v2` cross-encoder | Re-scores a candidate pool against the query; can be disabled or gracefully fall back to RRF if unavailable. |
+| Regulatory ordering | Lifecycle status and authority tiers | Prioritizes relevant active material and prevents future/superseded-only citations from being treated as current. |
+| Evidence expansion | Amendment links + deterministic sufficiency checks | Adds relevant replacement/amending passages and searches for missing concepts before drafting. |
+
+The dense embedder and reranker are local components; they do not require an LLM API key. Model configuration and retrieval controls are in [`config/models.yaml`](config/models.yaml), [`config/selected.yaml`](config/selected.yaml), and `.env.example`.
+
+## Model gateway, fallback chains & cost controls
+
+Model definitions are data-driven in [`config/models.yaml`](config/models.yaml). The code provides two adapter protocols:
+
+- `api: openai` — OpenAI-compatible Chat Completions endpoints.
+- `api: anthropic` — Anthropic Messages API.
+
+Each model entry specifies its model ID, base URL, environment-variable name for its key, token pricing, RPM/TPM limits, timeout, and supported pipeline roles. [`config/selected.yaml`](config/selected.yaml) defines the primary model and fallback chain for each pipeline step (`decompose`, `draft`, and `verify`).
+
+The shared gateway implements:
+
+- Per-model and shared quota-group sliding-window request/token limiters.
+- Bounded retries for retryable provider errors, with retry timing and fallback to the next configured model.
+- Circuit breakers for repeatedly failing providers.
+- Request deadlines and per-request token/cost accounting.
+- Worst-case cost reservation before dispatch, followed by settlement using returned usage when available.
+- A SQLite WAL-backed ledger for persistent spend accounting across requests and process restarts.
+
+### Environment variables
+
+The complete set and example values are in [`.env.example`](.env.example). The most commonly adjusted settings are:
+
+| Variable | Purpose |
+|---|---|
+| `GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` | Provider credentials; only keys referenced by enabled model entries are used. Configure at least one usable model. |
+| `TOTAL_BUDGET_USD` | Process-wide spend cap (code default: `$5.00`). |
+| `MAX_COST_PER_REQUEST_USD` | Maximum request budget (code default: `$1.00`; `.env.example` sets `$0.10`). A request may supply a lower `max_cost_usd`. |
+| `REQUEST_TIMEOUT_S` | End-to-end request deadline (default: `180` seconds). |
+| `MAX_RETRIES` | Bounded retry count (default: `3`). |
+| `MAX_QUEUE_WAIT_S` | Maximum wait for a rate-limit slot before moving through the fallback chain (default: `10` seconds). |
+| `RETRIEVAL_K`, `RRF_K`, `RERANK_CANDIDATES` | Retrieval depth, RRF constant, and cross-encoder candidate pool. |
+| `EMBEDDING_MODEL`, `RERANKER_ENABLED`, `RERANKER_MODEL` | Local dense embedding and reranking configuration. |
+| `AS_OF_DATE` | Optional point-in-time regulatory snapshot (`YYYY-MM-DD`). |
+
+Do not commit `.env` or real provider credentials. The repository's CI validation includes a secret-hygiene check.
+
+---
+
+## Optimization & evaluation
+
+### Model optimization
+
+The optimizer probes configured models, screens candidate combinations, and evaluates promising combinations against the development set under a supplied budget. It writes the chosen primary/fallback mapping and a CSV report.
+
 ```bash
-docker compose up --build -d                                           # service on :8000
-docker compose run --rm planner optimize --eval eval/scenarios.jsonl --min-quality 0.8 --budget-usd 5
-docker compose run --rm planner evaluate --eval eval/scenarios.jsonl --out reports/eval_dev
-docker compose run --rm planner pytest -q                              # tests
+python -m app.optimize.cli \
+  --eval eval/scenarios.jsonl \
+  --min-quality 0.82 \
+  --budget-usd 2.75
 ```
 
-### Environment Variables & Guardrails
-
-| Variable | Default | Description |
-|---|---:|---|
-| `TOTAL_BUDGET_USD` | `5.00` | Lifetime spend limit of the live service (any positive number), kept in SQLite WAL `data/ledger.db`; `optimize` and `evaluate` use their own per-run ledgers and never consume it |
-| `MAX_COST_PER_REQUEST_USD` | `1.00` | Per-request ceiling (API callers may only lower it via `max_cost_usd`) |
-| `REQUEST_TIMEOUT_S` | `180` | End-to-end request deadline propagated across planner steps |
-| `MAX_RETRIES` | `3` | Bounded exponential-backoff retries for transient `429`/`5xx`/timeout errors |
-| `MAX_QUEUE_WAIT_S` | `10` | Rate-limit slot wait ceiling before spilling traffic to fallback models |
-| `RETRIEVAL_K` | `18` | Primary passages retrieved before amendment/sufficiency expansion |
-| `RERANKER_ENABLED` | `1` | Local cross-encoder reranking (`Xenova/ms-marco-MiniLM-L-6-v2`, `RERANK_CANDIDATES=40`) |
-| `EMBEDDING_MODEL` | `BAAI/bge-base-en-v1.5` | Local dense embedding model (`""` or `none` disables dense search) |
-| `REFINE_OPEN_QUESTIONS` | `0` | `1` triggers one extra retrieval pass on `open_questions` (`0` default) |
-| `AS_OF_DATE` | `""` | Optional `YYYY-MM-DD` regulatory date snapshot |
-
-Operation budgets: `optimize --budget-usd` and `evaluate --budget-usd` are whatever you pass (positive, finite) and are enforced hard on a separate per-run ledger. Pre-dispatch worst-case reservations (`1.20x` estimated input + `max_output_tokens`) and `402 budget_exceeded` responses prevent any call or burst from overspending.
-
----
-
-## API & Python Client SDK
+### Reproducible evaluation
 
 ```bash
-curl -s http://localhost:8000/v1/plan -H "content-type: application/json" \
-  -H "Idempotency-Key: demo-001" \
-  -d '{"scenario": "A stockbroker wants to let retail clients run their own Python strategies via API.", "max_cost_usd": 0.05}'
+# Development scenarios with the frozen model selection and no answer cache
+python -m app.evaluation.cli \
+  --eval eval/scenarios.jsonl \
+  --frozen-selection \
+  --no-cache \
+  --budget-usd 1.25 \
+  --out reports/eval_dev
+
+# Held-out scenarios
+python -m app.evaluation.cli \
+  --eval eval/heldout.jsonl \
+  --frozen-selection \
+  --no-cache \
+  --budget-usd 1.25 \
+  --out reports/eval
 ```
 
-Errors share one JSON envelope `{"error": {"type": "...", "message": "...", "request_id": "...", "retryable": ...}}`:
-`400 invalid_request`, `402 budget_exceeded`, `409 idempotency_conflict`, `429 rate_limited`, `502 provider_error` / `bad_model_output`, `503 upstream_unavailable`, `504 timeout`, `500 internal_error`.
+The frozen metric is versioned as `v1`:
 
-`PlannerClient` and `AsyncPlannerClient` live in standalone [client/](client/) (zero server imports, automatic `Idempotency-Key` safe retries on `429`/`5xx`/network errors only). See [client/README.md](client/README.md).
+```text
+quality = 0.50 * key_point_coverage
+        + 0.20 * expectations
+        + 0.15 * citation_recall
+        + 0.15 * (1 - hallucination_rate)
+```
+
+The LLM judge scores key-point coverage, expected plan/prohibition/open-question behavior, and whether each claim is supported by its own evidence. The evaluation runner also records citation precision/recall, cost per answer, latency, and failed scenarios.
+
+### Checked-in evaluation snapshots
+
+The following values are transcribed from the report files currently present in the repository; they are **separate report snapshots**, not a single synchronized run.
+
+| Report | Scenarios | Quality | Accuracy | Hallucination rate | Citation recall / precision | Cost per answer* | p50 / p95 latency | Gate |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| [Development report](reports/eval_dev.md) | 26 | 0.793 | 0.803 | 0.5% | 0.640 / 0.962 | `$0.00853` | 28.6s / 46.4s | **FAIL** |
+| [Held-out report](reports/eval.md) | 8 | 0.873 | 0.860 | 3.6% | 0.729 / 1.000 | `$0.00247` | 76.9s / 127.8s | **PASS** |
+
+\* The report's cost-per-answer field excludes the separately reported judge cost.
+
+**Provenance caveat:** the two report files have different dataset and prompt hashes. In addition, `config/selected.yaml` contains an optimizer metadata snapshot with quality `0.835` / `PASS` for dataset hash `f878a1009b3d5b41`, while the checked-in development report uses dataset hash `1067519ee4640fe0` and records `0.793` / `FAIL`. The README intentionally preserves this discrepancy rather than presenting the values as if they came from one matching evaluation run. Re-run optimization and both evaluations after finalizing the scenarios, prompts, and model configuration to produce directly comparable reports.
+
+### Retrieval ablation
+
+The checked-in [retrieval benchmark](reports/retrieval_benchmark.md) reports the following results for its `original_scenario_only` dataset (`k=20`, candidate pool `40`):
+
+| Retrieval configuration | R@20 | Document R@20 | Exact precision@20 |
+|---|---:|---:|---:|
+| BM25 only | 0.797 | 0.911 | 0.667 |
+| BM25 + dense + RRF + cross-encoder + authority | 0.878 | 0.976 | 0.846 |
+
+These retrieval metrics measure recovery of annotated source passages; they are not end-to-end compliance accuracy scores.
 
 ---
 
-## Optimization & Reproducible Evaluation
+## Python client
+
+A separate typed client is available under [`client/`](client/), with synchronous and asynchronous clients, typed request/response models, typed exceptions, and retry handling.
 
 ```bash
-# 1. Search cheapest passing combination (>= 0.8 quality, search budget set by --budget-usd)
-python -m app.optimize.cli --eval eval/scenarios.jsonl --min-quality 0.8 --budget-usd 5
-
-# 2. Frozen no-cache development evaluation (26 scenarios, validates models/prompt/index hashes)
-python -m app.evaluation.cli --eval eval/scenarios.jsonl --frozen-selection --no-cache --budget-usd 1.25 --out reports/eval_dev
-
-# 3. Frozen no-cache unseen held-out evaluation (8 scenarios, metric v1, blinded judge)
-python -m app.evaluation.cli --eval eval/heldout.jsonl --frozen-selection --no-cache --budget-usd 1.25 --out reports/eval
+pip install ./client
 ```
 
-**Metric formula (`v1`):**
-`quality = 0.50 * key_point_coverage + 0.20 * expectations + 0.15 * citation_recall + 0.15 * (1 - hallucination_rate)`.
+See [`client/README.md`](client/README.md) for configuration and usage examples.
 
----
+## Tests & CI
 
-## Measured Results
-
-<!-- RESULTS:START -->
-- **Selected configuration ([config/selected.yaml](config/selected.yaml)):** `decompose=groq-gpt-oss-120b`, `draft=gemini-flash-lite`, `verify=gemini-flash-lite`.
-- **Optimiser (`optimize --eval eval/scenarios.jsonl --min-quality 0.82 --budget-usd 5`):** 16 combinations, quality 0.835, cost per answer $0.00280, search spend $1.2018, meets quality bar: yes ([reports/optimize.csv](reports/optimize.csv)).
-
-| Run | n | Quality | Accuracy | Halluc. | Cite Recall / Prec | Cost / Ans | p50 / p95 |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Baseline before optimisation | 26 | 0.575 | 0.433 | 6.1% | 0.347 / - | $0.00117 | 61.5s / 121.7s |
-| Dev, frozen selection, no cache | 26 | 0.793 | 0.803 | 0.5% | 0.640 / 0.962 | $0.00853 | 28.6s / 46.4s |
-| Held-out, frozen selection, no cache | 8 | 0.732 | 0.708 | 0.0% | 0.479 / 0.875 | $0.00871 | 19.3s / 41.6s |
-| Held-out 2, frozen selection, no cache | 12 | 0.846 | 0.817 | 0.0% | 0.806 / 1.000 | $0.00594 | 19.1s / 24.6s |
-
-- **Load test ([reports/load_test.txt](reports/load_test.txt)):** 16 of 25 parallel requests answered in 180.1s (FAIL); p50 166.3s, p95 180.1s; ledger delta $0.1244; statuses: 503 upstream_unavailable: 4, 200: 16, 429 rate_limited: 2, 504 timeout: 3.
-- **Hung main model ([reports/hang_test.txt](reports/hang_test.txt)):** PASS; status 200 in 43.1s (deadline 180s); answered by decompose=groq-gpt-oss-120b, draft=gemini-flash-lite, verify=gemini-flash-lite.
-- Final scorecard: [reports/final_scorecard.md](reports/final_scorecard.md). This block is generated by `python scripts/finalize.py`; do not edit it by hand.
-<!-- RESULTS:END -->
-
----
-
-## Testing, Verification & Smoke Scripts
+Run the offline checks locally:
 
 ```bash
-python scripts/ci_check.py                         # validate YAML/JSON/JSONL configs, citations & secret hygiene
-pytest -q tests -m "not live"                      # offline backend & integration suite (no paid keys)
-pytest -q client/tests                             # sync/async client SDK tests
-python scripts/docker_smoke.py --run-tests         # non-root clean-clone smoke + Linux container tests (incl. OCR)
-python scripts/smoke_live.py --requests 1          # bounded 1-call live credential smoke check
-python scripts/load_test.py --provider fake --requests 60 --fault-rate 0.25 --out reports/load_test_fake.txt
-python scripts/load_test.py --provider real --requests 25 --max-spend-usd 0.50 --out reports/load_test.txt
+python -m compileall -q app client scripts tests
+python scripts/ci_check.py
+pytest -q tests -m "not live"
+pytest -q client/tests
 ```
 
-- **60-request fake fault stress (`reports/load_test_fake.txt`):** `60/60` returned `200 OK` in `21.5s` (`p50=21.1s, p95=21.2s`), recovering from `71` injected `HTTP 503`s with exact ledger match (`$0.059819 == $0.059819`).
-- **25-request real free-tier burst (`reports/load_test.txt`):** Under `29` live Gemini `503 UNAVAILABLE` spikes and `15 RPM` saturation, `19/25` returned `200 OK` and `6/25` returned bounded `504 timeout` at `180s`; total real-load delta was `$0.063033` (`<= $0.50` cap).
+Docker smoke test:
 
----
+```bash
+python scripts/docker_smoke.py --run-tests
+```
 
-## Known Limitations & Troubleshooting
-- **Missing API key / `503 upstream_unavailable`:** Set at least one key in `.env` (`GEMINI_API_KEY`, `GROQ_API_KEY`, or `OPENROUTER_API_KEY`) and check `/health`.
-- **Groq `8,000 TPM` free-tier cap:** Long `draft` prompts (~7.5k–11k tokens) exceed Groq's free `8,000 TPM` ceiling and are rejected pre-flight in `LLMGateway`, so Groq is scoped to `[decompose, verify, judge]`.
-- **Upgrading an older local Docker volume:** If migrating from a pre-hardening root-owned volume, run `docker compose down -v` once before `docker compose up` so `planner-state` initializes owned by `appuser`.
-- **`402 budget_exceeded`:** Persistent spend lives in `data/ledger.db` (or container `/srv/state/ledger.db`). Raise `TOTAL_BUDGET_USD` to allow more spend; inspect `/v1/usage` to check remaining headroom.
+Optional provider-backed checks (require configured credentials and are budget-limited):
+
+```bash
+python scripts/smoke_live.py --requests 1
+python scripts/load_test.py \
+  --provider fake \
+  --requests 60 \
+  --fault-rate 0.25 \
+  --out reports/load_test_fake.txt
+```
+
+The GitHub Actions workflow runs a Python 3.11/3.12 test matrix, config/dataset/secret checks, offline backend tests, client tests, Compose validation, and a Docker image build. It does not run paid provider evaluations as part of the standard CI job.
+
+## Repository layout
+
+```text
+.
+├── app/
+│   ├── ingest/       # PDF/DOCX parsing, OCR and index construction
+│   ├── retrieval/    # BM25, dense retrieval, RRF, reranking and authority logic
+│   ├── pipeline/     # Decomposition, drafting, citation checks and verification
+│   ├── llm/          # Provider adapters, gateway, rate limits and budgets
+│   ├── optimize/     # Quality-constrained model selection
+│   └── evaluation/  # Scenario runner and evaluation metric/judge
+├── client/           # Standalone typed Python SDK
+├── config/           # Documents, OCR, model and selected-model configuration
+├── documents/        # Fixed SEBI/NSE source corpus (16 documents)
+├── eval/             # Development and held-out scenario datasets
+├── docs/             # Architecture notes and technical write-up
+├── reports/          # Evaluation, retrieval and ingestion reports
+├── scripts/          # CI, smoke and load-test utilities
+└── tests/            # Backend tests
+```
+
+## Scope & disclaimer
+
+This repository demonstrates an engineering approach to retrieval, citation validation, regulatory-document precedence, and model-cost controls. It only reasons over the source documents packaged with the repository; it does not automatically discover new regulations or consult external legal sources. Regulations and exchange requirements can change, and this output is **not legal advice**. Any real-world compliance decision must be checked against current official materials and qualified legal/compliance review.
