@@ -1,7 +1,7 @@
 [FAKE-PROVIDER STRESS TEST] requests=60 injected_fault_rate=25%
-requests: 60 in parallel, wall time 22.1s
+requests: 60 in parallel, wall time 21.5s
 status: {'200': 60}
-latency p50 21635 ms, p95 21778 ms
-cost reported by responses $0.059780; ledger delta $0.059780; total ledger $0.059780 / $5.00; match=True
-gateway model deltas: {"fake-primary": {"calls": 247, "retries": 67, "fallbacks": 0, "failures": 70}, "fake-backup": {"calls": 4, "retries": 1, "fallbacks": 3, "failures": 1}}
-limiter telemetry: {"fake-primary": {"active_rpm": 247, "active_tpm": 902510, "waits": 0, "throttles": 0, "queue_wait_ms": 0, "unavailable_reason": ""}, "fake-backup": {"active_rpm": 4, "active_tpm": 4166, "waits": 0, "throttles": 0, "queue_wait_ms": 0, "unavailable_reason": ""}}
+latency p50 21079 ms, p95 21167 ms
+cost reported by responses $0.059819; ledger delta $0.059819; total ledger $0.059819 / $5.00; match=True
+gateway model deltas: {"fake-primary": {"calls": 248, "retries": 68, "fallbacks": 0, "failures": 71}, "fake-backup": {"calls": 3, "retries": 0, "fallbacks": 3, "failures": 0}}
+limiter telemetry: {"fake-primary": {"active_rpm": 248, "active_tpm": 948196, "waits": 0, "throttles": 0, "queue_wait_ms": 0, "quota_group": "", "unavailable_reason": ""}, "fake-backup": {"active_rpm": 3, "active_tpm": 2336, "waits": 0, "throttles": 0, "queue_wait_ms": 0, "quota_group": "", "unavailable_reason": ""}}
