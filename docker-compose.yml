@@ -10,6 +10,7 @@ services:
       LEDGER_PATH: /srv/state/ledger.db
       IDEMPOTENCY_DB_PATH: /srv/state/idempotency.db
       TOTAL_BUDGET_USD: ${TOTAL_BUDGET_USD:-5.00}
+      MAX_COST_PER_REQUEST_USD: ${MAX_COST_PER_REQUEST_USD:-1.00}
       REQUEST_TIMEOUT_S: ${REQUEST_TIMEOUT_S:-180}
     volumes:
       - ./config:/srv/config

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Compliance Planner: Write-Up</title>
+<!--fs={{BASE_FONT_PT}}-->
+<style>
+  @page { size: A4; margin: 8.5mm 10.5mm; }
+  body { font-family: Helvetica, Arial, sans-serif; font-size: {{BASE_FONT_PT}}pt; line-height: 1.24; color: #1a1a1a; margin: 0; }
+  h1 { font-size: 12.6pt; margin: 0 0 2px; color: #111; }
+  .sub { color: #555; margin: 0 0 4px; font-size: 7.9pt; }
+  h2 { font-size: 9.5pt; margin: 5px 0 2.5px; color: #1f357a; border-bottom: 1px solid #d4d9e8; padding-bottom: 1px; }
+  p { margin: 2px 0; }
+  ul, ol { margin: 2px 0 2px 14px; padding: 0; }
+  li { margin: 1px 0; }
+  table { border-collapse: collapse; width: 100%; margin: 2.5px 0 3.5px; font-size: 7.5pt; }
+  th, td { border: 1px solid #ccd2e0; padding: 2px 4px; text-align: left; vertical-align: top; }
+  th { background: #f2f4fa; font-weight: bold; }
+  td.n, th.n { text-align: right; }
+  code { font-family: Courier, monospace; font-size: 7.6pt; background: #f3f4f7; padding: 0 2px; }
+  .flow { font-family: Courier, monospace; font-size: 7.5pt; background: #f6f7fb; border: 1px solid #dfe3ee; padding: 2.5px 5px; margin: 2.5px 0; }
+</style>
+</head>
+<body>
+<h1>Compliance Planner: Architecture, Search &amp; Verification Write-Up</h1>
+<p class="sub">FastAPI + Python 3.12 &middot; OpenAI-compatible and Anthropic adapters &middot; 16 SEBI/NSE documents &middot; hard dollar cap in a SQLite ledger &middot; every number below is generated from reports/ (run {{DATE}}) &middot; engineering exercise, not legal advice</p>
+
+<h2>1. Pipeline, Document Preparation &amp; Hybrid Retrieval</h2>
+<div class="flow">scenario -&gt; decompose (LLM) -&gt; retrieve (BM25 + dense + RRF + cross-encoder + authority sort) -&gt; draft (LLM) -&gt; quote check (code) -&gt; verify (LLM, fail-closed) -&gt; JSON</div>
+<p>The LLM only reads and writes; code checks everything it claims. Each plan step must carry a document, page and an exact quote, and code confirms the quote is on that page, so an invented citation is dropped instead of shown. A separate verifier call checks that the quote really supports the claim, and if it cannot run, the answer says so instead of passing silently.</p>
+<ul>
+  <li><b>Document preparation:</b> (1) <i>Doc 03:</i> parts of the text are drawn as vector shapes, not text, so extraction returns nothing; Tesseract OCR recovers it (including negations such as "wouldn't" that change a rule's meaning), with audited overrides where OCR is not installed. (2) <i>Doc 16:</i> a Word Compare redline keeps deleted words with a strike-through line; spans crossed by a horizontal line at mid-height are removed (3,945 spans) while insertion underlines are kept, so repealed wording is not quoted as law. (3) <i>Docs 13/14:</i> footnotes quoting earlier wording ("Prior to substitution ... read as under") are stripped, but the effective-date notes stay. (4) <i>Supersession map</i> (<code>config/documents.yaml</code>): each document is marked in force, amended, uncertain or superseded; ranking prefers current text and citations that rest only on superseded text are dropped in code.</li>
+  <li><b>Hybrid retrieval:</b> BM25 (tokenizer that keeps circular and algo IDs) and local dense embeddings are merged with reciprocal rank fusion, re-ranked by a small cross-encoder, then sorted by authority; amendments of any hit are pulled in and a deterministic sufficiency pass adds a document that was expected but missing. Keyword search catches exact rule IDs, dense search catches paraphrase, and the reranker orders the pool; the ablation is in <code>reports/retrieval_benchmark.md</code>.</li>
+</ul>
+
+<h2>2. Model Search: Budgeted Successive Screening</h2>
+<p>The optimiser is run as <code>optimize --eval eval/scenarios.jsonl --min-quality {{OPT_MIN_QUALITY}} --budget-usd 5</code>. It health-probes every model, screens model combinations for the three steps on a small scenario subset, rejects combinations whose verifier was unavailable, and sends only the best survivors to the full scenario set. An evaluation cache (hits this run: {{OPT_CACHE_HITS}}) avoids paying twice for an identical call, and a hard cap reserves the worst-case cost before every call, so search spend cannot pass the budget. Search spend: <b>{{OPT_SPEND}}</b> for {{OPT_COMBOS}} combinations; selected quality <b>{{OPT_QUALITY}}</b> (bar {{OPT_MIN_QUALITY}}, met: {{OPT_MEETS_BAR}}).</p>
+{{OPTIMIZE_TABLE}}
+<p><b>Selected:</b> decompose = <code>{{SEL_DECOMPOSE}}</code>, draft = <code>{{SEL_DRAFT}}</code>, verify = <code>{{SEL_VERIFY}}</code>. <b>Fallbacks:</b> {{SEL_FALLBACKS}}.</p>
+
+<h2>3. Cost per Answer, Before and After</h2>
+{{EVAL_TABLE}}
+<p>The baseline used one cheap model for every step. After optimisation the cost per answer is <b>{{DEV_COST}}</b> against <b>{{BEFORE_COST}}</b> before ({{COST_RATIO}} the baseline), and quality moved from <b>{{BEFORE_QUALITY}}</b> to <b>{{DEV_QUALITY}}</b> on the dev set and <b>{{HELD_QUALITY}}</b> on held-out scenarios the optimiser never saw. The optimiser was told to reach the quality bar at the lowest cost, not to minimise cost alone, so it spends more only on the step where a stronger model lifts quality, and a separate verifier is kept because it removes unsupported claims. Hallucination rate moved from {{BEFORE_HALLUC}} to {{DEV_HALLUC}}. Median latency is {{DEV_P50}} (p95 {{DEV_P95}}).</p>
+
+<h2>4. One Real Wrong Answer, How It Was Caught, and the Fix</h2>
+<p><b>Incident 1 (missing rule):</b> held-out scenario h04 (paying an unregistered "finfluencer" promising 20% annual returns in cash) first scored 0.467 with 0.33 citation recall. Doc 15 bans association with a person engaged in prohibited activity but never uses the word "finfluencer", so retrieval missed it. It was caught by the held-out scoring, not by us reading answers. Fix: domain synonym triggers plus a bounded per-document sufficiency lookup; h04 rose to 0.833.</p>
+<p><b>Incident 2 (found by the reviewer):</b> the plan listed as open questions facts the documents already settle, for example asking whether an order-rate threshold exists when the documents give it as 10 orders per second. A learner would think the rule was unclear. Fix: a settled-question check compares each open question with the retrieved evidence and removes it when a retrieved quote answers it. Tests: <code>tests/test_open_questions.py</code>.</p>
+<p><b>Also caught:</b> a verifier that timed out was scored as "verified" and made one combination look good. The verifier now fails closed and the optimiser rejects any combination with an unavailable verifier.</p>
+
+<h2>5. What Broke Under Load and Failure</h2>
+<ul>
+  <li><b>Old real test (free keys): 19 of 25 answered.</b> Six requests hit the 180 s deadline: free Gemini allows 15 requests/minute, Gemini returned 503 overload errors, and every request queued behind the same limit.</li>
+  <li><b>Old hang behaviour:</b> a model that accepts the connection but never answers was retried until the whole 180 s deadline was spent, so the backup was never reached. Fixes: each step gets only a share of the remaining deadline; a timeout is not retried on the same model; repeated failures trip a circuit breaker so later calls skip that model at once.</li>
+  <li><b>New load test ({{LOAD_REQUESTS}} real parallel requests):</b> <b>{{LOAD_OK}} of {{LOAD_REQUESTS}}</b> answered ({{LOAD_VERDICT}}) in {{LOAD_WALL}}; p50 {{LOAD_P50}}, p95 {{LOAD_P95}}; statuses {{LOAD_STATUS}}; ledger delta {{LOAD_COST}}; cost reconciliation: {{LOAD_MATCH}}.</li>
+  <li><b>New hang test (primary model never replies):</b> <b>{{HANG_VERDICT}}</b>; HTTP {{HANG_STATUS}} in {{HANG_WALL}} against a {{HANG_DEADLINE}} deadline; answered by {{HANG_MODELS}}.</li>
+</ul>
+
+<h2>6. Next Week</h2>
+<ol>
+  <li>Keep the ledger, idempotency store and rate limiter in Redis so several workers share one budget and one set of limits.</li>
+  <li>Compress evidence passages so a small-window fast model can serve draft as a backup without hitting its token-per-minute limit.</li>
+  <li>Grow the held-out set well beyond the current {{HELD_N}} scenarios and re-measure on a paid key with higher limits, to separate model quality from free-tier throttling.</li>
+  <li>Give open questions their own scorer and add a nightly small eval so a prompt change cannot quietly bring back a wrong or unneeded question.</li>
+</ol>
+</body>
+</html>

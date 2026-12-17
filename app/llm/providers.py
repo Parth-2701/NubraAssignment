@@ -20,6 +20,27 @@ SECRET_PATTERN = re.compile(r"(Bearer\s+[^\s]+|sk-[A-Za-z0-9_\-]{8,}|AIza[A-Za-z
 
 ProviderReply = ModelResponse
 
+REJECTION_WORDS = ("unsupported", "not supported", "unknown", "unrecognized", "deprecated", "does not support", "only the default", "use max_completion_tokens", "invalid")
+OPTIONAL_PARAMS = ("temperature", "top_p", "response_format")
+MAX_ADAPTATIONS = 3
+
+
+class LearnedParams:
+    def __init__(self) -> None:
+        self.omit: set[str] = set()
+        self.token_param: str | None = None
+
+
+LEARNED: dict[str, LearnedParams] = {}
+
+
+def learned_for(model_id: str) -> LearnedParams:
+    return LEARNED.setdefault(model_id, LearnedParams())
+
+
+def reset_learned_params() -> None:
+    LEARNED.clear()
+
 
 class ModelAdapter(Protocol):
     model: ModelConfig
@@ -128,31 +149,12 @@ class Provider:
     ) -> ModelResponse:
         url = self.url()
         headers = {**self.auth_headers(), **self.model.extra_headers}
-        payload = self.build_payload(messages, max_output_tokens, temperature, json_mode)
         started = time.perf_counter()
-        try:
-            response = await self.client.post(url, json=payload, headers=headers, timeout=self.model.timeout_s)
-        except (httpx.ConnectTimeout, httpx.ConnectError) as exc:
-            raise self.error(
-                f"connection error ({type(exc).__name__})",
-                retryable=True,
-                category="connection_error",
-                post_dispatch=False,
-            ) from exc
-        except httpx.TimeoutException as exc:
-            raise self.error(
-                f"request timed out ({type(exc).__name__})",
-                retryable=True,
-                category="timeout",
-                post_dispatch=True,
-            ) from exc
-        except httpx.TransportError as exc:
-            raise self.error(
-                f"transport error ({type(exc).__name__})",
-                retryable=True,
-                category="connection_error",
-                post_dispatch=True,
-            ) from exc
+        for _ in range(MAX_ADAPTATIONS + 1):
+            payload = self.apply_learned(self.build_payload(messages, max_output_tokens, temperature, json_mode))
+            response = await self.send(url, payload, headers)
+            if response.status_code != 400 or not self.learn_from_rejection(response.text):
+                break
 
         latency_ms = int((time.perf_counter() - started) * 1000)
         if response.status_code >= 400:
@@ -184,6 +186,58 @@ class Provider:
                 or ""
             )
         return reply
+
+    async def send(self, url: str, payload: dict[str, Any], headers: dict[str, str]) -> httpx.Response:
+        try:
+            return await self.client.post(url, json=payload, headers=headers, timeout=self.model.timeout_s)
+        except (httpx.ConnectTimeout, httpx.ConnectError) as exc:
+            raise self.error(
+                f"connection error ({type(exc).__name__})",
+                retryable=True,
+                category="connection_error",
+                post_dispatch=False,
+            ) from exc
+        except httpx.TimeoutException as exc:
+            raise self.error(
+                f"request timed out ({type(exc).__name__})",
+                retryable=True,
+                category="timeout",
+                post_dispatch=True,
+            ) from exc
+        except httpx.TransportError as exc:
+            raise self.error(
+                f"transport error ({type(exc).__name__})",
+                retryable=True,
+                category="connection_error",
+                post_dispatch=True,
+            ) from exc
+
+    def apply_learned(self, payload: dict[str, Any]) -> dict[str, Any]:
+        learned = learned_for(self.model.id)
+        omit = set(learned.omit)
+        if self.model.send_temperature is False:
+            omit.add("temperature")
+        for name in omit:
+            payload.pop(name, None)
+        token_param = self.model.token_limit_param or learned.token_param
+        if token_param and "max_tokens" in payload and self.model.api == "openai":
+            payload[token_param] = payload.pop("max_tokens")
+        return payload
+
+    def learn_from_rejection(self, body: str) -> bool:
+        text = body.lower()
+        if not any(word in text for word in REJECTION_WORDS):
+            return False
+        learned = learned_for(self.model.id)
+        changed = False
+        if self.model.api == "openai" and "max_tokens" in text and learned.token_param is None:
+            learned.token_param = "max_completion_tokens"
+            changed = True
+        for name in OPTIONAL_PARAMS:
+            if name in text and name not in learned.omit:
+                learned.omit.add(name)
+                changed = True
+        return changed
 
     def error(
         self,

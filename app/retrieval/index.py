@@ -29,6 +29,7 @@ MAX_PER_DOCUMENT = 6
 DENSE_SCENARIO_WEIGHT = 1.0
 DENSE_QUERY_WEIGHT = 0.5
 MIN_QUOTE_CHARS = 15
+RECENT_MIN_RATIO = 0.45
 STATUS_WEIGHTS = {"in_force": 1.0, "amended": 0.95, "uncertain": 0.6, "superseded": 0.45, "future": 0.0}
 AUTHORITY_WEIGHTS = {1: 1.06, 2: 1.0, 3: 0.96, 4: 0.85}
 COMPOUND_ID_RE = re.compile(r"[a-z0-9]+(?:[./][a-z0-9]+)+")
@@ -425,6 +426,38 @@ class Retriever:
         scores = self._scores(query)
         best = max(positions, key=lambda p: scores[p])
         return self._chunks[best] if scores[best] > 0 else None
+
+    def guidance_documents(self, newest: int = 3) -> list[str]:
+        live = [
+            meta
+            for meta in self._registry.values()
+            if self.effective_status(meta.file) in {"in_force", "amended"}
+        ]
+        recent = sorted(live, key=lambda meta: meta.date, reverse=True)[:newest]
+        clarifying = [meta for meta in live if meta.kind in {"faq", "corrigendum"}]
+        return list(dict.fromkeys(meta.file for meta in [*recent, *clarifying]))
+
+    def search_in_documents(
+        self, documents: list[str], queries: list[str], per_document: int, min_ratio: float = RECENT_MIN_RATIO
+    ) -> list[Chunk]:
+        best: dict[int, float] = {}
+        for query in queries:
+            if not query.strip():
+                continue
+            scores = self._scores(query)
+            top = max(scores, default=0.0)
+            if top <= 0:
+                continue
+            for document in documents:
+                for position in self._positions_by_document.get(document, []):
+                    ratio = scores[position] / top
+                    if ratio >= min_ratio and ratio > best.get(position, 0.0):
+                        best[position] = ratio
+        selected: list[int] = []
+        for document in documents:
+            in_document = [p for p in best if self._chunks[p].document == document]
+            selected.extend(sorted(in_document, key=lambda p: -best[p])[:per_document])
+        return [self._chunks[p] for p in sorted(selected, key=lambda p: -best[p])]
 
     def expand_with_amendments(self, chunks: list[Chunk]) -> list[Chunk]:
         expanded: list[Chunk] = []

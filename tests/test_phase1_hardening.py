@@ -11,7 +11,7 @@ import pytest
 import yaml
 from pydantic import ValidationError
 
-from app.config import GLOBAL_HARD_CAP_USD, ModelsFile, Settings, load_models, load_selected
+from app.config import DEFAULT_TOTAL_BUDGET_USD, ModelsFile, Settings, load_models, load_selected
 from app.errors import AllModelsFailedError, BudgetExceededError
 from app.llm.budget import BudgetLedger, RequestBudget
 from app.llm.gateway import LLMGateway
@@ -24,23 +24,26 @@ from tests.fake_llm import FakeLLM
 from tests.test_service import MODELS, SCENARIO, call_plan, make_settings
 
 
-def test_env_budget_defaults_and_rejects_above_five(monkeypatch):
+def test_env_budget_defaults_and_accepts_any_positive(monkeypatch):
     monkeypatch.delenv("TOTAL_BUDGET_USD", raising=False)
     s = Settings.from_env()
-    assert s.total_budget_usd == GLOBAL_HARD_CAP_USD == 5.00
+    assert s.total_budget_usd == DEFAULT_TOTAL_BUDGET_USD == 5.00
 
-    monkeypatch.setenv("TOTAL_BUDGET_USD", "5.01")
-    with pytest.raises(ValueError, match="GLOBAL_HARD_CAP_USD"):
+    monkeypatch.setenv("TOTAL_BUDGET_USD", "50")
+    assert Settings.from_env().total_budget_usd == 50.0
+
+    monkeypatch.setenv("TOTAL_BUDGET_USD", "0")
+    with pytest.raises(ValueError):
         Settings.from_env()
 
 
-def test_cli_rejects_budget_above_cap():
-    with pytest.raises(SystemExit):
-        opt_parse_args(["--budget-usd", "5.01"])
-    with pytest.raises(SystemExit):
-        opt_parse_args(["--budget-usd", "3.00"])
-    with pytest.raises(SystemExit):
-        eval_parse_args(["--budget-usd", "5.01"])
+def test_cli_budget_is_whatever_user_passes():
+    assert opt_parse_args(["--budget-usd", "5"]).budget_usd == 5.0
+    assert opt_parse_args(["--budget-usd", "40"]).budget_usd == 40.0
+    assert eval_parse_args(["--budget-usd", "7"]).budget_usd == 7.0
+    for bad in ("0", "-1", "inf", "nan"):
+        with pytest.raises(SystemExit):
+            opt_parse_args(["--budget-usd", bad])
 
 
 async def test_sqlite_ledger_shared_across_instances_and_processes(tmp_path):

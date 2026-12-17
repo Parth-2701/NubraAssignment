@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import math
 import asyncio
 import json
 import sys
@@ -17,7 +18,7 @@ import httpx
 import yaml
 from compliance_planner_client import AsyncPlannerClient, PlannerError
 
-from app.config import REAL_LOAD_MAX_BUDGET_USD, Settings
+from app.config import DEFAULT_LOAD_TEST_BUDGET_USD, Settings
 from app.main import build_container, create_app
 from tests.fake_llm import FakeLLM
 
@@ -231,13 +232,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--requests", type=int, default=25)
     p.add_argument("--eval", type=Path, default=Path("eval/scenarios.jsonl"))
     p.add_argument("--max-cost-usd", type=float, default=None)
-    p.add_argument("--max-spend-usd", type=float, default=REAL_LOAD_MAX_BUDGET_USD)
+    p.add_argument("--max-spend-usd", type=float, default=DEFAULT_LOAD_TEST_BUDGET_USD)
     p.add_argument("--fault-rate", type=float, default=0.25)
     p.add_argument("--timeout", type=float, default=200.0)
     p.add_argument("--out", type=Path, default=None)
     args = p.parse_args(argv)
-    if args.max_spend_usd <= 0 or args.max_spend_usd > REAL_LOAD_MAX_BUDGET_USD:
-        p.error(f"--max-spend-usd must be > 0 and <= {REAL_LOAD_MAX_BUDGET_USD:.2f}")
+    if not math.isfinite(args.max_spend_usd) or args.max_spend_usd <= 0:
+        p.error("--max-spend-usd must be a positive finite number")
     return args
 
 

@@ -1,0 +1,553 @@
+{
+  "plan": [
+    {
+      "step": "Discount broker must act as the principal while any algo provider or fintech/vendor acts as its agent, and deal with empaneled algo providers only.",
+      "why": "SEBI framework establishes that brokers are principals and algo providers act as their agents.",
+      "citations": [
+        {
+          "document": "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf",
+          "page": 2,
+          "quote": "brokers shall be the principal while any algo provider or fintech/vendor (hereinafter referred to as “Algo Provider”) shall act as its agent,"
+        },
+        {
+          "document": "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf",
+          "page": 3,
+          "quote": "deal with empaneled algo providers only and handle all related complaints, as such algo providers are agents of such broker."
+        }
+      ]
+    },
+    {
+      "step": "Retail client must develop their own algos using programming knowledge to qualify as a tech-savvy retail investor.",
+      "why": "Static IP is intended exclusively for tech-savvy retail investors who develop their own algos using programming knowledge.",
+      "citations": [
+        {
+          "document": "12_NSE_2026-11-20_Static-IP-Undertaking.pdf",
+          "page": 1,
+          "quote": "The Static IP is intended only for ‘Tech-savvy Retail Investors’ who develop their own algos using programming knowledge"
+        }
+      ]
+    },
+    {
+      "step": "Discount broker must obtain an undertaking from each tech-savvy retail client confirming they meet the regulatory definition and have no exchange grievance recourse for algo logic losses.",
+      "why": "Trading members registering tech-savvy retail clients must take a prescribed undertaking regarding their client status and lack of grievance recourse.",
+      "citations": [
+        {
+          "document": "12_NSE_2026-11-20_Static-IP-Undertaking.pdf",
+          "page": 2,
+          "quote": "Trading Members who are registering such “Tech-Savvy Retail Client” shall take an undertaking from such clients that “such clients meet the requirements of the SEBI definition of ‘Tech-savvy’ Retail clients i.e. they are Retail clients who develop their own algos using programming knowledge."
+        },
+        {
+          "document": "12_NSE_2026-11-20_Static-IP-Undertaking.pdf",
+          "page": 2,
+          "quote": "The undertaking shall further state that “As a “Tech Savvy Client” since we are developing our own algos using programming knowledge, we shall have no recourse to the Investor Grievance mechanism of the Exchange in the event of losses incurred on account of the logic of Algo used."
+        }
+      ]
+    },
+    {
+      "step": "Retail client must provide a static IP address to the discount broker to gain API access, noting that static IP access is restricted solely to tech-savvy retail investors.",
+      "why": "Clients must mandatorily provide a static IP address for API connectivity, and static IP access is limited strictly to tech-savvy retail investors.",
+      "citations": [
+        {
+          "document": "03_NSE_2025-05-05_Implementation-Standards.pdf",
+          "page": 2,
+          "quote": "To gain access, clients must mandatorily provide the stockbroker with a static IP address(es) which will be mapped to the API Keys from which they will connect to the broker's trading platform via API."
+        },
+        {
+          "document": "12_NSE_2026-11-20_Static-IP-Undertaking.pdf",
+          "page": 1,
+          "quote": "Compliance with the guidelines on ‘Safer participation of Retail investors in Algorithmic trading’ issued by SEBI and Exchanges – Tech-savvy Retail Investors"
+        },
+        {
+          "document": "12_NSE_2026-11-20_Static-IP-Undertaking.pdf",
+          "page": 1,
+          "quote": "The Static IP is intended only for ‘Tech-savvy Retail Investors’ who develop their own algos using programming knowledge"
+        }
+      ]
+    },
+    {
+      "step": "Discount broker must ensure access is provided only through a unique client-specific API key and whitelisted static IP, with OAuth-based authentication and two-factor authentication (2FA).",
+      "why": "Brokers must ensure open APIs are prohibited and access uses unique client-specific API keys, static IP whitelisting, OAuth, and 2FA.",
+      "citations": [
+        {
+          "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+          "page": 46,
+          "quote": "Trading members shall be required to put in place system, processes and policies to ensure that open API are not permitted, and access is being provided only through a unique client specific API key and static IP whitelisted by the broker"
+        },
+        {
+          "document": "03_NSE_2025-05-05_Implementation-Standards.pdf",
+          "page": 6,
+          "quote": "Brokers shall be required to have OAuth (Open Authentication) based authentication only or any authentication mechanism allowed / communicated by the Exchange / SEBI from time to time."
+        },
+        {
+          "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+          "page": 46,
+          "quote": "System shall authenticate client access to API /Algo Provider through two factor authentication."
+        }
+      ]
+    },
+    {
+      "step": "Discount broker and tech-savvy retail client must ensure that the client hosts the algorithm using a static IP at their end where the algorithm logic resides, rather than on the broker's server.",
+      "why": "Tech-savvy clients must host the algorithm using a static IP at their end instead of hosting it on the trading member's cloud server.",
+      "citations": [
+        {
+          "document": "12_NSE_2026-11-20_Static-IP-Undertaking.pdf",
+          "page": 1,
+          "quote": "Tech Savvy client is required to host the Algo using a static IP at their end where Algo logic resides instead of hosting the Algo on Trading Member’s cloud server."
+        }
+      ]
+    },
+    {
+      "step": "Discount broker and retail client must ensure that all algorithmic orders are tagged with the unique identifier provided by the exchange to establish an audit trail.",
+      "why": "All algo orders originating through APIs must be tagged with a unique exchange-provided identifier.",
+      "citations": [
+        {
+          "document": "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf",
+          "page": 2,
+          "quote": "All algo orders originating/flowing through Application Programming Interface (API) extended by brokers to algo providers, shall be tagged with a unique identifier provided by Stock Exchange."
+        },
+        {
+          "document": "03_NSE_2025-05-05_Implementation-Standards.pdf",
+          "page": 5,
+          "quote": "All algo orders (Below and above the threshold) shall be tagged with a unique identifier provided by the Exchange in order to establish audit trail."
+        }
+      ]
+    },
+    {
+      "step": "Discount broker must enforce a Threshold Order Per Second (TOPS) limit set initially at not exceeding 10 orders per second per exchange/segment, and ensure appropriate monitoring or control.",
+      "why": "TOPS is initially set at not exceeding 10 orders per second and brokers must have the capability to monitor or control threshold limits for non-registered algos.",
+      "citations": [
+        {
+          "document": "03_NSE_2025-05-05_Implementation-Standards.pdf",
+          "page": 3,
+          "quote": "The Threshold Order Per Second (TOPS) is initially set at not exceeding 10 orders per second and may be adjusted by the stock exchanges as needed after due notice to the market."
+        },
+        {
+          "document": "03_NSE_2025-05-05_Implementation-Standards.pdf",
+          "page": 3,
+          "quote": "Every broker providing API connectivity to clients for trading should have the capability to effectively monitor or control the Threshold OPS limits for algos not requiring registration."
+        }
+      ]
+    },
+    {
+      "step": "Retail client and discount broker must register the algorithm with each exchange if order placement speed exceeds the 10 OPS threshold, and ensure the registered algorithm is used only for the client's family.",
+      "why": "Algos exceeding 10 OPS must be registered with each exchange, and such algos may be used by retail investors for their family (self, spouse, dependent children, and dependent parents).",
+      "citations": [
+        {
+          "document": "03_NSE_2025-05-05_Implementation-Standards.pdf",
+          "page": 3,
+          "quote": "If a client wishes to place orders at a speed exceeding the Threshold Order Per Second (OPS) i.e. 10 OPS, they must register their algorithm with each Exchange where the algorithm is intended to be used."
+        },
+        {
+          "document": "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf",
+          "page": 2,
+          "quote": "Algos developed by tech-savvy retail investors themselves, using programming knowledge, shall also be registered with the Exchange, through their broker, only if they cross the specified order per second threshold2. Further, the same registered Algo shall be permitted to be used by such retail investors for their family (but not for other investors). ‘Family’ for this purpose would mean self, spouse, dependent children and dependent parents."
+        }
+      ]
+    },
+    {
+      "step": "Discount broker must reject, not accept, or not process any orders exceeding the Threshold OPS limit in accordance with their policy.",
+      "why": "Brokers must reject or not process orders exceeding the threshold OPS limit.",
+      "citations": [
+        {
+          "document": "03_NSE_2025-05-05_Implementation-Standards.pdf",
+          "page": 3,
+          "quote": "If the broker receives orders that exceed the Threshold OPS limit, the broker shall reject/ not accept/not process any orders exceeding the OPS limit, in accordance with their policy."
+        }
+      ]
+    },
+    {
+      "step": "Discount broker must ensure that all algorithmic orders are routed through an electronic/automated risk management system (RMS) incorporating pre-trade risk controls such as order value limits, trade price protection, market price protection, position limits, trading limits, and exposure limits.",
+      "why": "Trading members must ensure algorithmic orders are routed through automated risk management systems meeting minimum pre-trade risk control levels.",
+      "citations": [
+        {
+          "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+          "page": 48,
+          "quote": "Trading member shall ensure that all algorithmic orders are routed through electronic / automated risk management system and meets the minimum levels of risk controls as specified below:"
+        },
+        {
+          "document": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf",
+          "page": 14,
+          "quote": "Algo orders shall not be released in breach of position limit as defined by the trading member for the client."
+        }
+      ]
+    },
+    {
+      "step": "Discount broker must provide terms and conditions to the client for availing the API facility as per the prescribed format.",
+      "why": "The terms and conditions for availing the API facility must be provided to the client as per the prescribed annexure format.",
+      "citations": [
+        {
+          "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+          "page": 46,
+          "quote": "The “Terms and Conditions” shall be provided to the client for availing the API /Algo Provider facility as per format attached Annexure 11."
+        }
+      ]
+    },
+    {
+      "step": "Discount broker must maintain sound audit trails for all API orders and trades, retain audit trail data for at least 5 years, and maintain activity/alert logs.",
+      "why": "Brokers must ensure sound audit trails available for at least 5 years and maintain activity logs.",
+      "citations": [
+        {
+          "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+          "page": 45,
+          "quote": "The trading member should ensure sound audit trail for all API /Algo Provider orders and trades and be able to provide identification of actual user-id for all such orders and trades. The audit trail data should be available for at least 5 years."
+        },
+        {
+          "document": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf",
+          "page": 12,
+          "quote": "Trading members should maintain all activities/ alerts log with audit trail facility."
+        }
+      ]
+    },
+    {
+      "step": "Discount broker must be fully responsible and liable for all orders emanating through their API systems, handle investor grievances, and monitor APIs for prohibited activities.",
+      "why": "Brokers are fully responsible and liable for all API orders, handling grievances, and monitoring for prohibited activities.",
+      "citations": [
+        {
+          "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+          "page": 46,
+          "quote": "The broker shall be fully responsible and liable for all orders emanating through their API /Algo Provider systems."
+        },
+        {
+          "document": "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf",
+          "page": 3,
+          "quote": "Brokers shall be solely responsible for handling investor grievances related to algo trading and the monitoring of APIs for prohibited activities."
+        }
+      ]
+    },
+    {
+      "step": "Discount broker must submit request for API registration for products developed in-house or through an empanelled vendor to identify that the member is using an API interface for providing the facility to clients.",
+      "why": "Brokers desirous of providing API services to investors must submit request for API registration.",
+      "citations": [
+        {
+          "document": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf",
+          "page": 7,
+          "quote": "Brokers desirous of providing API services to Investors shall be required to submit request for “API” registration for products developed “Inhouse” / Empanelled Vendor."
+        }
+      ]
+    },
+    {
+      "step": "Discount broker must inform all relevant exchanges where it is a member regarding any commercial, technical, or combined arrangement with an exchange-empanelled algo provider, and notify exchanges if the arrangement is terminated or ended.",
+      "why": "Brokers must inform and notify exchanges of arrangements with empanelled algo providers.",
+      "citations": [
+        {
+          "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+          "page": 47,
+          "quote": "Any broker who has a commercial, technical, or combined arrangement with an exchange empanelled algo provider must inform all relevant exchanges where the broker is a member in a manner as specified by the Exchanges from time to time."
+        }
+      ]
+    },
+    {
+      "step": "Discount broker must carry out adequate due diligence in relation to the algo provider to ensure the provider is not involved in any misconduct or violation of securities laws, and immediately report instances of such violations to the respective exchange(s).",
+      "why": "Brokers must conduct due diligence on algo providers and report violations.",
+      "citations": [
+        {
+          "document": "03_NSE_2025-05-05_Implementation-Standards.pdf",
+          "page": 5,
+          "quote": "The broker should carry out adequate due diligence in relation to the algo provider and ensure that the algo provider is not involved in any misconduct or violation of securities laws."
+        }
+      ]
+    },
+    {
+      "step": "Discount broker must ensure that all algorithmic orders are routed to the exchange trading system through the members' trading system, with the broker's server routing API/Algo Provider orders located in India.",
+      "why": "API orders must be routed through member systems with broker servers located in India.",
+      "citations": [
+        {
+          "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+          "page": 45,
+          "quote": "All API orders shall be routed to the exchange trading system through the members’ trading system. The broker’s server routing API /Algo Provider orders to the exchange trading system shall be located in India."
+        }
+      ]
+    },
+    {
+      "step": "Discount broker must ensure that the API/Algo Provider system has sufficient security features including password protection, automatic password expiry, re-initialization of access on entering fresh passwords, and automatic trading session logout during inactivity.",
+      "why": "Security features for passwords and session management are mandated for API systems.",
+      "citations": [
+        {
+          "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+          "page": 46,
+          "quote": "The API /Algo Provider system shall have sufficient security features including password protection for the user ID, automatic expiry of passwords at the end of a reasonable duration, and re-initialisation of access on entering fresh passwords."
+        },
+        {
+          "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+          "page": 29,
+          "quote": "In case of no activity by the client, the system should provide for automatic trading session logout."
+        }
+      ]
+    },
+    {
+      "step": "Discount broker must ensure that periodic systems audits of the API/Algo Provider systems and software are carried out as specified by the exchange, and submit the certificate in this regard to the exchange.",
+      "why": "Periodic systems audit certificate must be submitted to the exchange.",
+      "citations": [
+        {
+          "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+          "page": 46,
+          "quote": "be periodically carried out by the broker as may be specified by the exchange and certificate in this regard shall be submitted to the exchange."
+        }
+      ]
+    },
+    {
+      "step": "Discount broker must ensure that limit price protection, market price protection checks adhering to pre-set percentage of LTP accompanied by a limit price, and fair value checks based on a short-term moving average are implemented for algorithmic orders.",
+      "why": "Mandatory pre-trade price protection and fair value checks must be implemented.",
+      "citations": [
+        {
+          "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+          "page": 48,
+          "quote": "Algo Orders shall not be released in breach of the bad trade price for the security in respective segment. System Auditor shall refer relevant NSE circulars with respect to “Pre -Trade risk controls - Market Price Protection” and “Pre -Trade risk controls - Limit Price Protection”."
+        },
+        {
+          "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+          "page": 51,
+          "quote": "A check like this should be built in so that when exceptional volumes have trades either due to a large block/fat finger error in split seconds (fractions of second); Fair Value Check will help cancel the noise and further unintended cascading effect."
+        }
+      ]
+    },
+    {
+      "step": "Discount broker must ensure that trading limits, exposure limits, and position limits are set for all API clients based on risk assessment and available margins, and that risk/compliance managers authorize persons to set up these limits.",
+      "why": "RMS limits must be configured based on risk assessment and available margins with appropriate authority levels.",
+      "citations": [
+        {
+          "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+          "page": 51,
+          "quote": "The broker shall ensure that trading limits/ exposure limits/ position limits are set for all API clients based on risk assessment, and available margins of the client. The broker system shall have appropriate authority levels to ensure that the limits can be set up only by persons authorized by the risk / compliance manager."
+        }
+      ]
+    },
+    {
+      "step": "Discount broker must ensure that its APIs do not permit restricted order types, contracts, or securities specified by the stock exchanges from time to time, including restricting algo order placement in Mini and Micro contracts as defined for the commodity segment.",
+      "why": "Brokers must ensure APIs restrict unauthorized order types, contracts, and securities.",
+      "citations": [
+        {
+          "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+          "page": 42,
+          "quote": "The Stock Exchanges may, from time to time, specify restricted order types and/or contracts/securities for client algos. The brokers will ensure that their APIs do not permit such restricted orders/contracts/securities."
+        }
+      ]
+    },
+    {
+      "step": "Retail client must ensure that the API/Algo Provider facility provided by the broker is used solely to execute their own trades and is never used for transactions on behalf of any other person or entity.",
+      "why": "The prescribed client terms mandate that the facility is strictly for the client's own trades and prohibit its use for others.",
+      "citations": [
+        {
+          "document": "07_NSE_2025-07-22_Annexure-9_Client-Terms.docx",
+          "page": 1,
+          "quote": "The client shall ensure that API/ALGO PROVIDER facility provided by the Broker is used only to execute the trades of the client and shall not be used for transactions on behalf of any other person / entity."
+        }
+      ]
+    },
+    {
+      "step": "Retail client must ensure that only persons authorized by them access and use the API/Algo Provider facility, and understand that all orders originating from the system are deemed authorized by the client.",
+      "why": "Client terms govern authorized access and establish responsibility for orders originating from the facility.",
+      "citations": [
+        {
+          "document": "07_NSE_2025-07-22_Annexure-9_Client-Terms.docx",
+          "page": 1,
+          "quote": "The client shall be responsible for ensuring that, only persons authorized by it shall access and use the API/ALGO PROVIDER facility provided by the Broker. All orders originating from such facility / system shall be deemed to be authorized by the client."
+        }
+      ]
+    },
+    {
+      "step": "Retail client must promptly notify the broker in the event of the API/Algo Provider facility being compromised.",
+      "why": "Notification is required upon compromise so the broker can disable the facility, though the client remains responsible for resultant misuse prior to disablement.",
+      "citations": [
+        {
+          "document": "07_NSE_2025-07-22_Annexure-9_Client-Terms.docx",
+          "page": 1,
+          "quote": "The client shall notify the Broker in the event of API/ALGO PROVIDER facility being compromised."
+        }
+      ]
+    },
+    {
+      "step": "Retail client must inform the broker if they develop and use an algorithm that exceeds the Threshold Order Per Second (TOPS), so the broker can notify the exchange and seek appropriate registration updation.",
+      "why": "Consolidated trading software circular sets forth that when an algorithm is developed by a client, it is the client's responsibility to inform the broker for registration updation.",
+      "citations": [
+        {
+          "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+          "page": 43,
+          "quote": "algorithm it is the client responsibility to inform the broker. The broker will then notify the exchange and seek appropriate registration updation."
+        }
+      ]
+    },
+    {
+      "step": "Algo provider must submit an empanelment application to the exchange in the specified format along with an undertaking and required annexures to obtain a unique vendor code and empanelment status.",
+      "why": "An algo provider must be empaneled with the exchange and obtain a vendor code before providing trading facilities.",
+      "citations": [
+        {
+          "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+          "page": 64,
+          "quote": "The Algo Provider shall make an application to the Exchange for empanelment as per specified format and shall execute an undertaking in favour of the Exchange."
+        }
+      ]
+    },
+    {
+      "step": "Algo provider must satisfy the minimum net worth requirement of Rs. 1 crore and have at least 2 years of securities market experience for the proprietor, any one director, or any one partner.",
+      "why": "Empanelment requires meeting financial and experience criteria.",
+      "citations": [
+        {
+          "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+          "page": 64,
+          "quote": "Minimum Networth requirement is Rs. 1 Crore (Annexure 13)."
+        },
+        {
+          "document": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf",
+          "page": 5,
+          "quote": "2 years of Securities Market experience for the Proprietor/Directors (Any 1)/Partners (Any 1)"
+        }
+      ]
+    },
+    {
+      "step": "Algo provider must hold ISO 27001:2022 certification, or if granted provisional empanelment, complete the ISO certification within 3 months from the date of empanelment.",
+      "why": "ISO certification is required for empanelment.",
+      "citations": [
+        {
+          "document": "08_NSE_2025-09-19_Corrigendum.pdf",
+          "page": 3,
+          "quote": "will be a provisional empanelment subject to completion of the ISO certification within 3 months from the date of empanelment with the exchange."
+        }
+      ]
+    },
+    {
+      "step": "Algo provider must submit half-yearly VAPT reports covering the application, APIs, and infrastructure, along with a closure report from a CERT-In empanelled auditor, and declare any cyber or adverse technical incidents for the previous 3 years.",
+      "why": "VAPT reporting and incident disclosures are mandatory ongoing compliance duties for algo providers.",
+      "citations": [
+        {
+          "document": "08_NSE_2025-09-19_Corrigendum.pdf",
+          "page": 3,
+          "quote": "Declaration of any cyber / adverse technical incident for the previous 3 years, (half yearly) VAPT reports covering assessment of the Application, APIs, Infrastructure along with Closure report (ATR) from CERT-In empanelled auditor"
+        }
+      ]
+    },
+    {
+      "step": "Algo provider must register all of its developed algorithms with each exchange where the algorithms are intended to trade to receive a unique algo ID.",
+      "why": "Every algorithm from an algo provider must be registered with the exchange.",
+      "citations": [
+        {
+          "document": "03_NSE_2025-05-05_Implementation-Standards.pdf",
+          "page": 4,
+          "quote": "The empanelled algo providers shall register all their algos with the exchange and the stock exchanges shall assign a unique algo ID to each such algo."
+        }
+      ]
+    },
+    {
+      "step": "Algo provider must ensure its product design is compatible with NSEIL trading system specifications and messages, and operates solely through APIs made available by trading members without directly interfacing with exchange-provided software.",
+      "why": "Products must interface exclusively through trading member APIs and match basic exchange functionalities.",
+      "citations": [
+        {
+          "document": "08_NSE_2025-09-19_Corrigendum.pdf",
+          "page": 2,
+          "quote": "I/We undertake that the Product design shall be compatible with NSEIL’s trading system in order to use only the specified messages given by NSEIL"
+        }
+      ]
+    },
+    {
+      "step": "Algo provider must ensure its product generates system information including the number of hooked users with privileges and all system logs and audit trails of users and the trading member for verification during inspection.",
+      "why": "Audit trail and user logging capabilities must be built into the product for verification.",
+      "citations": [
+        {
+          "document": "08_NSE_2025-09-19_Corrigendum.pdf",
+          "page": 2,
+          "quote": "I / We shall ensure that the Product shall be developed so as to generate the following from the system for the purpose of verification during the inspection: i. Number of users hooked on to the network. including privileges to each user. ii. All the systems logs and audit trails of the user and the Trading Member."
+        }
+      ]
+    }
+  ],
+  "not_allowed": [
+    {
+      "what": "Providing static IP access to retail clients who do not fall under the category of tech-savvy retail investors.",
+      "alternative": "Restrict static IP access strictly to tech-savvy retail investors who develop their own algos using programming knowledge.",
+      "citations": [
+        {
+          "document": "12_NSE_2026-11-20_Static-IP-Undertaking.pdf",
+          "page": 2,
+          "quote": "Trading Members and Algo Providers must not, under any circumstances, provide Static IP access to retail clients who do not fall under the category of ‘Tech-savvy Retail Investors’ for Algorithmic Trading."
+        }
+      ]
+    },
+    {
+      "what": "Permitting open APIs for client trading access.",
+      "alternative": "Provide API access only through a unique client-specific API key and whitelisted static IP.",
+      "citations": [
+        {
+          "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+          "page": 46,
+          "quote": "Trading members shall be required to put in place system, processes and policies to ensure that open API are not permitted, and access is being provided only through a unique client specific API key and static IP whitelisted by the broker"
+        }
+      ]
+    },
+    {
+      "what": "Using authentication mechanisms other than OAuth and two-factor authentication (2FA) for API access.",
+      "alternative": "Discontinue all other authentication mechanisms and use OAuth-based authentication alongside two-factor authentication.",
+      "citations": [
+        {
+          "document": "03_NSE_2025-05-05_Implementation-Standards.pdf",
+          "page": 6,
+          "quote": "Brokers shall be required to have OAuth (Open Authentication) based authentication only or any authentication mechanism allowed / communicated by the Exchange / SEBI from time to time."
+        }
+      ]
+    },
+    {
+      "what": "Crossing trades of clients with each other using the API/Algo Provider facility.",
+      "alternative": "Offer all orders directly to the market for matching.",
+      "citations": [
+        {
+          "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+          "page": 45,
+          "quote": "Trading members providing API /Algo Provider facility for routing client orders shall not be allowed to cross trades of their clients with each other. All orders must be offered to the market for matching."
+        }
+      ]
+    },
+    {
+      "what": "Algo provider hosting black box algos of multiple third-party research analysts.",
+      "alternative": "An algo provider that wishes to deploy a black box algo must itself be registered as a research analyst, and because all strategies must run on broker servers, hosting black box algos of multiple third-party RAs is not possible.",
+      "citations": [
+        {
+          "document": "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf",
+          "page": 2,
+          "quote": "any RA wishing to deploy any Black Box Algo shall be required to become an Algo Provider before being able to provide a Black Box Algo. Further, as per para 14 of NSE circular NSE/INVG/69255 dated July 22, 2025, all Algos developed by Algo Providers need to be hosted on the Trading Member’s server. Hence, the Algo Provider hosting black box algos of multiple third -party RAs is not possible."
+        }
+      ]
+    }
+  ],
+  "open_questions": [],
+  "documents_relied_on": [
+    "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf",
+    "03_NSE_2025-05-05_Implementation-Standards.pdf",
+    "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf",
+    "07_NSE_2025-07-22_Annexure-9_Client-Terms.docx",
+    "08_NSE_2025-09-19_Corrigendum.pdf",
+    "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf",
+    "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+    "12_NSE_2026-11-20_Static-IP-Undertaking.pdf"
+  ],
+  "usage": {
+    "cost_usd": 0.01921735,
+    "input_tokens": 143425,
+    "output_tokens": 11630,
+    "latency_ms": 36795,
+    "models": [
+      {
+        "step": "decompose",
+        "model": "groq-gpt-oss-120b"
+      },
+      {
+        "step": "draft",
+        "model": "gemini-flash-lite"
+      },
+      {
+        "step": "draft",
+        "model": "gemini-flash-lite"
+      },
+      {
+        "step": "draft",
+        "model": "gemini-flash-lite"
+      },
+      {
+        "step": "draft",
+        "model": "gemini-flash-lite"
+      },
+      {
+        "step": "verify",
+        "model": "gemini-flash-lite"
+      }
+    ]
+  }
+}

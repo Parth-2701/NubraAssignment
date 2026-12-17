@@ -9,6 +9,13 @@ import pytest
 from app.config import ModelConfig, Settings
 
 
+@pytest.fixture(autouse=True)
+def clear_learned_params() -> None:
+    from app.llm.providers import reset_learned_params
+
+    reset_learned_params()
+
+
 @pytest.fixture
 def make_model() -> Callable[..., ModelConfig]:
     def build(**overrides: Any) -> ModelConfig:

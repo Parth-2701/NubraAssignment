@@ -155,7 +155,7 @@ Implemented in [providers.py](file:///C:/Users/parth/Desktop/NubraSubmissionFina
 ## 13. Budget Reservation, Settlement & Concurrency Atomicity
 
 Implemented in [budget.py](file:///C:/Users/parth/Desktop/NubraSubmissionFinal/Nubra/app/llm/budget.py):
-- **SQLite WAL Store (`ledger.db`):** Uses integer **nanodollars** (`NANOS_PER_USD = 1_000_000_000`) and SQLite `BEGIN IMMEDIATE` transactions across processes so concurrent async tasks and multi-process CLIs/workers cannot overspend the hard `$5.00` global cap (`GLOBAL_HARD_CAP_USD = 5.00`), stage caps (`OPTIMIZER_MAX_BUDGET_USD = 2.75`, `EVAL_MAX_BUDGET_USD = 1.25`), or per-request caps (`MAX_COST_PER_REQUEST_USD = 0.10`).
+- **SQLite WAL Store (`ledger.db`):** Uses integer **nanodollars** (`NANOS_PER_USD = 1_000_000_000`) and SQLite `BEGIN IMMEDIATE` transactions across processes so concurrent async tasks and multi-process CLIs/workers cannot overspend the service budget (`TOTAL_BUDGET_USD`, default `$5.00`) or the per-request cap (`MAX_COST_PER_REQUEST_USD`, default `$1.00`). `optimize` and `evaluate` use separate per-run in-memory ledgers capped by their own `--budget-usd`.
 - **Pre-Call Worst-Case Reservation:** `estimate_worst_case_cost_usd()` reserves `cost_usd(int(est_in * 1.20) + 1, max_output_tokens)` *before* HTTP dispatch. On reply, `settle()` adjusts `settled_nanos` to actual cost (falling back to conservative `reserved_max` if paid response omits usage). On post-dispatch timeout, `ambiguous_settle()` records conservative spend in `ambiguous_calls` rather than freeing reserved funds optimistically.
 
 ---

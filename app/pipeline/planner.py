@@ -1,12 +1,13 @@
 from __future__ import annotations
 
+import asyncio
 import re
 import time
 from dataclasses import dataclass, field
 from typing import Any
 
 from app.config import SelectedFile, Settings
-from app.errors import AllModelsFailedError, OutputParseError, ProviderError
+from app.errors import AllModelsFailedError, OutputParseError, PlannerError, ProviderError
 from app.llm.budget import RequestBudget
 from app.llm.gateway import LLMGateway
 from app.llm.types import LLMResult, Message
@@ -19,6 +20,27 @@ QUESTION_PASSAGES = 3
 MAX_REFINE_PASSAGES = 6
 SUFFICIENCY_MAX_EXTRA = 6
 SUFFICIENCY_MAX_QUERIES = 3
+MAX_ACTOR_QUERIES = 5
+MAX_CONCERN_QUERIES = 10
+CONCERN_PASSAGES = 3
+ACTOR_PASSAGES = 5
+RECENT_PER_DOCUMENT = 2
+RECENT_QUERIES = 6
+ROLE_ASPECTS = (
+    "registration empanelment approval prerequisites",
+    "prohibited activities restrictions not permitted",
+    "modification change renewal expiry re-registration",
+    "undertaking disclosure penalty consequences",
+    "execute orders on behalf of client credentials",
+)
+MAX_ROLES = 4
+ROLE_NAME_CHARS = 60
+ROLE_ASPECT_PASSAGES = 2
+MAX_ROLE_ASPECT_EXTRA = 40
+MAX_COMPLETION_ACTORS = 3
+GUARD_QUESTIONS = 8
+GUARD_PASSAGES = 4
+GUARD_PASSAGE_CHARS = 1200
 
 
 def prefer(assignment: SelectedFile, step: str, model: str) -> SelectedFile:
@@ -74,7 +96,14 @@ class Planner:
         trace.queries = merged_queries[:14]
 
         t0 = time.perf_counter()
-        passages = self._retrieve(trace.queries, trace=trace)
+        actor_queries = decomposition.actor_queries or steps.deterministic_decompose(scenario).actor_queries
+        passages = self._retrieve(
+            trace.queries,
+            trace=trace,
+            actor_queries=actor_queries,
+            concern_queries=decomposition.concerns,
+            actors=decomposition.actors,
+        )
         passages = self._ensure_evidence_sufficiency(decomposition, passages, det_queries=det_queries)
         trace.stage_timings_ms["retrieve_total_ms"] = round((time.perf_counter() - t0) * 1000, 2)
         trace.passages = [c.id for c in passages]
@@ -115,8 +144,18 @@ class Planner:
                     trace.repaired_quotes = refined_trace.repaired_quotes
 
         t0 = time.perf_counter()
+        plan, not_allowed = await self._complete_draft(
+            scenario, decomposition, passages, plan, not_allowed, by_id, assignment, budget, models_used, trace, deadline
+        )
+        trace.stage_timings_ms["completion_ms"] = round((time.perf_counter() - t0) * 1000, 2)
+
+        t0 = time.perf_counter()
+        plan = await self._check_open_questions(scenario, draft, plan, by_id, assignment, budget, models_used, trace, deadline)
+        trace.stage_timings_ms["question_check_ms"] = round((time.perf_counter() - t0) * 1000, 2)
+
+        t0 = time.perf_counter()
         plan, not_allowed = await self._verify(
-            plan, not_allowed, by_id, assignment, budget, models_used, trace, deadline=deadline
+            plan, not_allowed, by_id, assignment, budget, models_used, trace, deadline=deadline, scenario=scenario
         )
         trace.stage_timings_ms["verify_ms"] = round((time.perf_counter() - t0) * 1000, 2)
 
@@ -190,7 +229,7 @@ class Planner:
         try:
             return await self._call_parsed(
                 "decompose",
-                steps.decompose_messages(scenario),
+                steps.decompose_messages(scenario, self._document_map()),
                 assignment,
                 budget,
                 steps.DECOMPOSE_MAX_TOKENS,
@@ -202,7 +241,22 @@ class Planner:
             trace.warnings.append(f"analyzer fallback used: {exc}")
             return steps.deterministic_decompose(scenario)
 
-    def _retrieve(self, queries: list[str], trace: PlanTrace | None = None) -> list[Chunk]:
+    def _document_map(self) -> str:
+        registry = self.retriever.registry
+        return "\n".join(
+            f"- {meta.title} ({meta.issuer}, {meta.date}, {meta.kind})"
+            for meta in registry.values()
+            if self.retriever.effective_status(meta.file) not in {"superseded", "future"}
+        )
+
+    def _retrieve(
+        self,
+        queries: list[str],
+        trace: PlanTrace | None = None,
+        actor_queries: list[str] | None = None,
+        concern_queries: list[str] | None = None,
+        actors: list[str] | None = None,
+    ) -> list[Chunk]:
         if hasattr(self.retriever, "search_with_trace"):
             rtrace = self.retriever.search_with_trace(queries, k=self.settings.retrieval_k)
             found = rtrace.chunks
@@ -212,7 +266,8 @@ class Planner:
                 trace.stage_timings_ms["rerank_ms"] = rtrace.rerank_ms
         else:
             found = self.retriever.search(queries, k=self.settings.retrieval_k)
-        expanded = self.retriever.expand_with_amendments(found)
+        found = [*found, *self._role_and_recent_passages(queries, actor_queries or [], concern_queries or [], actors or [])]
+        expanded = self.retriever.expand_with_amendments(list({c.id: c for c in found}.values()))
         known = {c.id for c in expanded}
         # Include page 1 header chunks for active circulars that explicitly supersede earlier docs
         seen_docs = list(dict.fromkeys(c.document for c in expanded))
@@ -229,6 +284,36 @@ class Planner:
             if len(extra_headers) >= 2:
                 break
         return [*expanded, *extra_headers]
+
+    def _role_aspect_passages(self, actors: list[str]) -> list[Chunk]:
+        found: list[Chunk] = []
+        for aspect in ROLE_ASPECTS:
+            for actor in actors[:MAX_ROLES]:
+                role = actor[:ROLE_NAME_CHARS]
+                found.extend(self._search_without_rerank(f"{role} {aspect}", ROLE_ASPECT_PASSAGES))
+        unique = list({c.id: c for c in found}.values())
+        return unique[:MAX_ROLE_ASPECT_EXTRA]
+
+    def _search_without_rerank(self, query: str, k: int) -> list[Chunk]:
+        if hasattr(self.retriever, "search_with_trace"):
+            return self.retriever.search_with_trace([query], k=k, use_reranker=False).chunks
+        return self.retriever.search([query], k=k)
+
+    def _role_and_recent_passages(
+        self, queries: list[str], actor_queries: list[str], concern_queries: list[str], actors: list[str]
+    ) -> list[Chunk]:
+        extra: list[Chunk] = []
+        extra.extend(self._role_aspect_passages(actors))
+        for actor_query in actor_queries[:MAX_ACTOR_QUERIES]:
+            extra.extend(self._search_without_rerank(actor_query, ACTOR_PASSAGES))
+        for concern in concern_queries[:MAX_CONCERN_QUERIES]:
+            extra.extend(self._search_without_rerank(concern, CONCERN_PASSAGES))
+        if hasattr(self.retriever, "search_in_documents"):
+            recent_queries = [*queries[:RECENT_QUERIES], *actor_queries[:MAX_ACTOR_QUERIES]]
+            extra.extend(
+                self.retriever.search_in_documents(self.retriever.guidance_documents(), recent_queries, RECENT_PER_DOCUMENT)
+            )
+        return extra
 
     def _ensure_evidence_sufficiency(
         self,
@@ -305,7 +390,17 @@ class Planner:
                 f"{chunk.issuer} {chunk.date} | status: {eff_status}{relation}"
             )
             blocks.append(f"{header}\n{chunk.text[:MAX_PASSAGE_CHARS]}")
-        return "\n\n".join(blocks)
+        notes = self._document_notes(passages)
+        return "\n\n".join([notes, *blocks] if notes else blocks)
+
+    def _document_notes(self, passages: list[Chunk]) -> str:
+        registry = self.retriever.registry
+        lines = []
+        for document in dict.fromkeys(c.document for c in passages):
+            meta = registry.get(document)
+            if meta is not None and meta.notes:
+                lines.append(f"- {document} ({meta.date}, status {self.retriever.effective_status(document)}): {meta.notes}")
+        return "Document register notes (how the documents relate):\n" + "\n".join(lines) if lines else ""
 
     async def _draft(
         self, scenario, decomposition, passages, assignment, budget, models_used, deadline=None
@@ -380,6 +475,114 @@ class Planner:
                 trace.dropped_claims.append({"kind": "not_allowed", "text": item.get("what"), "reason": "no valid citation"})
         return plan, not_allowed
 
+    async def _complete_draft(
+        self, scenario, decomposition, passages, plan, not_allowed, by_id, assignment, budget, models_used, trace, deadline=None
+    ):
+        if not plan and not not_allowed:
+            return plan, not_allowed
+        evidence = self._evidence_block(passages)
+        covered_steps = [p.step for p in plan]
+        covered_prohibitions = [n.what for n in not_allowed]
+        focuses = decomposition.actors[:MAX_COMPLETION_ACTORS] or [""]
+
+        async def one_pass(focus: str):
+            messages = steps.completion_messages(
+                scenario, decomposition, evidence, covered_steps, covered_prohibitions, focus=focus
+            )
+            try:
+                return await self._call_parsed(
+                    "draft", messages, assignment, budget, steps.DRAFT_MAX_TOKENS, models_used, steps.parse_draft, deadline=deadline
+                )
+            except PlannerError as exc:
+                trace.warnings.append(f"completion pass skipped: {exc}")
+                return None
+
+        extras = [e for e in await asyncio.gather(*(one_pass(f) for f in focuses)) if e is not None]
+        cited = {(c.document, c.page, c.quote) for item in [*plan, *not_allowed] for c in item.citations}
+        new_plan, new_na = list(plan), list(not_allowed)
+        for extra in extras:
+            extra_plan, extra_na = self._check_citations(extra, by_id, trace)
+            for item in [*extra_plan, *extra_na]:
+                keys = {(c.document, c.page, c.quote) for c in item.citations}
+                if keys <= cited:
+                    continue
+                cited |= keys
+                (new_plan if isinstance(item, PlanStep) else new_na).append(item)
+        return new_plan, new_na
+
+    async def _check_open_questions(
+        self, scenario, draft, plan, by_id, assignment, budget, models_used, trace, deadline=None
+    ) -> list[PlanStep]:
+        questions = [q for q in draft["open_questions"] if str(q.get("question", "")).strip()][:GUARD_QUESTIONS]
+        if not questions:
+            return plan
+        candidates: dict[str, dict[str, Chunk]] = {}
+        payload = []
+        for index, item in enumerate(questions):
+            question_id = f"q{index}"
+            found = self.retriever.search([str(item["question"])], k=GUARD_PASSAGES)
+            candidates[question_id] = {c.id: c for c in found}
+            payload.append(
+                {
+                    "id": question_id,
+                    "question": str(item["question"]),
+                    "passages": [
+                        {
+                            "passage_id": c.id,
+                            "source": f"{c.document} page {c.page}, {c.issuer} {c.date}, status {self.retriever.effective_status(c.document)}",
+                            "text": c.text[:GUARD_PASSAGE_CHARS],
+                        }
+                        for c in found
+                    ],
+                }
+            )
+        try:
+            result = await self._call(
+                "verify",
+                steps.question_check_messages(scenario, payload),
+                assignment,
+                budget,
+                steps.QUESTION_CHECK_MAX_TOKENS,
+                models_used,
+                deadline=deadline,
+            )
+            checks = steps.parse_question_checks(result.text)
+        except PlannerError as exc:
+            trace.warnings.append(f"open-question check skipped: {exc}")
+            return plan
+
+        kept: list[dict[str, Any]] = []
+        plan = list(plan)
+        cited = {(c.document, c.page, c.quote) for step in plan for c in step.citations}
+        for index, item in enumerate(questions):
+            question_id = f"q{index}"
+            check = checks.get(question_id)
+            if check is None:
+                kept.append(item)
+                continue
+            if not check.relevant and not check.answered:
+                trace.dropped_claims.append({"kind": "open_question", "text": item["question"], "reason": "not about the scenario"})
+                continue
+            if check.answered:
+                citation = self._resolve_citation(
+                    {"passage_id": check.passage_id, "quote": check.quote}, candidates[question_id], trace
+                )
+                if citation is not None:
+                    if (citation.document, citation.page, citation.quote) not in cited:
+                        cited.add((citation.document, citation.page, citation.quote))
+                        plan.append(
+                            PlanStep(
+                                step=check.answer or str(item["question"]),
+                                why=f"The documents answer the open question: {item['question']}",
+                                citations=[citation],
+                            )
+                        )
+                    trace.dropped_claims.append({"kind": "open_question", "text": item["question"], "reason": "answered by the documents"})
+                    continue
+            kept.append(item)
+        draft["open_questions"] = kept
+        return plan
+
     def _context_for(self, citation: Citation) -> str:
         page = self.retriever.page_text(citation.document, citation.page)
         lowered, needle = page.lower(), citation.quote.lower()[:40]
@@ -388,7 +591,7 @@ class Planner:
             return citation.quote
         return page[max(0, at - 450) : at + len(citation.quote) + 450]
 
-    async def _verify(self, plan, not_allowed, by_id, assignment, budget, models_used, trace, deadline=None):
+    async def _verify(self, plan, not_allowed, by_id, assignment, budget, models_used, trace, deadline=None, scenario=""):
         claims = []
         for i, item in enumerate(plan):
             claims.append({"id": f"p{i}", "claim": f"{item.step}. {item.why}", "evidence": [self._context_for(c) for c in item.citations]})
@@ -399,7 +602,7 @@ class Planner:
         try:
             verdicts = await self._call_parsed(
                 "verify",
-                steps.verify_messages(claims),
+                steps.verify_messages(claims, scenario),
                 assignment,
                 budget,
                 steps.VERIFY_MAX_TOKENS,

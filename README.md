@@ -89,14 +89,46 @@ All providers are configured in [config/models.yaml](config/models.yaml); adding
 - **`api: openai`**: OpenAI-compatible Chat Completions (Gemini OpenAI endpoint, Groq, OpenRouter, OpenAI, vLLM/Ollama).
 - **`api: anthropic`**: Anthropic Messages API (`/v1/messages`, supporting both base URLs and `529` overload retries).
 - **Shared `quota_group`s:** Aliases sharing one account key share sliding 60s RPM/TPM limiters (`gemini_free`, `groq_free`, `openrouter_free`) with atomic rollback when per-model queues reject busy calls.
-- **OpenRouter free-only enforcement:** `ModelConfig` rejects any enabled OpenRouter entry (`openrouter.ai` / `OPENROUTER_API_KEY`) whose model ID is not `openrouter/free` or `*:free` at `$0.00` pricing.
+- **Paid models:** any model, including paid OpenRouter ones, loads with just the section 4.1 fields. If a provider answers HTTP 400 for `max_tokens`, `temperature`, `top_p` or `response_format`, the request is retried once per parameter with it renamed (`max_completion_tokens`) or removed, and the choice is remembered per model in memory. Optional `send_temperature` and `token_limit_param` fields can force this up front.
+
+### Add Your Own Model (3 steps, no code change)
+
+1. Put the key in `.env` (the variable name is yours):
+   ```
+   MY_MODEL_KEY=sk-...
+   ```
+2. Add the model to `config/models.yaml` with only the assignment's section 4.1 fields:
+   ```yaml
+   models:
+     - id: my-model                      # your name for it
+       api: openai                       # openai | anthropic
+       base_url: https://api.openai.com/v1
+       api_key_env: MY_MODEL_KEY
+       model: gpt-4.1                    # provider model name
+       price_per_million_tokens: {input: 3.00, output: 15.00}
+       limits: {requests_per_minute: 60, tokens_per_minute: 200000}
+   ```
+   Claude works the same way with `api: anthropic` and `base_url: https://api.anthropic.com`. A model that refuses `temperature` or `max_tokens` is handled automatically: the request is retried once without or with the renamed parameter, and the choice is remembered.
+3. Let the optimizer pick where to use it (it reads the model list, no code changes):
+   ```bash
+   docker compose run --rm planner optimize --eval eval/scenarios.jsonl --min-quality 0.8 --budget-usd 5
+   ```
+   It writes `config/selected.yaml` and `reports/optimize.csv` (both are mounted from the host).
+
+**Run everything through Docker:**
+```bash
+docker compose up --build -d                                           # service on :8000
+docker compose run --rm planner optimize --eval eval/scenarios.jsonl --min-quality 0.8 --budget-usd 5
+docker compose run --rm planner evaluate --eval eval/scenarios.jsonl --out reports/eval_dev
+docker compose run --rm planner pytest -q                              # tests
+```
 
 ### Environment Variables & Guardrails
 
 | Variable | Default | Description |
 |---|---:|---|
-| `TOTAL_BUDGET_USD` | `5.00` | **Hard global cap (`<= $5.00`)** shared across optimize, eval, serve & load tests via SQLite WAL `data/ledger.db` |
-| `MAX_COST_PER_REQUEST_USD` | `0.10` | Per-request ceiling (API callers may only lower it via `max_cost_usd`) |
+| `TOTAL_BUDGET_USD` | `5.00` | Lifetime spend limit of the live service (any positive number), kept in SQLite WAL `data/ledger.db`; `optimize` and `evaluate` use their own per-run ledgers and never consume it |
+| `MAX_COST_PER_REQUEST_USD` | `1.00` | Per-request ceiling (API callers may only lower it via `max_cost_usd`) |
 | `REQUEST_TIMEOUT_S` | `180` | End-to-end request deadline propagated across planner steps |
 | `MAX_RETRIES` | `3` | Bounded exponential-backoff retries for transient `429`/`5xx`/timeout errors |
 | `MAX_QUEUE_WAIT_S` | `10` | Rate-limit slot wait ceiling before spilling traffic to fallback models |
@@ -106,7 +138,7 @@ All providers are configured in [config/models.yaml](config/models.yaml); adding
 | `REFINE_OPEN_QUESTIONS` | `0` | `1` triggers one extra retrieval pass on `open_questions` (`0` default) |
 | `AS_OF_DATE` | `""` | Optional `YYYY-MM-DD` regulatory date snapshot |
 
-Operation sub-budgets enforced in code: optimizer `<= $2.75`, evaluation `<= $1.25`, real load test `<= $0.50`, contingency `$0.50`. Pre-dispatch worst-case reservations (`1.20x` estimated input + `max_output_tokens`) and `402 budget_exceeded` responses prevent any call or burst from overspending.
+Operation budgets: `optimize --budget-usd` and `evaluate --budget-usd` are whatever you pass (positive, finite) and are enforced hard on a separate per-run ledger. Pre-dispatch worst-case reservations (`1.20x` estimated input + `max_output_tokens`) and `402 budget_exceeded` responses prevent any call or burst from overspending.
 
 ---
 
@@ -128,8 +160,8 @@ Errors share one JSON envelope `{"error": {"type": "...", "message": "...", "req
 ## Optimization & Reproducible Evaluation
 
 ```bash
-# 1. Search cheapest passing combination (>= 0.82 dev quality, <= $2.75 cap)
-python -m app.optimize.cli --eval eval/scenarios.jsonl --min-quality 0.82 --budget-usd 2.75
+# 1. Search cheapest passing combination (>= 0.8 quality, search budget set by --budget-usd)
+python -m app.optimize.cli --eval eval/scenarios.jsonl --min-quality 0.8 --budget-usd 5
 
 # 2. Frozen no-cache development evaluation (26 scenarios, validates models/prompt/index hashes)
 python -m app.evaluation.cli --eval eval/scenarios.jsonl --frozen-selection --no-cache --budget-usd 1.25 --out reports/eval_dev
@@ -143,22 +175,11 @@ python -m app.evaluation.cli --eval eval/heldout.jsonl --frozen-selection --no-c
 
 ---
 
-## Measured Results (Free-Tier Keys)
+## Measured Results
 
-- **Selected configuration ([config/selected.yaml](config/selected.yaml)):** `decompose=groq-gpt-oss-120b`, `draft=gemini-flash-lite` (`gemini-3.5-flash-lite`), `verify=gemini-flash-lite`, plus fallbacks across Gemini Flash-Lite (`3.5` / `3.1`) and Groq (`gpt-oss-120b`, `qwen3.8-27b`, `gpt-oss-20b`).
-
-| Benchmark | n | Quality | Accuracy | Halluc. | Cite Recall / Prec | Cost / Ans | p50 / p95 | Report |
-|---|---:|---:|---:|---:|---:|---:|---:|---|
-| Baseline (`eval_before.md`) | 26 | 0.575 | 0.433 | 6.1% | 0.347 / - | $0.00117 | 61.5s / 121.7s | [reports/eval_before.md](reports/eval_before.md) |
-| **Optimizer Winner Dev (cached archive)** | 26 | **0.844** | **0.786** | **0.4%** | **0.680 / 1.000** | $0.00274 | 14.5s / 23.5s | [reports/baseline_2026-12-16/eval_dev.md](reports/baseline_2026-12-16/eval_dev.md) |
-| **Reproduced Dev (`--no-cache`, `hits=0`)** | 26 | **0.835** | **0.818** | **0.4%** | **0.602 / 1.000** | $0.00280 | 78.2s / 131.8s* | [reports/eval_dev.md](reports/eval_dev.md) |
-| **Held-Out Archive (unseen `h01–h08`)** | 8 | **0.884** | **0.854** | **1.7%** | **0.729 / 1.000** | $0.00237 | 17.2s / 28.9s | [reports/baseline_2026-12-16/eval.md](reports/baseline_2026-12-16/eval.md) |
-| **Reproduced Held-Out (`--no-cache`, `hits=0`)** | 8 | **0.873** | **0.860** | **3.6%** | **0.729 / 1.000** | $0.00247 | 76.9s / 127.8s* | [reports/eval.md](reports/eval.md) |
-
-\*Latency p50/p95 in the fresh `--no-cache` runs reflects live Google AI Studio `gemini-flash-lite` HTTP `503 UNAVAILABLE` overload spikes handled via bounded gateway retries/fallbacks (`0` failed scenarios).
-
-- **Retrieval ablation ([reports/retrieval_benchmark.md](reports/retrieval_benchmark.md)):** `original_with_queries` `R@20 = 0.894` (`Doc R@20 = 0.992`, `Amended OK = 1.000`), `reworded_with_queries` `R@20 = 0.854`.
-- **Global SQLite WAL ledger (`data/ledger.db`):** `$1.579058` cumulative theoretical spend (`$3.415195` remaining of `$5.00` cap; `$0.00` real charges billed on free tier).
+<!-- RESULTS:START -->
+Results are generated from reports/ by `python scripts/finalize.py` after `bash scripts/run_proofs.sh`. Not generated yet: n/a (run scripts/run_proofs.sh)
+<!-- RESULTS:END -->
 
 ---
 
@@ -183,4 +204,4 @@ python scripts/load_test.py --provider real --requests 25 --max-spend-usd 0.50 -
 - **Missing API key / `503 upstream_unavailable`:** Set at least one key in `.env` (`GEMINI_API_KEY`, `GROQ_API_KEY`, or `OPENROUTER_API_KEY`) and check `/health`.
 - **Groq `8,000 TPM` free-tier cap:** Long `draft` prompts (~7.5k–11k tokens) exceed Groq's free `8,000 TPM` ceiling and are rejected pre-flight in `LLMGateway`, so Groq is scoped to `[decompose, verify, judge]`.
 - **Upgrading an older local Docker volume:** If migrating from a pre-hardening root-owned volume, run `docker compose down -v` once before `docker compose up` so `planner-state` initializes owned by `appuser`.
-- **`402 budget_exceeded`:** Persistent spend lives in `data/ledger.db` (or container `/srv/state/ledger.db`). Never bypass `TOTAL_BUDGET_USD <= 5.00`; inspect `/v1/usage` to check remaining headroom.
+- **`402 budget_exceeded`:** Persistent spend lives in `data/ledger.db` (or container `/srv/state/ledger.db`). Raise `TOTAL_BUDGET_USD` to allow more spend; inspect `/v1/usage` to check remaining headroom.

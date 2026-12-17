@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import math
 import sys
 from datetime import date
 from pathlib import Path
@@ -9,7 +10,7 @@ from pathlib import Path
 import yaml
 
 from app.bootstrap import build_offline_stack
-from app.config import GLOBAL_HARD_CAP_USD, OPTIMIZER_MAX_BUDGET_USD, PIPELINE_STEPS, get_settings, models_config_hash
+from app.config import DEFAULT_OPTIMIZER_BUDGET_USD, PIPELINE_STEPS, get_settings, models_config_hash
 from app.evaluation.cli import dataset_hash, git_commit_sha
 from app.evaluation.judge import METRIC_VERSION
 from app.evaluation.scenarios import load_scenarios
@@ -29,7 +30,7 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     p = argparse.ArgumentParser(prog="optimize", description="Pick the cheapest model per pipeline step that meets a quality bar.")
     p.add_argument("--eval", type=Path, default=Path("eval/scenarios.jsonl"))
     p.add_argument("--min-quality", type=float, default=0.82)
-    p.add_argument("--budget-usd", type=float, default=OPTIMIZER_MAX_BUDGET_USD)
+    p.add_argument("--budget-usd", type=float, default=DEFAULT_OPTIMIZER_BUDGET_USD)
     p.add_argument("--models", type=Path, default=settings.models_config)
     p.add_argument("--selected-out", type=Path, default=Path("config/selected.yaml"))
     p.add_argument("--report", type=Path, default=Path("reports/optimize.csv"))
@@ -40,10 +41,8 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     p.add_argument("--no-cache", action="store_true", help="disable persistent evaluation LLM cache")
     p.add_argument("--skip-health-check", action="store_true", help="skip low-token provider health check before search")
     args = p.parse_args(argv)
-    if args.budget_usd <= 0 or args.budget_usd > GLOBAL_HARD_CAP_USD:
-        p.error(f"--budget-usd must be > 0 and <= {GLOBAL_HARD_CAP_USD:.2f}")
-    if args.budget_usd > OPTIMIZER_MAX_BUDGET_USD:
-        p.error(f"--budget-usd for optimize must be <= {OPTIMIZER_MAX_BUDGET_USD:.2f}")
+    if not math.isfinite(args.budget_usd) or args.budget_usd <= 0:
+        p.error("--budget-usd must be a positive finite number")
     if args.min_quality <= 0 or args.min_quality > 1.0:
         p.error("--min-quality must be in (0, 1.0]")
     return args
@@ -59,12 +58,7 @@ async def run(args: argparse.Namespace, transport=None) -> int:
     )
     scenarios = load_scenarios(args.eval)
     exploratory = args.min_quality < 0.80
-    ledger = BudgetLedger(
-        settings.total_budget_usd,
-        settings.ledger_path,
-        stage="optimize",
-        stage_budget_usd=args.budget_usd,
-    )
+    ledger = BudgetLedger(args.budget_usd, None, stage="optimize", stage_budget_usd=args.budget_usd)
     try:
         health_report: list[dict] = []
         healthy_models = stack.available

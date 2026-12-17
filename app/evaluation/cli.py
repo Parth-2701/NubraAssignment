@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import hashlib
+import math
 import json
 import subprocess
 import sys
@@ -15,8 +16,7 @@ import yaml
 
 from app.bootstrap import build_offline_stack
 from app.config import (
-    EVAL_MAX_BUDGET_USD,
-    GLOBAL_HARD_CAP_USD,
+    DEFAULT_EVAL_BUDGET_USD,
     PIPELINE_STEPS,
     ModelsFile,
     SelectedFile,
@@ -37,7 +37,7 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     p.add_argument("--eval", type=Path, default=Path("eval/scenarios.jsonl"))
     p.add_argument("--models", type=Path, default=settings.models_config)
     p.add_argument("--selected", type=Path, default=settings.selected_config)
-    p.add_argument("--budget-usd", type=float, default=EVAL_MAX_BUDGET_USD)
+    p.add_argument("--budget-usd", type=float, default=DEFAULT_EVAL_BUDGET_USD)
     p.add_argument("--concurrency", type=int, default=4)
     p.add_argument("--only", nargs="*", default=None, help="scenario ids to run")
     p.add_argument("--out", type=Path, default=Path("reports/eval"))
@@ -49,8 +49,8 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
         help="fail fast if selected.yaml is missing, uses unavailable models, or has stale prompt/models hashes",
     )
     args = p.parse_args(argv)
-    if args.budget_usd <= 0 or args.budget_usd > GLOBAL_HARD_CAP_USD:
-        p.error(f"--budget-usd must be > 0 and <= {GLOBAL_HARD_CAP_USD:.2f}")
+    if not math.isfinite(args.budget_usd) or args.budget_usd <= 0:
+        p.error("--budget-usd must be a positive finite number")
     return args
 
 
@@ -233,12 +233,7 @@ async def run(args: argparse.Namespace, transport=None) -> int:
     scenarios = load_scenarios(args.eval)
     if args.only:
         scenarios = [s for s in scenarios if s.id in set(args.only)]
-    ledger = BudgetLedger(
-        settings.total_budget_usd,
-        settings.ledger_path,
-        stage="evaluate",
-        stage_budget_usd=args.budget_usd,
-    )
+    ledger = BudgetLedger(args.budget_usd, None, stage="evaluate", stage_budget_usd=args.budget_usd)
     try:
         summary = await run_eval(
             stack.planner, stack.judge, scenarios, selected, ledger,

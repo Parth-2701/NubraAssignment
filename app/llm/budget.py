@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from app.config import GLOBAL_HARD_CAP_USD, ModelConfig
+from app.config import DEFAULT_TOTAL_BUDGET_USD, ModelConfig
 from app.errors import BudgetExceededError
 
 NANOS_PER_USD = 1_000_000_000
@@ -109,14 +109,14 @@ class CallRecord:
 class BudgetLedger:
     def __init__(
         self,
-        total_budget_usd: float = GLOBAL_HARD_CAP_USD,
+        total_budget_usd: float = DEFAULT_TOTAL_BUDGET_USD,
         path: Path | None = None,
         *,
         stage: str = "serve",
         stage_budget_usd: float | None = None,
         run_id: str | None = None,
     ):
-        self.total_budget_usd = min(float(total_budget_usd), GLOBAL_HARD_CAP_USD)
+        self.total_budget_usd = float(total_budget_usd)
         self.stage = stage
         self.stage_budget_usd = min(float(stage_budget_usd), self.total_budget_usd) if stage_budget_usd is not None else None
         self.run_id = run_id or uuid.uuid4().hex[:12]
@@ -479,7 +479,6 @@ class BudgetLedger:
         reserved_u = to_usd(reserved_n)
         return {
             "total_budget_usd": self.total_budget_usd,
-            "global_hard_cap_usd": GLOBAL_HARD_CAP_USD,
             "spent_usd": spent_u,
             "reserved_usd": reserved_u,
             "remaining_usd": max(0.0, self.total_budget_usd - spent_u - reserved_u),

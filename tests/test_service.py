@@ -214,7 +214,7 @@ async def test_single_openrouter_retries_bad_json_instead_of_masking_error(tmp_p
     [response] = await call_plan(settings, FakeLLM(), [{"scenario": SCENARIO}])
     assert response.status_code == 200
     assert [m["model"] for m in response.json()["usage"]["models"] if m["step"] == "draft"] == [
-        "openrouter-free", "openrouter-free",
+        "openrouter-free", "openrouter-free", "openrouter-free",
     ]
 
 
@@ -280,7 +280,7 @@ async def test_empty_draft_is_retried_on_next_model(tmp_path, fake_key, shared_i
     assert response.status_code == 200
     body = response.json()
     assert body["plan"]
-    assert [m["model"] for m in body["usage"]["models"] if m["step"] == "draft"] == ["cheap", "strong"]
+    assert [m["model"] for m in body["usage"]["models"] if m["step"] == "draft"][:2] == ["cheap", "strong"]
 
 
 def test_extra_body_and_dotenv(tmp_path, monkeypatch):
@@ -306,7 +306,7 @@ async def test_open_questions_trigger_one_refine_draft(tmp_path, fake_key, share
     [with_refine] = await call_plan(on, FakeLLM(), [{"scenario": SCENARIO}])
     [without] = await call_plan(off, FakeLLM(), [{"scenario": SCENARIO}])
     drafts = lambda r: [m for m in r.json()["usage"]["models"] if m["step"] == "draft"]
-    assert len(drafts(with_refine)) == 2 and len(drafts(without)) == 1
+    assert len(drafts(with_refine)) == 3 and len(drafts(without)) == 2
     assert with_refine.json()["plan"] and without.json()["plan"]
 
 

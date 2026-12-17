@@ -19,44 +19,6 @@ from tests.test_optimize import MODELS, write_inputs
 from tests.test_service import make_settings
 
 
-def test_openrouter_rejects_paid_model_configs():
-    with pytest.raises(ValidationError, match="openrouter/free"):
-        ModelConfig(
-            id="or-paid",
-            enabled=True,
-            api="openai",
-            base_url="https://openrouter.ai/api/v1",
-            api_key_env="OPENROUTER_API_KEY",
-            model="openai/gpt-4o",
-            price_per_million_tokens={"input": 2.5, "output": 10.0},
-            limits={"requests_per_minute": 10, "tokens_per_minute": 10000},
-        )
-
-    with pytest.raises(ValidationError, match="\\$0\\.00 pricing"):
-        ModelConfig(
-            id="or-bad-price",
-            enabled=True,
-            api="openai",
-            base_url="https://openrouter.ai/api/v1",
-            api_key_env="OPENROUTER_API_KEY",
-            model="meta/llama:free",
-            price_per_million_tokens={"input": 0.1, "output": 0.1},
-            limits={"requests_per_minute": 10, "tokens_per_minute": 10000},
-        )
-
-    free_cfg = ModelConfig(
-        id="or-free",
-        enabled=True,
-        api="openai",
-        base_url="https://openrouter.ai/api/v1",
-        api_key_env="OPENROUTER_API_KEY",
-        model="openrouter/free",
-        price_per_million_tokens={"input": 0.0, "output": 0.0},
-        limits={"requests_per_minute": 10, "tokens_per_minute": 10000},
-    )
-    assert free_cfg.model == "openrouter/free"
-
-
 async def test_optimizer_never_overwrites_selected_on_fail_or_exploratory(tmp_path, monkeypatch, shared_index):
     monkeypatch.setenv("FAKE_KEY", "k")
     monkeypatch.setenv("INDEX_PATH", str(shared_index))

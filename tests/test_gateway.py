@@ -131,8 +131,8 @@ async def test_timeout_falls_back_to_second_model(make_model, make_settings, api
     await gateway.aclose()
 
     assert result.model_id == "fast"
-    assert result.attempts == 3
-    assert gateway.stats()["slow"]["failures"] == 2
+    assert result.attempts == 2
+    assert gateway.stats()["slow"]["failures"] == 1
     assert [c.model_id for c in budget.calls] == ["fast"]
 
 

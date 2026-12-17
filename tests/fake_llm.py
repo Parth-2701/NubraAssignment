@@ -19,6 +19,7 @@ class FakeLLM:
     fail_rate: float = 0.0
     fail_status: int = 500
     fail_models: set[str] = field(default_factory=set)
+    hang_models: set[str] = field(default_factory=set)
     model_faults: dict[str, list[int | Exception | str]] = field(default_factory=dict)
     omit_usage_models: set[str] = field(default_factory=set)
     custom_handler: Callable[[httpx.Request, dict], httpx.Response | None] | None = None
@@ -42,6 +43,8 @@ class FakeLLM:
         self.in_flight += 1
         self.max_in_flight = max(self.max_in_flight, self.in_flight)
         try:
+            if model in self.hang_models:
+                await asyncio.Event().wait()
             if self.latency_s:
                 await asyncio.sleep(self.latency_s)
             if self.custom_handler is not None:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import math
 import asyncio
 import json
 import sys
@@ -17,7 +18,7 @@ if str(ROOT) not in sys.path:
 import httpx
 from compliance_planner_client import AsyncPlannerClient, PlannerError
 
-from app.config import REAL_LOAD_MAX_BUDGET_USD, get_settings
+from app.config import get_settings
 from app.main import build_container, create_app
 
 DEFAULT_SCENARIO = (
@@ -34,15 +35,15 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--max-cost-usd",
         type=float,
         default=0.05,
-        help=f"Per-request cost ceiling in USD (<= {REAL_LOAD_MAX_BUDGET_USD:.2f})",
+        help="Per-request cost ceiling in USD",
     )
     p.add_argument("--scenario", default=DEFAULT_SCENARIO, help="Compliance scenario text")
     p.add_argument("--timeout", type=float, default=180.0, help="Client timeout in seconds")
     args = p.parse_args(argv)
     if args.requests < 1 or args.requests > 5:
         p.error("--requests must be between 1 and 5 for smoke verification")
-    if args.max_cost_usd <= 0 or args.max_cost_usd > REAL_LOAD_MAX_BUDGET_USD:
-        p.error(f"--max-cost-usd must be within (0, {REAL_LOAD_MAX_BUDGET_USD:.2f}]")
+    if not math.isfinite(args.max_cost_usd) or args.max_cost_usd <= 0:
+        p.error("--max-cost-usd must be a positive finite number")
     return args
 
 

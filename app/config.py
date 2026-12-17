@@ -20,11 +20,11 @@ PIPELINE_STEPS: tuple[str, ...] = ("decompose", "draft", "verify")
 DEFAULT_EMBEDDING_MODEL = "BAAI/bge-base-en-v1.5"
 DEFAULT_RERANKER_MODEL = "Xenova/ms-marco-MiniLM-L-6-v2"
 
-GLOBAL_HARD_CAP_USD = 5.00
-OPTIMIZER_MAX_BUDGET_USD = 2.75
-EVAL_MAX_BUDGET_USD = 1.25
-REAL_LOAD_MAX_BUDGET_USD = 0.50
-CONTINGENCY_BUDGET_USD = 0.50
+DEFAULT_TOTAL_BUDGET_USD = 5.00
+DEFAULT_MAX_COST_PER_REQUEST_USD = 1.00
+DEFAULT_OPTIMIZER_BUDGET_USD = 5.00
+DEFAULT_EVAL_BUDGET_USD = 1.25
+DEFAULT_LOAD_TEST_BUDGET_USD = 0.50
 
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1", "0.0.0.0", "host.docker.internal"}
 MODEL_ROLES = ("decompose", "analyze", "draft", "verify", "judge")
@@ -64,6 +64,8 @@ class ModelConfig(BaseModel):
     roles: list[RoleName] = Field(default_factory=lambda: ["decompose", "draft", "verify", "judge"])
     quota_group: str | None = None
     local: bool | None = None
+    send_temperature: bool | None = None
+    token_limit_param: str | None = None
     extra_headers: dict[str, str] = Field(default_factory=dict)
     extra_body: dict[str, Any] = Field(default_factory=dict)
 
@@ -85,14 +87,6 @@ class ModelConfig(BaseModel):
             raise ValueError(f"model '{self.id}' must specify api_key_env for non-local endpoint")
         if self.local is False and is_local:
             raise ValueError(f"model '{self.id}' sets local=false on a localhost URL")
-        host = (urlparse(self.base_url).hostname or "").lower()
-        is_openrouter = host == "openrouter.ai" or host.endswith(".openrouter.ai") or self.api_key_env == "OPENROUTER_API_KEY"
-        if is_openrouter and self.enabled:
-            is_free_id = self.model == "openrouter/free" or self.model.endswith(":free")
-            if not is_free_id or self.price_per_million_tokens.input > 0 or self.price_per_million_tokens.output > 0:
-                raise ValueError(
-                    f"OpenRouter model '{self.id}' ({self.model}) must use ':free' or 'openrouter/free' with $0.00 pricing"
-                )
         return self
 
     def is_local(self) -> bool:
@@ -198,8 +192,8 @@ class Settings(BaseModel):
     index_path: Path
     ledger_path: Path
     idempotency_db_path: Path = ROOT / "data" / "idempotency.db"
-    total_budget_usd: float = GLOBAL_HARD_CAP_USD
-    max_cost_per_request_usd: float = 0.10
+    total_budget_usd: float = DEFAULT_TOTAL_BUDGET_USD
+    max_cost_per_request_usd: float = DEFAULT_MAX_COST_PER_REQUEST_USD
     request_timeout_s: float = 180.0
     max_retries: int = 3
     max_queue_wait_s: float = 10.0
@@ -216,14 +210,10 @@ class Settings(BaseModel):
     @classmethod
     def from_env(cls) -> "Settings":
         e = os.environ.get
-        total_budget = float(e("TOTAL_BUDGET_USD", f"{GLOBAL_HARD_CAP_USD:.2f}"))
+        total_budget = float(e("TOTAL_BUDGET_USD", f"{DEFAULT_TOTAL_BUDGET_USD:.2f}"))
         if not math.isfinite(total_budget) or total_budget <= 0:
             raise ValueError(f"TOTAL_BUDGET_USD must be positive and finite, got {total_budget}")
-        if total_budget > GLOBAL_HARD_CAP_USD:
-            raise ValueError(
-                f"TOTAL_BUDGET_USD ({total_budget:.2f}) exceeds GLOBAL_HARD_CAP_USD ({GLOBAL_HARD_CAP_USD:.2f})"
-            )
-        max_req = float(e("MAX_COST_PER_REQUEST_USD", "0.10"))
+        max_req = float(e("MAX_COST_PER_REQUEST_USD", f"{DEFAULT_MAX_COST_PER_REQUEST_USD:.2f}"))
         if not math.isfinite(max_req) or max_req <= 0:
             raise ValueError(f"MAX_COST_PER_REQUEST_USD must be positive and finite, got {max_req}")
         return cls(

@@ -26,6 +26,8 @@ from app.llm.types import LLMResult, Message, ModelResponse
 
 log = logging.getLogger("compliance_planner.gateway")
 RATE_LIMIT_PAUSE_S = 10.0
+STEP_DEADLINE_SHARE = {"decompose": 0.15, "draft": 0.6, "verify": 0.25}
+MIN_CALL_TIMEOUT_S = 10.0
 NON_TRANSIENT_CATEGORIES = {"auth_error", "model_not_found", "provider_quota", "bad_request", "context_too_large"}
 
 
@@ -64,6 +66,10 @@ class CircuitBreaker:
         if self.consecutive_failures >= self.threshold:
             self.opened_at = self.clock()
 
+    def trip(self) -> None:
+        self.consecutive_failures = max(self.consecutive_failures + 1, self.threshold)
+        self.opened_at = self.clock()
+
 
 @dataclass
 class Attempt:
@@ -88,6 +94,8 @@ class ChainCall:
     temperature: float
     estimated_input: int
     deadline: float | None = None
+    window_end: float | None = None
+    models_left: int = 1
     counter: AttemptCounter = field(default_factory=AttemptCounter)
     failed_models: list[str] = field(default_factory=list)
     busy: list[str] = field(default_factory=list)
@@ -219,8 +227,11 @@ class LLMGateway:
             step, messages, budget, max_output_tokens, json_mode, temperature,
             estimate_input_tokens(messages), deadline=deadline,
         )
+        if deadline is not None:
+            share = STEP_DEADLINE_SHARE.get(step, 1.0)
+            call.window_end = self.clock() + max(0.0, deadline - self.clock()) * share
         seen_endpoints: set[str] = set()
-        for model_id in chain:
+        for index, model_id in enumerate(chain):
             if deadline is not None and self.clock() >= deadline:
                 raise UpstreamTimeoutError(f"request deadline exceeded before step '{step}'")
             model = self.models.get(model_id)
@@ -229,9 +240,11 @@ class LLMGateway:
                 if endpoint_key in seen_endpoints:
                     continue
                 seen_endpoints.add(endpoint_key)
+            call.models_left = max(1, sum(self._is_runnable(call.step, m) for m in chain[index:]))
             result = await self._try_model(call, model_id, self.settings.max_queue_wait_s)
             if result is not None:
                 return result
+        call.models_left = 1
         for model_id in list(call.busy):
             if deadline is not None and self.clock() >= deadline:
                 raise UpstreamTimeoutError(f"request deadline exceeded waiting for rate limit on step '{step}'")
@@ -253,6 +266,19 @@ class LLMGateway:
                 error_type="rate_limited",
             )
         raise AllModelsFailedError(f"all models failed for step '{step}': " + "; ".join(call.problems))
+
+    def _is_runnable(self, step: str, model_id: str) -> bool:
+        model = self.models.get(model_id)
+        if model is None or not self.is_available(model) or self.breakers[model_id].is_open():
+            return False
+        return step not in MODEL_ROLES or model.supports_role(step)
+
+    def _call_timeout_s(self, call: ChainCall, model: ModelConfig) -> float:
+        if call.deadline is None or call.window_end is None:
+            return model.timeout_s
+        window_left = max(0.0, call.window_end - self.clock())
+        share = max(MIN_CALL_TIMEOUT_S, window_left / call.models_left)
+        return min(model.timeout_s, share, max(0.01, call.deadline - self.clock()))
 
     def _remaining_deadline_s(self, call: ChainCall) -> float | None:
         if call.deadline is None:
@@ -315,7 +341,7 @@ class LLMGateway:
             attempt = await self._call_with_retries(
                 model, call.step, messages, est_input, output_tokens,
                 call.temperature, call.json_mode, call.budget, call.counter,
-                effective_wait, call.deadline,
+                effective_wait, self._call_timeout_s(call, model),
             )
         except BudgetExceededError as exc:
             call.budget_error = exc
@@ -383,7 +409,7 @@ class LLMGateway:
         budget: RequestBudget,
         counter: AttemptCounter,
         max_queue_wait_s: float,
-        deadline: float | None,
+        call_budget_s: float,
     ) -> Attempt:
         provider = self.providers[model.id]
         limiter = self.limiters[model.id]
@@ -393,6 +419,7 @@ class LLMGateway:
         compacted_once = False
         cur_messages = messages
         cur_est_input = estimated_input
+        model_deadline: float | None = None
 
         while True:
             worst_case = estimate_worst_case_cost_usd(model, cur_est_input, output_tokens)
@@ -415,14 +442,13 @@ class LLMGateway:
                 await budget.release(reservation, error_type=type(exc).__name__)
                 raise
 
+            if model_deadline is None:
+                model_deadline = self.clock() + call_budget_s
             attempts += 1
             counter.count += 1
             stats.calls += 1
             started = time.perf_counter()
-            call_timeout = model.timeout_s
-            if deadline is not None:
-                rem = max(0.01, deadline - self.clock())
-                call_timeout = min(call_timeout, rem)
+            call_timeout = min(model.timeout_s, max(0.01, model_deadline - self.clock()))
 
             try:
                 reply = await asyncio.wait_for(
@@ -524,18 +550,22 @@ class LLMGateway:
                     continue
                 raise error
 
+            if error.category == "timeout":
+                breaker.trip()
+                raise error
+
             breaker.record_failure()
             if error.status == 429:
                 limiter.pause(error.retry_after_s or RATE_LIMIT_PAUSE_S)
 
             delay = self._backoff_delay(attempts, error.retry_after_s)
-            rem_deadline = None if deadline is None else max(0.0, deadline - self.clock())
+            rem_deadline = max(0.0, model_deadline - self.clock())
             give_up = (
                 not error.retryable
                 or attempts > self.settings.max_retries
                 or breaker.is_open()
                 or delay > model.timeout_s
-                or (rem_deadline is not None and delay >= rem_deadline)
+                or delay >= rem_deadline
             )
             if give_up:
                 raise error
