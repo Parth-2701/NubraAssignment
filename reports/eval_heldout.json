@@ -1,0 +1,1683 @@
+{
+  "metadata": {
+    "timestamp_utc": "2026-12-17T08:03:55.245757+00:00",
+    "git_commit": "unknown",
+    "eval_path": "eval/heldout.jsonl",
+    "dataset_hash": "07bde55bce2774ca",
+    "metric_version": "v1",
+    "scorer": "llm_judge",
+    "prompt_hash": "9eab10e3d6c95f86",
+    "judge_prompt_hash": "99751cb71f4f812a",
+    "models_hash": "1eab7a6ad18a8ed2",
+    "index_hash": "da824a13c81f2a09",
+    "as_of_date": "latest",
+    "cache_enabled": false,
+    "cache_hits": 0,
+    "cache_misses": 45,
+    "cache_saved_usd": 0.0,
+    "frozen_selection": false,
+    "judge_model": "gemini-31-flash-lite"
+  },
+  "summary": {
+    "n": 8,
+    "failed": 0,
+    "quality": 0.7323,
+    "accuracy": 0.7083,
+    "hallucination_rate": 0.0,
+    "citation_recall": 0.4792,
+    "cost_per_answer_usd": 0.008708,
+    "p50_latency_ms": 19309,
+    "p95_latency_ms": 41589,
+    "judge_cost_usd": 0.005035,
+    "citation_precision": 0.875,
+    "metric_version": "v1",
+    "scorer": "llm_judge",
+    "by_category": {
+      "amended": {
+        "n": 2,
+        "failed": 0,
+        "quality": 0.8666,
+        "accuracy": 0.8333,
+        "hallucination_rate": 0.0,
+        "citation_recall": 0.6667,
+        "citation_precision": 1.0
+      },
+      "not_allowed": {
+        "n": 2,
+        "failed": 0,
+        "quality": 0.425,
+        "accuracy": 0.5,
+        "hallucination_rate": 0.0,
+        "citation_recall": 0.0,
+        "citation_precision": 0.5
+      },
+      "plan": {
+        "n": 2,
+        "failed": 0,
+        "quality": 0.9625,
+        "accuracy": 1.0,
+        "hallucination_rate": 0.0,
+        "citation_recall": 0.75,
+        "citation_precision": 1.0
+      },
+      "unsettled": {
+        "n": 2,
+        "failed": 0,
+        "quality": 0.675,
+        "accuracy": 0.5,
+        "hallucination_rate": 0.0,
+        "citation_recall": 0.5,
+        "citation_precision": 1.0
+      }
+    },
+    "gate_passed": false,
+    "gate_reasons": [
+      "quality 0.7323 < 0.80"
+    ]
+  },
+  "assignment": {
+    "decompose": "groq-gpt-oss-120b",
+    "draft": "gemini-flash-lite",
+    "verify": "gemini-flash-lite"
+  },
+  "results": [
+    {
+      "id": "h01",
+      "category": "plan",
+      "ok": true,
+      "error": "",
+      "key_point_coverage": 1.0,
+      "expectation_score": 1.0,
+      "citation_recall": 1.0,
+      "citation_precision": 1.0,
+      "amended_ok": null,
+      "claims": 32,
+      "unsupported_claims": 0,
+      "quality": 1.0,
+      "cost_usd": 0.01569305,
+      "latency_ms": 38335,
+      "dropped_by_pipeline": 13,
+      "scorer": "llm_judge",
+      "semantic_verification_status": "verified",
+      "response": {
+        "plan": [
+          {
+            "step": "Research Analyst must obtain and maintain a certificate of registration from the Board under the RA Regulations before acting as a research analyst.",
+            "why": "Regulation 3(1) of the RA Regulations requires a certificate of registration to act as a research analyst.",
+            "citations": [
+              {
+                "document": "14_SEBI_RA-Regulations_as-of-2026-10-10.pdf",
+                "page": 7,
+                "quote": "no person shall act as a research analyst or research entity or hold itself out as a research analyst unless he has obtained a certificate of registration from the Board"
+              }
+            ]
+          },
+          {
+            "step": "Research Analyst must submit the application for registration through the Research Analyst Administration and Supervisory Body (RAASB) website.",
+            "why": "FAQ 13 of the RA Master Circular specifies the procedure and link for submitting applications via RAASB.",
+            "citations": [
+              {
+                "document": "15_SEBI_2026-02-06_RA-Master-Circular.pdf",
+                "page": 89,
+                "quote": "Application is required to be made in Form A as specified in the RA Regulations with necessary supporting documents to the Research Analyst Administration and Supervisory Body (RAASB)."
+              }
+            ]
+          },
+          {
+            "step": "Research Analyst must ensure that any recommendation of a model portfolio is issued through a research report that covers all constituent securities and includes a factsheet setting out basic information.",
+            "why": "Annexure-A paragraph 2(i) of the RA Master Circular mandates that a model portfolio must be issued via a research report containing all constituent securities and a factsheet.",
+            "citations": [
+              {
+                "document": "15_SEBI_2026-02-06_RA-Master-Circular.pdf",
+                "page": 55,
+                "quote": "Model portfolio shall be issued through a research report with all constituent securities being recommended to be covered in the research report and rebalancing to be done at such intervals as the RA deems appropriate."
+              }
+            ]
+          },
+          {
+            "step": "Research Analyst must ensure that the opinion on any individual constituent security forming part of the model portfolio is not contrary to its opinion on each such security individually.",
+            "why": "Annexure-A paragraph 2(i) of the RA Master Circular prohibits contradictory opinions on constituent securities.",
+            "citations": [
+              {
+                "document": "15_SEBI_2026-02-06_RA-Master-Circular.pdf",
+                "page": 55,
+                "quote": "The opinion of the RA on any constituent securities forming part of the model portfolio shall not be contrary to its opinion on each of such securities individually."
+              }
+            ]
+          },
+          {
+            "step": "Research Analyst must include in the model portfolio report disclosures, rationale, methodology, launch date, update date, and type of model portfolio.",
+            "why": "Annexure-A paragraph 2(i) of the RA Master Circular mandates these specific contents in every model portfolio report.",
+            "citations": [
+              {
+                "document": "15_SEBI_2026-02-06_RA-Master-Circular.pdf",
+                "page": 55,
+                "quote": "model portfolio report must contain disclosures, rationale, methodology, launch date, update date and type of model portfolio contained therein."
+              }
+            ]
+          },
+          {
+            "step": "Research Analyst must name the model portfolio in a manner that is true to label, clearly stating the type of portfolio along with a one-line description of the theme or investment objective.",
+            "why": "Annexure-A paragraph 2(iii) of the RA Master Circular requires labeling for ease of understanding.",
+            "citations": [
+              {
+                "document": "15_SEBI_2026-02-06_RA-Master-Circular.pdf",
+                "page": 55,
+                "quote": "Model portfolio should be \u2018true to label\u2019 and should be named in a manner which clearly states the type of portfolio being created along with a one-line description of the theme or investment objective"
+              }
+            ]
+          },
+          {
+            "step": "Research Analyst must specify the investment horizon in the model portfolio report.",
+            "why": "Annexure-A paragraph 2(iv) of the RA Master Circular mandates specifying the investment horizon.",
+            "citations": [
+              {
+                "document": "15_SEBI_2026-02-06_RA-Master-Circular.pdf",
+                "page": 55,
+                "quote": "Model portfolio report should specify the investment horizon of the model portfolio so that the investor can match that to their investment period."
+              }
+            ]
+          },
+          {
+            "step": "Research Analyst must predefine the frequency and intervals at which the model portfolio will be reviewed and updated.",
+            "why": "Annexure-A paragraph 2(v) of the RA Master Circular requires predefined review and update intervals.",
+            "citations": [
+              {
+                "document": "15_SEBI_2026-02-06_RA-Master-Circular.pdf",
+                "page": 55,
+                "quote": "Whether the model portfolio would be updated and at what intervals must be predefined in the report."
+              }
+            ]
+          },
+          {
+            "step": "Research Analyst must communicate any rebalancing of constituent securities in the model portfolio to clients along with the underlying rationale.",
+            "why": "Annexure-A paragraph 2(v) of the RA Master Circular requires communicating rebalancing and rationale.",
+            "citations": [
+              {
+                "document": "15_SEBI_2026-02-06_RA-Master-Circular.pdf",
+                "page": 56,
+                "quote": "rebalancing, if any, of the constituent securities in the model portfolio shall be done within the overall framework of the model portfolio and shall be communicated to the clients along with the underlying rationale."
+              }
+            ]
+          },
+          {
+            "step": "Research Analyst must clearly mention model portfolio risks in the model portfolio report.",
+            "why": "Annexure-A paragraph 2(vi) of the RA Master Circular mandates clear risk disclosures in model portfolio reports.",
+            "citations": [
+              {
+                "document": "15_SEBI_2026-02-06_RA-Master-Circular.pdf",
+                "page": 56,
+                "quote": "Model portfolio risk should be clearly mentioned in model portfolio report."
+              }
+            ]
+          },
+          {
+            "step": "Research Analyst must benchmark each model portfolio with an appropriate and relevant index, ensuring the benchmark index is clearly defined and used consistently in every report.",
+            "why": "Annexure-A paragraph 2(vii) of the RA Master Circular requires consistent benchmarking against appropriate indices.",
+            "citations": [
+              {
+                "document": "15_SEBI_2026-02-06_RA-Master-Circular.pdf",
+                "page": 56,
+                "quote": "Every model portfolio report shall contain disclosure on the benchmark index which should be clearly defined and should be used consistently."
+              }
+            ]
+          },
+          {
+            "step": "Research Analyst must disclose performance for each model portfolio that has been duly validated by an agency or body specified by SEBI over different time periods.",
+            "why": "Annexure-A paragraph 2(vii) of the RA Master Circular mandates disclosing SEBI-validated performance.",
+            "citations": [
+              {
+                "document": "15_SEBI_2026-02-06_RA-Master-Circular.pdf",
+                "page": 56,
+                "quote": "Each model portfolio shall disclose performance duly validated by agency/body as specified by SEBI over different time periods, and should be benchmarked with appropriate and relevant index."
+              }
+            ]
+          },
+          {
+            "step": "Research Analyst must disclose to the client the extent of use of Artificial Intelligence tools in providing research services.",
+            "why": "Regulation 19(vii) of the RA Regulations and paragraph 1.7 of the RA Master Circular mandate disclosing the extent of AI use.",
+            "citations": [
+              {
+                "document": "14_SEBI_RA-Regulations_as-of-2026-10-10.pdf",
+                "page": 18,
+                "quote": "A research analyst or research entity shall disclose to the client the extent of use of Artificial Intelligence tools in providing research services."
+              }
+            ]
+          },
+          {
+            "step": "Research Analyst must provide the AI disclosure to clients at the time of disclosing the terms and conditions of the research services and make additional disclosures whenever required.",
+            "why": "Paragraph 1.7(b) of the RA Master Circular specifies the timing of the AI disclosure.",
+            "citations": [
+              {
+                "document": "15_SEBI_2026-02-06_RA-Master-Circular.pdf",
+                "page": 12,
+                "quote": "A research analyst or research entity shall provide the disclosure of the extent of use of artificial intelligence tools by them in providing research services to their clients at the time of disclosing the terms and conditions of the research services to the client and make such additional disclosure whenever required."
+              }
+            ]
+          },
+          {
+            "step": "Research Analyst must be solely responsible for the security, confidentiality, and integrity of client data, use of any other information or data, and research services based on AI tool outputs, irrespective of the scale and scenario of adoption.",
+            "why": "Regulation 24(7) of the RA Regulations and paragraph 1.7 of the RA Master Circular establish sole responsibility for AI tool usage and data integrity.",
+            "citations": [
+              {
+                "document": "14_SEBI_RA-Regulations_as-of-2026-10-10.pdf",
+                "page": 20,
+                "quote": "A research analyst or research entity who uses Artificial Intelligence tools, irrespective of the scale and scenario of adoption of such tools, for servicing its clients shall be solely responsible for the security, confidentiality and integrity of the client data,"
+              }
+            ]
+          },
+          {
+            "step": "Research Analyst must disclose terms and conditions, rights and obligations to clients and ensure no research service is rendered and no fee is charged until consent is received from the client.",
+            "why": "Annexure-B of the RA Master Circular requires client consent on terms and conditions before rendering services or charging fees.",
+            "citations": [
+              {
+                "document": "15_SEBI_2026-02-06_RA-Master-Circular.pdf",
+                "page": 56,
+                "quote": "RAs shall disclose to the client the terms and conditions of the research services offered including rights and obligations. RAs shall ensure that neither any research service is rendered nor any fee is charged until consent is received from the client on the terms and conditions."
+              }
+            ]
+          },
+          {
+            "step": "Research Analyst must maintain records of research reports and underlying data and analysis corroborating the research services provided.",
+            "why": "Paragraph 1.8 of the RA Master Circular and Regulation 20(4) of the RA Regulations require maintaining records of research reports and supporting data.",
+            "citations": [
+              {
+                "document": "15_SEBI_2026-02-06_RA-Master-Circular.pdf",
+                "page": 12,
+                "quote": "RA or research entity shall maintain record of such research report."
+              }
+            ]
+          },
+          {
+            "step": "Research Analyst must maintain records of interactions with all clients, including prospective clients prior to onboarding, where any conversation related to research services has taken place.",
+            "why": "RA Master Circular page 68 specifies maintaining interaction records with all clients and prospective clients.",
+            "citations": [
+              {
+                "document": "15_SEBI_2026-02-06_RA-Master-Circular.pdf",
+                "page": 68,
+                "quote": "To maintain records of interactions, with all clients including prospective clients (prior to onboarding), where any conversation related to the research services has taken place."
+              }
+            ]
+          },
+          {
+            "step": "Research Analyst must preserve all records either in physical or electronic form for a minimum period of five years, and digitally sign electronic records if required to be duly signed.",
+            "why": "Regulation 25(2) of the RA Regulations mandates preserving records for at least five years with digital signatures where applicable.",
+            "citations": [
+              {
+                "document": "14_SEBI_RA-Regulations_as-of-2026-10-10.pdf",
+                "page": 21,
+                "quote": "All records shall be maintained either in physical or electronic form and preserved for a minimum period of five years: Provided that where records are required to be duly signed and are maintained in electronic form, such records shall be digitally signed."
+              }
+            ]
+          },
+          {
+            "step": "Research Analyst must conduct an annual compliance audit in respect of compliance with RA Regulations and circulars from a member of ICAI, ICSI, or the Institute of Cost Accountants of India.",
+            "why": "Regulation 25(3) of the RA Regulations (as amended up to 10 Oct 2026, superseding earlier versions) requires an annual audit by specified institute members.",
+            "citations": [
+              {
+                "document": "14_SEBI_RA-Regulations_as-of-2026-10-10.pdf",
+                "page": 21,
+                "quote": "Research analyst or research entity shall conduct annual"
+              }
+            ]
+          },
+          {
+            "step": "Research Analyst must ensure that the annual compliance audit covers compliance with obligations set out under the model portfolio guidelines.",
+            "why": "Regulation 25(3) audit requirements under RA Master Circular Annexure-A cover model portfolio guidelines.",
+            "citations": [
+              {
+                "document": "15_SEBI_2026-02-06_RA-Master-Circular.pdf",
+                "page": 16,
+                "quote": "Compliance with audit requirement under regulation 25(3) of the RA Regulations shall also cover compliance with obligations set out under the model portfolio guidelines."
+              }
+            ]
+          },
+          {
+            "step": "Research Analyst must complete the annual compliance audit within six months from the end of each financial year and submit the compliance audit report to RAASB/SEBI within one month from the date of the audit report but not later than October 31st of each year.",
+            "why": "Paragraph 31 of the RA Master Circular specifies the timeline for completing and submitting the annual compliance audit report.",
+            "citations": [
+              {
+                "document": "15_SEBI_2026-02-06_RA-Master-Circular.pdf",
+                "page": 53,
+                "quote": "of each year for the previous financial year."
+              }
+            ]
+          },
+          {
+            "step": "Research Analyst must publish the status of the compliance audit report and any adverse findings along with action taken on its website, and provide the compliance audit report to its clients.",
+            "why": "Paragraph 31 of the RA Master Circular requires publishing audit status and adverse findings on the website and providing the report to clients.",
+            "citations": [
+              {
+                "document": "15_SEBI_2026-02-06_RA-Master-Circular.pdf",
+                "page": 19,
+                "quote": "RA/research entity shall publish the status of the compliance audit report on its website and shall also publish the adverse findings of audit, if any, along with the action taken thereof on its website. RA/research entity shall provide the compliance audit report to its clients."
+              }
+            ]
+          },
+          {
+            "step": "Research Analyst must submit half-yearly periodic reports to RAASB within 30 days from the end of the respective half-yearly periods ending September 30 and March 31.",
+            "why": "Paragraph 29 of the RA Master Circular requires half-yearly periodic reporting to RAASB within 30 days.",
+            "citations": [
+              {
+                "document": "15_SEBI_2026-02-06_RA-Master-Circular.pdf",
+                "page": 53,
+                "quote": "Research analysts and proxy advisers are required to submit the periodic report in the specified format."
+              }
+            ]
+          },
+          {
+            "step": "Research Analyst must ensure that all recommendations in research reports are corroborated by relevant data and analysis forming the basis for such research service.",
+            "why": "Regulation 20(4) of the RA Regulations requires that research recommendations are corroborated by relevant data and analysis.",
+            "citations": [
+              {
+                "document": "14_SEBI_RA-Regulations_as-of-2026-10-10.pdf",
+                "page": 18,
+                "quote": "Research analyst or research entity shall ensure that the recommendations in the research report are corroborated"
+              }
+            ]
+          },
+          {
+            "step": "Research Analyst must maintain a functional website containing details specified by the Board.",
+            "why": "Regulation 19A of the RA Regulations mandates maintaining a functional website.",
+            "citations": [
+              {
+                "document": "14_SEBI_RA-Regulations_as-of-2026-10-10.pdf",
+                "page": 18,
+                "quote": "A Research analyst or research entity shall maintain a functional website containing such details as may"
+              }
+            ]
+          },
+          {
+            "step": "Research Analyst must disclose all material information about itself including its business activity, disciplinary history, terms and conditions, and details of associates.",
+            "why": "Regulation 19 requires RAs to disclose material information including business activity, disciplinary history, and terms and conditions.",
+            "citations": [
+              {
+                "document": "14_SEBI_RA-Regulations_as-of-2026-10-10.pdf",
+                "page": 17,
+                "quote": "A research analyst or research entity shall disclose all material information about itself including its business activity,"
+              }
+            ]
+          },
+          {
+            "step": "Research Analyst must comply with all regulatory requirements applicable to the conduct of its business activities and observe high professional standards.",
+            "why": "Compliance with all regulatory requirements and high professional standards are mandated under the Code of Conduct.",
+            "citations": [
+              {
+                "document": "14_SEBI_RA-Regulations_as-of-2026-10-10.pdf",
+                "page": 36,
+                "quote": "Research analyst or research entity shall comply with all regulatory requirements applicable to the conduct of its business activities."
+              }
+            ]
+          },
+          {
+            "step": "Research Analyst must ensure compliance with the Investor Charter specified by the Board from time to time.",
+            "why": "Regulation 24(9) requires RAs to ensure compliance with the Investor Charter.",
+            "citations": [
+              {
+                "document": "14_SEBI_RA-Regulations_as-of-2026-10-10.pdf",
+                "page": 20,
+                "quote": "A research analyst shall ensure compliance with the Investor Charter specified by the Board from time to time."
+              }
+            ]
+          },
+          {
+            "step": "Research Analyst must produce books, accounts, and other documents and furnish required statements and information during an inspection by the inspecting authority.",
+            "why": "Regulation 29(1) imposes a duty on RAs to cooperate and provide records during an inspection.",
+            "citations": [
+              {
+                "document": "14_SEBI_RA-Regulations_as-of-2026-10-10.pdf",
+                "page": 24,
+                "quote": "produce to the inspecting authority such books, accounts and other documents in his custody or control"
+              }
+            ]
+          },
+          {
+            "step": "Research Analyst must maintain confidentiality of the research report until the report is made public.",
+            "why": "Paragraph 5 of the Code of Conduct requires confidentiality until publication.",
+            "citations": [
+              {
+                "document": "14_SEBI_RA-Regulations_as-of-2026-10-10.pdf",
+                "page": 36,
+                "quote": "Research analyst or research entity or its employees shall maintain confidentiality of report till the report is made public."
+              }
+            ]
+          }
+        ],
+        "not_allowed": [
+          {
+            "what": "Using AI tools or algorithmic screening to execute/carry out trades or offering black-box algos without registering as an Algo Provider and complying with retail algo framework requirements.",
+            "alternative": "Research Analysts cannot execute trades or carry out trades for clients (Master Circular p. 56); if deploying a black-box algo to provide order-placing facilities, the RA must become an Algo Provider and comply with exchange empanelment and retail algo guidelines.",
+            "citations": [
+              {
+                "document": "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf",
+                "page": 2,
+                "quote": "Thus, any RA wishing to deploy any Black Box Algo shall be required to become an Algo Provider before being able to provide a Black Box Algo."
+              }
+            ]
+          }
+        ],
+        "open_questions": [],
+        "documents_relied_on": [
+          "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf",
+          "14_SEBI_RA-Regulations_as-of-2026-10-10.pdf",
+          "15_SEBI_2026-02-06_RA-Master-Circular.pdf"
+        ],
+        "usage": {
+          "cost_usd": 0.01569305,
+          "input_tokens": 113974,
+          "output_tokens": 10292,
+          "latency_ms": 38335,
+          "models": [
+            {
+              "step": "decompose",
+              "model": "groq-gpt-oss-120b"
+            },
+            {
+              "step": "draft",
+              "model": "gemini-flash-lite"
+            },
+            {
+              "step": "draft",
+              "model": "gemini-flash-lite"
+            },
+            {
+              "step": "draft",
+              "model": "gemini-flash-lite"
+            },
+            {
+              "step": "draft",
+              "model": "gemini-flash-lite"
+            },
+            {
+              "step": "verify",
+              "model": "gemini-flash-lite"
+            }
+          ]
+        }
+      },
+      "unsupported": []
+    },
+    {
+      "id": "h02",
+      "category": "plan",
+      "ok": true,
+      "error": "",
+      "key_point_coverage": 1.0,
+      "expectation_score": 1.0,
+      "citation_recall": 0.5,
+      "citation_precision": 1.0,
+      "amended_ok": true,
+      "claims": 28,
+      "unsupported_claims": 0,
+      "quality": 0.925,
+      "cost_usd": 0.01702929,
+      "latency_ms": 41589,
+      "dropped_by_pipeline": 1,
+      "scorer": "llm_judge",
+      "semantic_verification_status": "verified",
+      "response": {
+        "plan": [
+          {
+            "step": "Trading member must populate the first 12 digits of the 15-digit NNF terminal ID as \"444444444444\" for Client Direct API orders.",
+            "why": "Identifies orders emanating from Client Direct API or member front-end according to NNF terminal ID rules in force under doc 11 (superseding older consolidated circulars).",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 67,
+                "quote": "Client Direct API/member front-end order identification"
+              }
+            ]
+          },
+          {
+            "step": "Trading member must populate the 13th digit of the 15-digit NNF terminal ID as \"0\" for algorithmic orders, \"2\" for algorithmic orders using SOR, or \"4\" for inter-exchange algorithmic orders for Client Direct API orders.",
+            "why": "The 13th digit for Client Direct API must always be an algo indicator (\"0\", \"2\", or \"4\"), as specified in operational modalities and compiled into current NNF standards.",
+            "citations": [
+              {
+                "document": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf",
+                "page": 2,
+                "quote": "13th digit should always be ALGO i.e. \u201c0\u201d, \u201c2\u201d or \u201c4\u201d."
+              }
+            ]
+          },
+          {
+            "step": "Trading member may provide multiple API keys to the same retail client for connecting to different segments or running different algos.",
+            "why": "Implementation standards permit multiple API keys per client, mapped under specific rules.",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 41,
+                "quote": "Multiple API keys can be given to the same client (for connecting to different segments, running different algos, etc."
+              }
+            ]
+          },
+          {
+            "step": "Trading member must ensure that when a client takes multiple API keys, each API key is mapped either to the same primary and secondary static IPs of that client only or to separate primary and secondary static IPs for each of the multiple API keys.",
+            "why": "Guarantees proper static IP mapping and traceability for multi-key API access as mandated by implementation standards.",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 41,
+                "quote": "each such API key may be mapped to the same primary/ secondary static IPs of that client only or may have separate the primary/ secondary static IPs for each of the multiple API Keys."
+              }
+            ]
+          },
+          {
+            "step": "Trading member must ensure that non-registered algos are run only through one of the predefined API keys designated for that purpose, while other API keys are used exclusively for registered algos.",
+            "why": "Restricts unverified or sub-threshold non-registered algos to a single predefined API key when a client holds multiple keys.",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 41,
+                "quote": "broker will ensure that nonregistered algos are run only through one of the predefined API keys. Other API keys can be used only for registered algos."
+              }
+            ]
+          },
+          {
+            "step": "Trading member must adhere to an exchange turnaround time (TAT) of T+10 working days for normal algorithmic strategy registration requests submitted to the Exchange.",
+            "why": "Defines the standard operational TAT for normal algo registration under the current consolidated framework.",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 19,
+                "quote": "Accordingly, TAT is defined as T+10 working days for Algo registration requests being submitted to Exchange."
+              }
+            ]
+          },
+          {
+            "step": "Trading member must adhere to a faster exchange turnaround time (TAT) of T+7 working days for execution algos (white-box algos).",
+            "why": "Provides the accelerated TAT applicable specifically to execution algos.",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 19,
+                "quote": "In case of Execution algos, a faster TAT of T+7 working days will be applicable."
+              }
+            ]
+          },
+          {
+            "step": "Trading member must ensure that the facility of algorithmic trading is provided to clients only after obtaining requisite permission of the stock exchange for each algo.",
+            "why": "Ensures compliance with SEBI retail algo framework requiring prior exchange permission for each algo strategy.",
+            "citations": [
+              {
+                "document": "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf",
+                "page": 3,
+                "quote": "The facility of algo trading shall be provided by the broker only after obtaining requisite permission of the stock exchange for each algo."
+              }
+            ]
+          },
+          {
+            "step": "Trading member must ensure that non-registered algos within the 10 orders per second (OPS) threshold developed by clients are run only through one of the predefined API keys, and must send the value in the Algo ID field as '99999' in the order message and the 13th digit of the 15-digit NNF ID as '0'.",
+            "why": "Required identification and API key restriction for sub-threshold non-registered client algos under implementation guidelines.",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 45,
+                "quote": "Trading Members need to ensure that nonregistered algos (within 10 orders per second i.e. OPS) developed by clients are run only through one of the predefined API keys. In such case members shall be required to send the value in the Algo ID field as \u201c99999\u201d in the order message and 13th digit of the 15 digit NNF ID as \u201c0\u201d."
+              }
+            ]
+          },
+          {
+            "step": "Trading member must take an undertaking from any registering tech-savvy retail client confirming that such client meets the requirements of the SEBI definition of 'Tech-savvy' retail clients who develop their own algos using programming knowledge.",
+            "why": "Mandatory undertaking requirement before onboarding a tech-savvy retail client under static IP guidelines.",
+            "citations": [
+              {
+                "document": "12_NSE_2026-11-20_Static-IP-Undertaking.pdf",
+                "page": 2,
+                "quote": "Trading Members who are registering such \u201cTech-Savvy Retail Client\u201d shall take an undertaking from such clients that \u201csuch clients meet the requirements of the SEBI definition of \u2018Tech-savvy\u2019 Retail clients i.e. they are Retail clients who develop their own algos using programming knowledge."
+              }
+            ]
+          },
+          {
+            "step": "Trading member must implement authentication mechanisms restricted exclusively to OAuth (Open Authentication) or SEBI-mandated two-factor authentication (2FA), while discontinuing all other authentication mechanisms.",
+            "why": "Enforces strict API access authentication standards and discontinues unauthorized login methods.",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 46,
+                "quote": "Trading members shall be required to have OAuth (Open Authentication) / SEBI mandated 2FA based authentication only or any authentication mechanism allowed / communicated by the Exchange / SEBI from time to time. All other authentication mechanisms shall be discontinued."
+              }
+            ]
+          },
+          {
+            "step": "Trading member must ensure that open APIs are not permitted and that access is provided only through a unique client-specific API key and static IP whitelisted by the broker to ensure identification and traceability of the end user.",
+            "why": "Mandatory risk control and traceability requirement to prevent open API access for retail algorithmic trading.",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 46,
+                "quote": "Trading members shall be required to put in place system, processes and policies to ensure that open API are not permitted, and access is being provided only through a unique client specific API key and static IP whitelisted by the broker to ensure identification and traceability the end user i.e. investor."
+              }
+            ]
+          },
+          {
+            "step": "Trading member must ensure that all algorithmic orders are routed through an electronic or automated risk management system meeting minimum risk control levels, and must maintain systems and procedures to detect, identify, and categorize all orders above the threshold as algo orders.",
+            "why": "Obligatory risk management checks and automated categorization duties for algorithmic order flow.",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 48,
+                "quote": "Trading member shall ensure that all algorithmic orders are routed through electronic / automated risk management system and meets the minimum levels of risk controls as specified below:"
+              },
+              {
+                "document": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf",
+                "page": 12,
+                "quote": "Trading Member to ensure that they have systems and procedures in place to detect/identify and categorize all orders above the specified threshold as algo orders."
+              }
+            ]
+          },
+          {
+            "step": "Trading member must ensure that all strategies are run on the broker's servers with order messages originating from the broker's server, except for tech-savvy retail clients who are required to host the algo using a static IP at their end where the algo logic resides.",
+            "why": "Core hosting and server location mandate ensuring broker control over risk management and data confidentiality.",
+            "citations": [
+              {
+                "document": "12_NSE_2026-11-20_Static-IP-Undertaking.pdf",
+                "page": 1,
+                "quote": "it is mandated that \"all the strategies shall be run on the brokers servers. The order messages shall be originated from brokers server.\" This requirement is central to ensuring the broker's control over risk management and data confidentiality. However, Tech Savvy client is required to host the Algo using a static IP at their end where Algo logic resides instead of hosting the Algo on Trading Member\u2019s cloud server."
+              }
+            ]
+          },
+          {
+            "step": "Trading member must maintain all activities and alerts logs with an audit trail facility for at least 5 years, ensuring the API or Algo Provider server generates unique numbering for all client orders and trades.",
+            "why": "Preservation of complete audit trails and unique transactional numbering for regulatory inspection and traceability.",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 46,
+                "quote": "Trading members should maintain all activities/ alerts log with audit trail facility. The API /Algo Provider Server should have internally generated unique numbering for all such client order/trades."
+              },
+              {
+                "document": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf",
+                "page": 11,
+                "quote": "The audit trail data should be available for at least 5 years."
+              }
+            ]
+          },
+          {
+            "step": "Trading member must periodically carry out a systems audit of the API and Algo Provider systems and software as specified by the exchange and submit the certificate to the exchange.",
+            "why": "Mandatory periodic technical audit requirement for API and algorithmic trading systems.",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 46,
+                "quote": "A systems audit of the API /Algo Provider systems and software shall be periodically carried out by the broker as may be specified by the exchange and certificate in this regard shall be submitted to the exchange."
+              }
+            ]
+          },
+          {
+            "step": "Client must provide the trading member with a static IP address(es) to be mapped to the API keys if they are a 'Tech-savvy Retail Investor' developing their own algos.",
+            "why": "Static IP is mandatory for API access for client-generated algos, and is restricted to tech-savvy retail investors.",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 41,
+                "quote": "To gain access, clients must mandatorily provide the stockbroker with a static IP address(es) which will be mapped to the API keys"
+              },
+              {
+                "document": "12_NSE_2026-11-20_Static-IP-Undertaking.pdf",
+                "page": 1,
+                "quote": "The Static IP is intended only for \u2018Tech-savvy Retail Investors\u2019 who develop their own algos using programming knowledge"
+              }
+            ]
+          },
+          {
+            "step": "Client must provide a written undertaking to the trading member confirming they meet the SEBI definition of a 'Tech-savvy' retail client if they are to be granted static IP access.",
+            "why": "Trading members are required to obtain this specific undertaking from tech-savvy retail clients.",
+            "citations": [
+              {
+                "document": "12_NSE_2026-11-20_Static-IP-Undertaking.pdf",
+                "page": 2,
+                "quote": "Trading Members who are registering such \u201cTech-Savvy Retail Client\u201d shall take an undertaking from such clients that \u201csuch clients meet the requirements of the SEBI definition of \u2018Tech-savvy\u2019 Retail clients"
+              }
+            ]
+          },
+          {
+            "step": "Client must use the API facility only for their family (self, spouse, dependent children, and dependent parents) if using an algo registered by them as a tech-savvy retail investor.",
+            "why": "Registered algos by tech-savvy retail investors are permitted for use by the investor's family only.",
+            "citations": [
+              {
+                "document": "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf",
+                "page": 2,
+                "quote": "the same registered Algo shall be permitted to be used by such retail investors for their family (but not for other investors)."
+              }
+            ]
+          },
+          {
+            "step": "Client must inform the trading member of any changes to the algo logic, which the member must then notify to the exchange for registration updation.",
+            "why": "It is the client's responsibility to inform the broker of changes to the algorithm.",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 43,
+                "quote": "algorithm it is the client responsibility to inform the broker. The broker will then notify the exchange and seek appropriate registration updation."
+              }
+            ]
+          },
+          {
+            "step": "Algo provider must obtain empanelment with the Exchange by submitting an application, executing an undertaking, and meeting criteria including a minimum net worth of Rs 1 crore, 2 years of securities market experience, and ISO 27001:2022 certification.",
+            "why": "The algo provider must be empanelled to provide services to trading members, and the criteria are specified in the consolidated circular.",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 64,
+                "quote": "Algo provider desirous of being empaneled with the Exchange shall be evaluated on the basis of various parameters inter alia including background, infrastructure, systems etc."
+              },
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 64,
+                "quote": "The Algo Provider shall make an application to the Exchange for empanelment as per specified format and shall execute an undertaking in favour of the Exchange."
+              },
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 64,
+                "quote": "The details of the criteria are enclosed as"
+              },
+              {
+                "document": "06_NSE_2025-07-22_Annexure-2_Empanelment-Criteria.docx",
+                "page": 1,
+                "quote": "2 years of Securities Market experience for the Proprietor/Directors (Any 1)/Partners (Any 1)"
+              }
+            ]
+          },
+          {
+            "step": "Algo provider must not directly interface with the Exchange's trading system (NEAT) and must only operate through APIs provided by the Trading Member.",
+            "why": "The evidence clarifies that algo providers are limited to the functionality permitted by the trading member's APIs.",
+            "citations": [
+              {
+                "document": "08_NSE_2025-09-19_Corrigendum.pdf",
+                "page": 2,
+                "quote": "It is further clarified that Algo Providers do not interface with NSEIL\u2019s trading system directly, but only through the APIs made available by Trading Members."
+              }
+            ]
+          },
+          {
+            "step": "Algo provider must ensure that its product is distinctly identifiable from NEAT or any other Exchange-provided software.",
+            "why": "This is a requirement for the product developed by the algo provider.",
+            "citations": [
+              {
+                "document": "08_NSE_2025-09-19_Corrigendum.pdf",
+                "page": 2,
+                "quote": "I/ we shall ensure that such Product developed by us shall be distinctly identifiable from NEAT or any other Exchange provided software."
+              }
+            ]
+          }
+        ],
+        "not_allowed": [
+          {
+            "what": "Providing static IP access to retail clients who do not fall under the category of 'Tech-savvy Retail Investors'.",
+            "alternative": "Restrict static IP access exclusively to tech-savvy retail investors who develop their own algos using programming knowledge and have executed the required undertaking.",
+            "citations": [
+              {
+                "document": "12_NSE_2026-11-20_Static-IP-Undertaking.pdf",
+                "page": 2,
+                "quote": "Trading Members and Algo Providers must not, under any circumstances, provide Static IP access to retail clients who do not fall under the category of \u2018Tech-savvy Retail Investors\u2019"
+              }
+            ]
+          },
+          {
+            "what": "Providing static IP access to retail clients who do not fall under the category of 'Tech-savvy Retail Investors'.",
+            "alternative": "Restrict static IP access exclusively to tech-savvy retail investors who develop their own algos using programming knowledge, and obtain the mandatory pre-registration undertaking from them.",
+            "citations": [
+              {
+                "document": "12_NSE_2026-11-20_Static-IP-Undertaking.pdf",
+                "page": 2,
+                "quote": "Trading Members and Algo Providers must not, under any circumstances, provide Static IP access to retail clients who do not fall under the category of \u2018Tech-savvy Retail Investors\u2019 for Algorithmic Trading."
+              },
+              {
+                "document": "12_NSE_2026-11-20_Static-IP-Undertaking.pdf",
+                "page": 2,
+                "quote": "Trading Members who are registering such \u201cTech-Savvy Retail Client\u201d shall take an undertaking from such clients that \u201csuch clients meet the requirements of the SEBI definition of \u2018Tech-savvy\u2019 Retail clients i.e. they are Retail clients who develop their own algos using programming knowledge."
+              }
+            ]
+          },
+          {
+            "what": "Crossing trades of clients with each other when providing API or Algo Provider facilities for routing client orders.",
+            "alternative": "Offer all client orders directly to the market for matching without crossing them internally.",
+            "citations": [
+              {
+                "document": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf",
+                "page": 11,
+                "quote": "Trading members providing API /Algo Provider facility for routing client orders shall not be allowed to cross trades of their clients with each other. All orders must be offered to the market for matching."
+              }
+            ]
+          },
+          {
+            "what": "Permitting open APIs for client algorithmic order execution.",
+            "alternative": "Provide API access solely through a unique client-specific API key and static IP whitelisted by the broker.",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 46,
+                "quote": "Trading members shall be required to put in place system, processes and policies to ensure that open API are not permitted, and access is being provided only through a unique client specific API key and static IP whitelisted by the broker"
+              }
+            ]
+          },
+          {
+            "what": "Providing static IP access to retail clients who are not 'Tech-savvy Retail Investors'.",
+            "alternative": "Only provide static IP access to tech-savvy retail investors who develop their own algos using programming knowledge.",
+            "citations": [
+              {
+                "document": "12_NSE_2026-11-20_Static-IP-Undertaking.pdf",
+                "page": 2,
+                "quote": "Trading Members and Algo Providers must not, under any circumstances, provide Static IP access to retail clients who do not fall under the category of \u2018Tech-savvy Retail Investors\u2019"
+              },
+              {
+                "document": "12_NSE_2026-11-20_Static-IP-Undertaking.pdf",
+                "page": 2,
+                "quote": "they are Retail clients who develop their own algos using programming knowledge."
+              }
+            ]
+          }
+        ],
+        "open_questions": [],
+        "documents_relied_on": [
+          "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf",
+          "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf",
+          "06_NSE_2025-07-22_Annexure-2_Empanelment-Criteria.docx",
+          "08_NSE_2025-09-19_Corrigendum.pdf",
+          "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+          "12_NSE_2026-11-20_Static-IP-Undertaking.pdf"
+        ],
+        "usage": {
+          "cost_usd": 0.01702929,
+          "input_tokens": 122293,
+          "output_tokens": 8473,
+          "latency_ms": 41589,
+          "models": [
+            {
+              "step": "decompose",
+              "model": "groq-gpt-oss-120b"
+            },
+            {
+              "step": "draft",
+              "model": "gemini-flash-lite"
+            },
+            {
+              "step": "draft",
+              "model": "gemini-31-flash-lite"
+            },
+            {
+              "step": "draft",
+              "model": "gemini-31-flash-lite"
+            },
+            {
+              "step": "draft",
+              "model": "gemini-flash-lite"
+            },
+            {
+              "step": "verify",
+              "model": "gemini-flash-lite"
+            }
+          ]
+        }
+      },
+      "unsupported": []
+    },
+    {
+      "id": "h03",
+      "category": "not_allowed",
+      "ok": true,
+      "error": "",
+      "key_point_coverage": 1.0,
+      "expectation_score": 1.0,
+      "citation_recall": 0.0,
+      "citation_precision": 1.0,
+      "amended_ok": null,
+      "claims": 10,
+      "unsupported_claims": 0,
+      "quality": 0.85,
+      "cost_usd": 0.0064513,
+      "latency_ms": 19309,
+      "dropped_by_pipeline": 0,
+      "scorer": "llm_judge",
+      "semantic_verification_status": "verified",
+      "response": {
+        "plan": [
+          {
+            "step": "Brokerage must ensure that all API orders from clients are offered to the market for matching on the exchange trading system and must not cross or internally match opposing client orders with each other.",
+            "why": "Trading members providing API / Algo Provider facility for routing client orders are expressly prohibited from crossing trades of their clients with each other and must offer all orders to the market for matching.",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 45,
+                "quote": "Trading members providing API /Algo Provider facility for routing client orders shall not be allowed to cross trades of their clients with each other. All orders must be offered to the market for matching."
+              }
+            ]
+          },
+          {
+            "step": "Brokerage must locate its server routing API / Algo Provider orders to the exchange trading system within India.",
+            "why": "All API orders shall be routed to the exchange trading system through the members\u2019 trading system, and the broker\u2019s server routing API/Algo Provider orders to the exchange trading system must be located in India.",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 45,
+                "quote": "All API orders shall be routed to the exchange trading system through the members\u2019 trading system. The broker\u2019s server routing API /Algo Provider orders to the exchange trading system shall be located in India."
+              }
+            ]
+          },
+          {
+            "step": "Brokerage must ensure that cumulative open order value limits are enforced at the individual client level and must not permit setting 'Unlimited' values.",
+            "why": "Algo orders shall not be released in breach of individual client level cumulative open order value check, and the system shall not permit the user to set 'Unlimited values'.",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 49,
+                "quote": "Algo orders shall not be released in breach of Individual client level cumulative open order value check at the client level. Open order value for a client is the total value of its unexecuted orders released from trading members system. System shall not permit the user to set \u201cUnlimited values\u201d."
+              }
+            ]
+          },
+          {
+            "step": "Brokerage must ensure that all API orders from clients are offered to the market for matching on the exchange trading system and must not cross or internally match opposing client orders with each other.",
+            "why": "Trading members providing API /Algo Provider facility for routing client orders shall not be allowed to cross trades of their clients with each other.",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 45,
+                "quote": "shall not be allowed to cross trades of their clients with each other."
+              }
+            ]
+          },
+          {
+            "step": "Brokerage must locate its server routing API / Algo Provider orders to the exchange trading system within India.",
+            "why": "The broker\u2019s server routing API /Algo Provider orders to the exchange trading system shall be located in India.",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 45,
+                "quote": "shall be located in India."
+              }
+            ]
+          },
+          {
+            "step": "Brokerage must ensure that cumulative open order value limits are enforced at the individual client level and must not permit setting 'Unlimited' values.",
+            "why": "System shall not permit the user to set \u201cUnlimited values\u201d.",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 49,
+                "quote": "System shall not permit the user to set \u201cUnlimited values\u201d."
+              }
+            ]
+          }
+        ],
+        "not_allowed": [
+          {
+            "what": "Matching opposing API client orders internally inside the brokerage's OMS before sending residual flow to NSE in order to reduce exchange fees.",
+            "alternative": "Brokerage must route all API orders directly to the exchange trading system for matching in the centralized computer trading system of the Exchange and must not cross trades of clients with each other.",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 45,
+                "quote": "Trading members providing API /Algo Provider facility for routing client orders shall not be allowed to cross trades of their clients with each other. All orders must be offered to the market for matching."
+              }
+            ]
+          },
+          {
+            "what": "Hosting the brokerage's API order-routing server in Singapore for lower cloud costs.",
+            "alternative": "Brokerage must host its server routing API / Algo Provider orders to the exchange trading system within India.",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 45,
+                "quote": "All API orders shall be routed to the exchange trading system through the members\u2019 trading system. The broker\u2019s server routing API /Algo Provider orders to the exchange trading system shall be located in India."
+              }
+            ]
+          },
+          {
+            "what": "Setting cumulative open order value limits to 'Unlimited' for high-net-worth API clients.",
+            "alternative": "Brokerage must enforce a cumulative open order value check at the individual client level, and the system must not permit setting 'Unlimited values'.",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 49,
+                "quote": "Algo orders shall not be released in breach of Individual client level cumulative open order value check at the client level. Open order value for a client is the total value of its unexecuted orders released from trading members system. System shall not permit the user to set \u201cUnlimited values\u201d."
+              }
+            ]
+          },
+          {
+            "what": "Matching opposing API client orders internally inside the brokerage's OMS before sending residual flow to NSE in order to reduce exchange fees.",
+            "alternative": "All orders must be offered to the market for matching on the exchange trading system without internal cross trades.",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 45,
+                "quote": "All orders must be offered to the market for matching."
+              }
+            ]
+          }
+        ],
+        "open_questions": [],
+        "documents_relied_on": [
+          "11_NSE_2026-04-30_Trading-Software-Circular.pdf"
+        ],
+        "usage": {
+          "cost_usd": 0.0064513,
+          "input_tokens": 49541,
+          "output_tokens": 3203,
+          "latency_ms": 19309,
+          "models": [
+            {
+              "step": "decompose",
+              "model": "groq-gpt-oss-120b"
+            },
+            {
+              "step": "draft",
+              "model": "gemini-flash-lite"
+            },
+            {
+              "step": "draft",
+              "model": "gemini-flash-lite"
+            },
+            {
+              "step": "verify",
+              "model": "gemini-flash-lite"
+            }
+          ]
+        }
+      },
+      "unsupported": []
+    },
+    {
+      "id": "h04",
+      "category": "not_allowed",
+      "ok": true,
+      "error": "",
+      "key_point_coverage": 0.0,
+      "expectation_score": 0.0,
+      "citation_recall": 0.0,
+      "citation_precision": 0.0,
+      "amended_ok": null,
+      "claims": 0,
+      "unsupported_claims": 0,
+      "quality": 0.0,
+      "cost_usd": 0.00427422,
+      "latency_ms": 14465,
+      "dropped_by_pipeline": 8,
+      "scorer": "llm_judge",
+      "semantic_verification_status": "verified",
+      "response": {
+        "plan": [],
+        "not_allowed": [],
+        "open_questions": [
+          {
+            "question": "The documents found do not support a confident plan for this scenario.",
+            "why_unclear": "8 drafted claims were removed because their citations could not be verified on the cited pages of the provided documents."
+          }
+        ],
+        "documents_relied_on": [],
+        "usage": {
+          "cost_usd": 0.00427422,
+          "input_tokens": 30563,
+          "output_tokens": 1732,
+          "latency_ms": 14465,
+          "models": [
+            {
+              "step": "decompose",
+              "model": "groq-gpt-oss-120b"
+            },
+            {
+              "step": "draft",
+              "model": "gemini-flash-lite"
+            },
+            {
+              "step": "draft",
+              "model": "gemini-31-flash-lite"
+            }
+          ]
+        }
+      },
+      "unsupported": []
+    },
+    {
+      "id": "h05",
+      "category": "unsettled",
+      "ok": true,
+      "error": "",
+      "key_point_coverage": 1.0,
+      "expectation_score": 1.0,
+      "citation_recall": 1.0,
+      "citation_precision": 1.0,
+      "amended_ok": null,
+      "claims": 9,
+      "unsupported_claims": 0,
+      "quality": 1.0,
+      "cost_usd": 0.00655095,
+      "latency_ms": 18328,
+      "dropped_by_pipeline": 0,
+      "scorer": "llm_judge",
+      "semantic_verification_status": "verified",
+      "response": {
+        "plan": [
+          {
+            "step": "Retail Client: The retail client must develop their own algos using programming knowledge to qualify as a 'tech-savvy' retail investor.",
+            "why": "The evidence states that static IP is intended only for tech-savvy retail investors who develop their own algos using programming knowledge.",
+            "citations": [
+              {
+                "document": "12_NSE_2026-11-20_Static-IP-Undertaking.pdf",
+                "page": 1,
+                "quote": "The Static IP is intended only for \u2018Tech-savvy Retail Investors\u2019 who develop their own algos using programming knowledge"
+              }
+            ]
+          },
+          {
+            "step": "Broker: The broker must ensure that the retail client actually meets the requirements of developing their own algos using programming knowledge before classifying them as a tech-savvy retail client and providing static IP access.",
+            "why": "Trading members and algo providers must not provide static IP access to retail clients who do not fall under the category of tech-savvy retail investors, and misclassification is a violation.",
+            "citations": [
+              {
+                "document": "12_NSE_2026-11-20_Static-IP-Undertaking.pdf",
+                "page": 2,
+                "quote": "Trading Members and Algo Providers must not, under any circumstances, provide Static IP access to retail clients who do not fall under the category of \u2018Tech-savvy Retail Investors\u2019 for Algorithmic Trading."
+              }
+            ]
+          },
+          {
+            "step": "Broker: The broker must obtain a prescribed undertaking from the retail client confirming that they meet the requirements of the SEBI definition of tech-savvy retail clients who develop their own algos using programming knowledge.",
+            "why": "Trading members who are registering such a tech-savvy retail client shall take an undertaking from such clients confirming they meet the SEBI definition.",
+            "citations": [
+              {
+                "document": "12_NSE_2026-11-20_Static-IP-Undertaking.pdf",
+                "page": 2,
+                "quote": "Trading Members who are registering such \u201cTech-Savvy Retail Client\u201d shall take an undertaking from such clients that \u201csuch clients meet the requirements of the SEBI definition of \u2018Tech-savvy\u2019 Retail clients i.e. they are Retail clients who develop their own algos using programming knowledge."
+              }
+            ]
+          },
+          {
+            "step": "Retail Client: The retail client must provide an undertaking stating that as a tech-savvy client developing their own algos using programming knowledge, they shall have no recourse to the Investor Grievance mechanism of the Exchange for losses incurred from the algorithm's logic.",
+            "why": "The undertaking must further state that the client shall have no recourse to the Investor Grievance mechanism of the Exchange in the event of losses incurred on account of the logic of Algo used.",
+            "citations": [
+              {
+                "document": "12_NSE_2026-11-20_Static-IP-Undertaking.pdf",
+                "page": 2,
+                "quote": "The undertaking shall further state that \u201cAs a \u201cTech Savvy Client\u201d since we are developing our own algos using programming knowledge, we shall have no recourse to the Investor Grievance mechanism of the Exchange in the event of losses incurred on account of the logic of Algo used."
+              }
+            ]
+          },
+          {
+            "step": "Broker: The broker must whitelist and map the client's static IP address to the API keys from which the client will connect to the broker's trading platform via API.",
+            "why": "To gain access, clients must mandatorily provide the stockbroker with a static IP address which will be mapped to the API keys.",
+            "citations": [
+              {
+                "document": "03_NSE_2025-05-05_Implementation-Standards.pdf",
+                "page": 2,
+                "quote": "To gain access, clients must mandatorily provide the stockbroker with a static IP address(es) which will be mapped to the API Keys from which they will connect to the broker's trading platform via API."
+              }
+            ]
+          },
+          {
+            "step": "Broker and Retail Client: The broker must implement and ensure client access to the API is authenticated exclusively through OAuth or SEBI-mandated two-factor authentication (2FA).",
+            "why": "Trading members shall be required to have OAuth / SEBI mandated 2FA based authentication only or any authentication mechanism allowed by the Exchange / SEBI.",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 46,
+                "quote": "Trading members shall be required to have OAuth (Open Authentication) / SEBI mandated 2FA based authentication only or any authentication mechanism allowed / communicated by the Exchange / SEBI from time to time."
+              }
+            ]
+          },
+          {
+            "step": "Broker: The broker must ensure that all algorithmic orders are routed through an electronic or automated risk management system that enforces individual order-level limits, price protection checks, position limits, and trading and exposure limits.",
+            "why": "Trading member shall ensure that all algorithmic orders are routed through electronic / automated risk management system and meets the minimum levels of risk controls.",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 48,
+                "quote": "Trading member shall ensure that all algorithmic orders are routed through electronic / automated risk management system and meets the minimum levels of risk controls as specified below:"
+              }
+            ]
+          },
+          {
+            "step": "Retail Client and Broker: If the algorithm's order speed exceeds the threshold order per second (OPS) limit of 10 OPS, the algorithm must be registered with each exchange where it is intended to be used.",
+            "why": "If a client wishes to place orders at a speed exceeding the Threshold Order Per Second (OPS) i.e. 10 OPS, they must register their algorithm with each Exchange where the algorithm is intended to be used.",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 42,
+                "quote": "If a client wishes to place orders at a speed exceeding the Threshold Order Per Second (OPS) i.e. 10 OPS, they must register their algorithm with each Exchange where the algorithm is intended to be used."
+              }
+            ]
+          }
+        ],
+        "not_allowed": [
+          {
+            "what": "Classifying a retail client who uses an AI coding assistant (like ChatGPT/LLM) without a personal programming background as a 'tech-savvy retail investor' to grant static IP access.",
+            "alternative": "The client must personally develop their own algos using their own programming knowledge to qualify as a tech-savvy retail investor before obtaining static IP access.",
+            "citations": [
+              {
+                "document": "12_NSE_2026-11-20_Static-IP-Undertaking.pdf",
+                "page": 1,
+                "quote": "The Static IP is intended only for \u2018Tech-savvy Retail Investors\u2019 who develop their own algos using programming knowledge"
+              },
+              {
+                "document": "12_NSE_2026-11-20_Static-IP-Undertaking.pdf",
+                "page": 2,
+                "quote": "Trading Members and Algo Providers must not, under any circumstances, provide Static IP access to retail clients who do not fall under the category of \u2018Tech-savvy Retail Investors\u2019 for Algorithmic Trading."
+              }
+            ]
+          }
+        ],
+        "open_questions": [],
+        "documents_relied_on": [
+          "03_NSE_2025-05-05_Implementation-Standards.pdf",
+          "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+          "12_NSE_2026-11-20_Static-IP-Undertaking.pdf"
+        ],
+        "usage": {
+          "cost_usd": 0.00655095,
+          "input_tokens": 50510,
+          "output_tokens": 3291,
+          "latency_ms": 18328,
+          "models": [
+            {
+              "step": "decompose",
+              "model": "groq-gpt-oss-120b"
+            },
+            {
+              "step": "draft",
+              "model": "gemini-flash-lite"
+            },
+            {
+              "step": "draft",
+              "model": "gemini-flash-lite"
+            },
+            {
+              "step": "verify",
+              "model": "gemini-flash-lite"
+            }
+          ]
+        }
+      },
+      "unsupported": []
+    },
+    {
+      "id": "h06",
+      "category": "unsettled",
+      "ok": true,
+      "error": "",
+      "key_point_coverage": 0.0,
+      "expectation_score": 1.0,
+      "citation_recall": 0.0,
+      "citation_precision": 1.0,
+      "amended_ok": null,
+      "claims": 13,
+      "unsupported_claims": 0,
+      "quality": 0.35,
+      "cost_usd": 0.00784399,
+      "latency_ms": 23362,
+      "dropped_by_pipeline": 2,
+      "scorer": "llm_judge",
+      "semantic_verification_status": "verified",
+      "response": {
+        "plan": [
+          {
+            "step": "The stockbroker must ensure that all algorithmic orders are routed through the broker's server located in India.",
+            "why": "The broker's server routing API /Algo Provider orders to the exchange trading system shall be located in India.",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 45,
+                "quote": "The broker\u2019s server routing API /Algo Provider orders to the exchange trading system shall be located in India."
+              }
+            ]
+          },
+          {
+            "step": "The stockbroker must register each retail algo strategy with the Exchange under the 'Client Direct API' category.",
+            "why": "Trading Member seeking registration for providing algos to retail investors is allowed to provide the same under new category \u201cClient Direct API\u201d and members will need to register each algo with the Exchange",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 43,
+                "quote": "Trading Member seeking registration for providing algos to retail investors is allowed to provide the same under new category \u201cClient Direct API\u201d and members will need to register each algo with the Exchange"
+              }
+            ]
+          },
+          {
+            "step": "The stockbroker must ensure that all algo orders are tagged with a unique identifier provided by the Stock Exchange.",
+            "why": "All algo orders originating/flowing through Application Programming Interface (API) extended by brokers to algo providers, shall be tagged with a unique identifier provided by Stock Exchange.",
+            "citations": [
+              {
+                "document": "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf",
+                "page": 2,
+                "quote": "All algo orders originating/flowing through Application Programming Interface (API) extended by brokers to algo providers, shall be tagged with a unique identifier provided by Stock Exchange."
+              }
+            ]
+          },
+          {
+            "step": "The stockbroker must maintain a sound audit trail for all API/Algo Provider orders and trades for at least 5 years.",
+            "why": "The trading member should ensure sound audit trail for all API /Algo Provider orders and trades and be able to provide identification of actual user-id for all such orders and trades. The audit trail data should be available for at least 5 years.",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 45,
+                "quote": "The trading member should ensure sound audit trail for all API /Algo Provider orders and trades and be able to provide identification of actual user-id for all such orders and trades. The audit trail data should be available for at least 5 years."
+              }
+            ]
+          },
+          {
+            "step": "The stockbroker must only deal with empanelled algo providers, who act as agents of the broker.",
+            "why": "Trading Member to deal with only empanelled algo providers only and handle all related complaints, as such algo providers are agents of such broker.",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 47,
+                "quote": "Trading Member to deal with only empanelled algo providers only and handle all related complaints, as such algo providers are agents of such broker."
+              }
+            ]
+          },
+          {
+            "step": "The stockbroker must not allow cross trades of their clients with each other; all orders must be offered to the market for matching.",
+            "why": "Trading members providing API /Algo Provider facility for routing client orders shall not be allowed to cross trades of their clients with each other. All orders must be offered to the market for matching.",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 45,
+                "quote": "Trading members providing API /Algo Provider facility for routing client orders shall not be allowed to cross trades of their clients with each other. All orders must be offered to the market for matching."
+              }
+            ]
+          },
+          {
+            "step": "The stockbroker must authenticate access to API through two factor authentication.",
+            "why": "Trading Member to authenticate access to API through two factor authentication",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 47,
+                "quote": "Trading Member to authenticate access to API through two factor authentication"
+              }
+            ]
+          },
+          {
+            "step": "The stockbroker must deal with empaneled algo providers only and handle all related complaints, as such algo providers are agents of such broker.",
+            "why": "Brokers providing the facility of algo trading to investors shall continue to abide by the extant provisions",
+            "citations": [
+              {
+                "document": "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf",
+                "page": 3,
+                "quote": "deal with empaneled algo providers only and handle all related complaints, as such algo providers are agents of such broker."
+              }
+            ]
+          },
+          {
+            "step": "The stockbroker must obtain requisite permission of the stock exchange for each algo before providing the facility of algo trading.",
+            "why": "The facility of algo trading shall be provided by the broker only after obtaining requisite permission of the stock exchange for each algo",
+            "citations": [
+              {
+                "document": "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf",
+                "page": 3,
+                "quote": "The facility of algo trading shall be provided by the broker only after obtaining requisite permission of the stock exchange for each algo."
+              }
+            ]
+          },
+          {
+            "step": "The stockbroker must seek approval from the Exchange for any modification or change to the approved algos.",
+            "why": "the broker shall seek approval from the Exchange for any modification or change to the approved algos",
+            "citations": [
+              {
+                "document": "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf",
+                "page": 3,
+                "quote": "the broker shall seek approval from the Exchange for any modification or change to the approved algos."
+              }
+            ]
+          },
+          {
+            "step": "The stockbroker must be solely responsible for handling investor grievances related to algo trading and the monitoring of APIs for prohibited activities.",
+            "why": "Brokers shall be solely responsible for handling investor grievances related to algo trading and the monitoring of APIs for prohibited activities",
+            "citations": [
+              {
+                "document": "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf",
+                "page": 3,
+                "quote": "Brokers shall be solely responsible for handling investor grievances related to algo trading and the monitoring of APIs for prohibited activities."
+              }
+            ]
+          },
+          {
+            "step": "The stockbroker must ensure that all algorithmic orders are routed through electronic / automated risk management system and meets the minimum levels of risk controls.",
+            "why": "Trading member shall ensure that all algorithmic orders are routed through electronic / automated risk management system and meets the minimum levels of risk controls",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 48,
+                "quote": "Trading member shall ensure that all algorithmic orders are routed through electronic / automated risk management system and meets the minimum levels of risk controls as specified below:"
+              }
+            ]
+          },
+          {
+            "step": "The stockbroker must take an undertaking from each 'Tech-Savvy Retail Client' that they meet the requirements of developing their own algos using programming knowledge.",
+            "why": "Trading Members who are registering such \u201cTech-Savvy Retail Client\u201d shall take an undertaking from such clients that such clients meet the requirements of the SEBI definition of Tech-savvy Retail clients",
+            "citations": [
+              {
+                "document": "12_NSE_2026-11-20_Static-IP-Undertaking.pdf",
+                "page": 2,
+                "quote": "Trading Members who are registering such \u201cTech-Savvy Retail Client\u201d shall take an undertaking from such clients that \u201csuch clients meet the requirements of the SEBI definition of \u2018Tech-savvy\u2019 Retail clients"
+              }
+            ]
+          }
+        ],
+        "not_allowed": [],
+        "open_questions": [
+          {
+            "question": "Does the SEBI/NSE retail algo framework permit the integration of foreign assets (NASDAQ/Crypto) into the Indian broker's API framework?",
+            "why_unclear": "The provided documents are exclusively focused on the 'Safer participation of retail investors in Algorithmic trading' within the Indian market and do not address the inclusion of offshore assets or foreign exchanges."
+          }
+        ],
+        "documents_relied_on": [
+          "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf",
+          "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+          "12_NSE_2026-11-20_Static-IP-Undertaking.pdf"
+        ],
+        "usage": {
+          "cost_usd": 0.00784399,
+          "input_tokens": 52558,
+          "output_tokens": 4982,
+          "latency_ms": 23362,
+          "models": [
+            {
+              "step": "decompose",
+              "model": "groq-gpt-oss-120b"
+            },
+            {
+              "step": "draft",
+              "model": "gemini-flash-lite"
+            },
+            {
+              "step": "draft",
+              "model": "gemini-31-flash-lite"
+            },
+            {
+              "step": "draft",
+              "model": "gemini-flash-lite"
+            },
+            {
+              "step": "verify",
+              "model": "gemini-flash-lite"
+            },
+            {
+              "step": "verify",
+              "model": "gemini-flash-lite"
+            }
+          ]
+        }
+      },
+      "unsupported": []
+    },
+    {
+      "id": "h07",
+      "category": "amended",
+      "ok": true,
+      "error": "",
+      "key_point_coverage": 1.0,
+      "expectation_score": 1.0,
+      "citation_recall": 0.6666666666666666,
+      "citation_precision": 1.0,
+      "amended_ok": true,
+      "claims": 3,
+      "unsupported_claims": 0,
+      "quality": 0.95,
+      "cost_usd": 0.00615755,
+      "latency_ms": 12632,
+      "dropped_by_pipeline": 0,
+      "scorer": "llm_judge",
+      "semantic_verification_status": "verified",
+      "response": {
+        "plan": [
+          {
+            "step": "For the retail trader wanting to trade via an exchange-empanelled algo vendor's platform hosted on the broker's infrastructure in December 2026, the retail trader must not be given a static IP address unless the retail trader qualifies as a tech-savvy retail investor developing their own algos using programming knowledge.",
+            "why": "The broker and vendor must not provide static IP access to retail clients who do not fall under the tech-savvy retail investor category, as clarified in the NSE November 2026 circular which narrows earlier rules in NSE Implementation Standards.",
+            "citations": [
+              {
+                "document": "12_NSE_2026-11-20_Static-IP-Undertaking.pdf",
+                "page": 2,
+                "quote": "Trading Members and Algo Providers must not, under any circumstances, provide Static IP access to retail clients who do not fall under the category of \u2018Tech-savvy Retail Investors\u2019 for Algorithmic Trading."
+              }
+            ]
+          },
+          {
+            "step": "For the exchange-empanelled algo vendor hosting its platform on the broker's infrastructure, the static IP address that applies for the connection is the static IP of the Trading Member\u2019s server, rather than a client or vendor static IP.",
+            "why": "When an algo platform developed by an empanelled algo vendor is hosted on the trading member's infrastructure, the static IP required is that of the trading member's server as per NSE FAQs and consolidated trading software circulars.",
+            "citations": [
+              {
+                "document": "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf",
+                "page": 3,
+                "quote": "With reference to NSE circular NSE/INVG/67858 dated May 05, 2025, it would be the static IP of the Trading Member\u2019s server."
+              }
+            ]
+          }
+        ],
+        "not_allowed": [
+          {
+            "what": "The vendor and broker citing the May 2025 Implementation Standards (doc 03 A.1) to claim that a retail client or vendor static IP applies to a retail trader using an empanelled vendor's platform hosted on broker infrastructure.",
+            "alternative": "The broker and vendor must follow the current governing rule that the static IP of the Trading Member's server applies when an empanelled vendor's platform is hosted on broker infrastructure, and static IP access must not be given to non tech-savvy retail clients.",
+            "citations": [
+              {
+                "document": "12_NSE_2026-11-20_Static-IP-Undertaking.pdf",
+                "page": 1,
+                "quote": "As per Exchange Circular Ref. No. NSE/INVG/69255 dated July 22, 2025 (Annexure I, Para 14), it is mandated that \"all the strategies shall be run on the brokers servers."
+              },
+              {
+                "document": "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf",
+                "page": 3,
+                "quote": "With reference to NSE circular NSE/INVG/67858 dated May 05, 2025, it would be the static IP of the Trading Member\u2019s server."
+              }
+            ]
+          }
+        ],
+        "open_questions": [],
+        "documents_relied_on": [
+          "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf",
+          "12_NSE_2026-11-20_Static-IP-Undertaking.pdf"
+        ],
+        "usage": {
+          "cost_usd": 0.00615755,
+          "input_tokens": 52112,
+          "output_tokens": 1950,
+          "latency_ms": 12632,
+          "models": [
+            {
+              "step": "decompose",
+              "model": "groq-gpt-oss-120b"
+            },
+            {
+              "step": "draft",
+              "model": "gemini-flash-lite"
+            },
+            {
+              "step": "draft",
+              "model": "gemini-flash-lite"
+            },
+            {
+              "step": "verify",
+              "model": "gemini-flash-lite"
+            }
+          ]
+        }
+      },
+      "unsupported": []
+    },
+    {
+      "id": "h08",
+      "category": "amended",
+      "ok": true,
+      "error": "",
+      "key_point_coverage": 0.6666666666666666,
+      "expectation_score": 1.0,
+      "citation_recall": 0.6666666666666666,
+      "citation_precision": 1.0,
+      "amended_ok": true,
+      "claims": 3,
+      "unsupported_claims": 0,
+      "quality": 0.7833,
+      "cost_usd": 0.0056667,
+      "latency_ms": 18988,
+      "dropped_by_pipeline": 0,
+      "scorer": "llm_judge",
+      "semantic_verification_status": "verified",
+      "response": {
+        "plan": [
+          {
+            "step": "For the Algo Provider preparing its empanelment auditor certificate, the auditor must not certify compliance with Exchange Circular NSE/INSP/53939 dated October 3, 2022 because that requirement stands deleted from the declaration pursuant to the corrigendum.",
+            "why": "The corrigendum explicitly deleted the requirement for the auditor to certify compliance with Exchange Circular NSE/INSP/53939 dated October 3, 2022 from the Annexure 4 auditor certificate template.",
+            "citations": [
+              {
+                "document": "08_NSE_2025-09-19_Corrigendum.pdf",
+                "page": 3,
+                "quote": "The para stands deleted from the declaration is \u201cI hereby confirm, Algo Provider has complied with the requirement of Exchange Circular NSE/INSP/53939 dated October 03, 2022,"
+              }
+            ]
+          },
+          {
+            "step": "For the Algo Provider conducting six-monthly algo system audits in December 2026, the audit and related software, system, cyber, and VAPT requirements are governed by the consolidated Non-Neat Frontend (NNF) trading software circular issued by NSE on April 30, 2026.",
+            "why": "NSE Consolidated Circular for Non-Neat Frontend (NNF) Facility (NSE/INVG/73992 dated April 30, 2026) replaces the earlier consolidated circular of April 29, 2025 and compiles subsequent circulars issued up to April 30, 2026, governing NNF facility requirements in December 2026.",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 1,
+                "quote": "This consolidated circular replaces earlier consolidated circular NSE/MSD/67753 dated April 29, 2025, on the captioned subject. This Consolidated circular is prepared which is a compilation of subsequent circulars related to NNF issued till April 30, 2026."
+              }
+            ]
+          }
+        ],
+        "not_allowed": [
+          {
+            "what": "Certifying compliance with Exchange Circular NSE/INSP/53939 dated October 3, 2022 within the Annexure 4 auditor certificate template.",
+            "alternative": "Omit the deleted paragraph regarding Exchange Circular NSE/INSP/53939 dated October 3, 2022 from the auditor's declaration as revised by the NSE corrigendum.",
+            "citations": [
+              {
+                "document": "08_NSE_2025-09-19_Corrigendum.pdf",
+                "page": 3,
+                "quote": "The para stands deleted from the declaration is \u201cI hereby confirm, Algo Provider has complied with the requirement of Exchange Circular NSE/INSP/53939 dated October 03, 2022,"
+              }
+            ]
+          }
+        ],
+        "open_questions": [],
+        "documents_relied_on": [
+          "08_NSE_2025-09-19_Corrigendum.pdf",
+          "11_NSE_2026-04-30_Trading-Software-Circular.pdf"
+        ],
+        "usage": {
+          "cost_usd": 0.0056667,
+          "input_tokens": 46540,
+          "output_tokens": 1963,
+          "latency_ms": 18988,
+          "models": [
+            {
+              "step": "decompose",
+              "model": "groq-gpt-oss-120b"
+            },
+            {
+              "step": "draft",
+              "model": "gemini-flash-lite"
+            },
+            {
+              "step": "draft",
+              "model": "gemini-flash-lite"
+            },
+            {
+              "step": "verify",
+              "model": "gemini-flash-lite"
+            }
+          ]
+        }
+      },
+      "unsupported": []
+    }
+  ]
+}

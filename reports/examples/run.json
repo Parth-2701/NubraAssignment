@@ -1,0 +1,952 @@
+{
+  "metadata": {
+    "timestamp_utc": "2026-12-17T08:17:31.744111+00:00",
+    "git_commit": "unknown",
+    "eval_path": "eval/scenarios.jsonl",
+    "dataset_hash": "1067519ee4640fe0",
+    "metric_version": "v1",
+    "scorer": "llm_judge",
+    "prompt_hash": "9eab10e3d6c95f86",
+    "judge_prompt_hash": "99751cb71f4f812a",
+    "models_hash": "1eab7a6ad18a8ed2",
+    "index_hash": "da824a13c81f2a09",
+    "as_of_date": "latest",
+    "cache_enabled": false,
+    "cache_hits": 0,
+    "cache_misses": 17,
+    "cache_saved_usd": 0.0,
+    "frozen_selection": false,
+    "judge_model": "gemini-31-flash-lite"
+  },
+  "summary": {
+    "n": 3,
+    "failed": 0,
+    "quality": 0.74,
+    "accuracy": 0.6667,
+    "hallucination_rate": 0.0,
+    "citation_recall": 0.6,
+    "cost_per_answer_usd": 0.009843,
+    "p50_latency_ms": 21444,
+    "p95_latency_ms": 27306,
+    "judge_cost_usd": 0.003115,
+    "citation_precision": 1.0,
+    "metric_version": "v1",
+    "scorer": "llm_judge",
+    "by_category": {
+      "not_allowed": {
+        "n": 1,
+        "failed": 0,
+        "quality": 0.97,
+        "accuracy": 1.0,
+        "hallucination_rate": 0.0,
+        "citation_recall": 0.8,
+        "citation_precision": 1.0
+      },
+      "plan": {
+        "n": 2,
+        "failed": 0,
+        "quality": 0.625,
+        "accuracy": 0.5,
+        "hallucination_rate": 0.0,
+        "citation_recall": 0.5,
+        "citation_precision": 1.0
+      }
+    },
+    "gate_passed": false,
+    "gate_reasons": [
+      "quality 0.7400 < 0.80"
+    ]
+  },
+  "assignment": {
+    "decompose": "groq-gpt-oss-120b",
+    "draft": "gemini-flash-lite",
+    "verify": "gemini-flash-lite"
+  },
+  "results": [
+    {
+      "id": "s01",
+      "category": "plan",
+      "ok": true,
+      "error": "",
+      "key_point_coverage": 0.5,
+      "expectation_score": 1.0,
+      "citation_recall": 0.6666666666666666,
+      "citation_precision": 1.0,
+      "amended_ok": null,
+      "claims": 22,
+      "unsupported_claims": 0,
+      "quality": 0.7,
+      "cost_usd": 0.00789545,
+      "latency_ms": 21444,
+      "dropped_by_pipeline": 0,
+      "scorer": "llm_judge",
+      "semantic_verification_status": "verified",
+      "response": {
+        "plan": [
+          {
+            "step": "The discount broker must ensure it complies with the retail algorithmic trading framework, which was implemented with effect from April 1, 2026.",
+            "why": "The Retail Algo framework was implemented with effect from April 1, 2026.",
+            "citations": [
+              {
+                "document": "12_NSE_2026-11-20_Static-IP-Undertaking.pdf",
+                "page": 1,
+                "quote": "The Retail Algo framework was implemented with effect from April 1, 2026."
+              }
+            ]
+          },
+          {
+            "step": "The discount broker must act as the principal while any algo provider or fintech/vendor acts as its agent when providing algo trading through APIs.",
+            "why": "Brokers shall be the principal while any algo provider or fintech/vendor... shall act as its agent",
+            "citations": [
+              {
+                "document": "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf",
+                "page": 2,
+                "quote": "brokers shall be the principal while any algo provider or fintech/vendor (hereinafter referred to as \u201cAlgo Provider\u201d) shall act as its agent,"
+              }
+            ]
+          },
+          {
+            "step": "The discount broker must ensure that open APIs are not permitted and access is provided only through a unique client-specific API key and a static IP whitelisted by the broker.",
+            "why": "Trading members shall be required to put in place system, processes and policies to ensure that open API are not permitted",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 46,
+                "quote": "Trading members shall be required to put in place system, processes and policies to ensure that open API are not permitted,"
+              }
+            ]
+          },
+          {
+            "step": "The discount broker must authenticate client access to the API through OAuth or SEBI-mandated two-factor authentication (2FA).",
+            "why": "Trading members shall be required to have OAuth (Open Authentication) / SEBI mandated 2FA based authentication only",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 46,
+                "quote": "Trading members shall be required to have OAuth (Open Authentication) / SEBI mandated 2FA based authentication only"
+              }
+            ]
+          },
+          {
+            "step": "The discount broker must classify retail clients who develop their own algos using programming knowledge as 'Tech-savvy Retail Investors' before granting them static IP access.",
+            "why": "The Static IP is intended only for \u2018Tech-savvy Retail Investors\u2019 who develop their own algos using programming knowledge",
+            "citations": [
+              {
+                "document": "12_NSE_2026-11-20_Static-IP-Undertaking.pdf",
+                "page": 1,
+                "quote": "The Static IP is intended only for \u2018Tech-savvy Retail Investors\u2019 who develop their own algos using programming knowledge"
+              }
+            ]
+          },
+          {
+            "step": "The discount broker must obtain an undertaking from each 'Tech-Savvy Retail Client' confirming they meet the SEBI definition and that they will have no recourse to the Exchange Investor Grievance mechanism for losses from algorithmic logic.",
+            "why": "Trading Members who are registering such \u201cTech-Savvy Retail Client\u201d shall take an undertaking from such clients",
+            "citations": [
+              {
+                "document": "12_NSE_2026-11-20_Static-IP-Undertaking.pdf",
+                "page": 2,
+                "quote": "Trading Members who are registering such \u201cTech-Savvy Retail Client\u201d shall take an undertaking from such clients that"
+              }
+            ]
+          },
+          {
+            "step": "The discount broker must ensure that retail client algos are hosted on the broker's cloud servers, with the sole exception that tech-savvy clients may host their own algos using a static IP at their end where the algo logic resides.",
+            "why": "Tech Savvy client is required to host the Algo using a static IP at their end where Algo logic resides instead of hosting the Algo on Trading Member\u2019s cloud server.",
+            "citations": [
+              {
+                "document": "12_NSE_2026-11-20_Static-IP-Undertaking.pdf",
+                "page": 1,
+                "quote": "Tech Savvy client is required to host the Algo using a static IP at their end where Algo logic resides instead of hosting the Algo on Trading Member\u2019s cloud server."
+              }
+            ]
+          },
+          {
+            "step": "The discount broker must ensure that all algorithmic orders are routed through an electronic/automated risk management system meeting minimum risk control levels, including individual order level checks and cumulative open order value checks.",
+            "why": "Trading member shall ensure that all algorithmic orders are routed through electronic / automated risk management system and meets the minimum levels of risk controls",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 48,
+                "quote": "Trading member shall ensure that all algorithmic orders are routed through electronic / automated risk management system and meets the minimum levels of risk controls"
+              }
+            ]
+          },
+          {
+            "step": "The discount broker must enforce the Threshold Order Per Second (TOPS) initially set at not exceeding 10 orders per second, applying at client level based on the calendar clock second of the broker server.",
+            "why": "The Threshold Order Per Second (TOPS) is initially set at not exceeding 10 orders per second and may be adjusted by the stock exchanges",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 42,
+                "quote": "The Threshold Order Per Second (TOPS) is initially set at not exceeding 10 orders per second and may be adjusted by the stock exchanges as needed after due notice to the market."
+              }
+            ]
+          },
+          {
+            "step": "The discount broker must ensure that if a client's order flow is below the defined Threshold Order Per Second (10 OPS per exchange), the client is not required to register the algorithm for trading from the broker's system.",
+            "why": "If the flow of algo orders from the client to the broker via API is below the defined Threshold Order Per Second (TOPS) i.e. 10 OPS per exchange, the client will not be required to register for algorithmic trading",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 42,
+                "quote": "If the flow of algo orders from the client to the broker via API is below the defined Threshold Order Per Second (TOPS) i.e. 10 OPS per exchange, the client will not be required to register for algorithmic trading from the broker's system."
+              }
+            ]
+          },
+          {
+            "step": "The discount broker must require clients whose orders exceed the Threshold Orders Per Second (10 OPS) limit to register their algorithm with each Exchange where it is intended to be used.",
+            "why": "If a client wishes to place orders at a speed exceeding the Threshold Order Per Second (OPS) i.e. 10 OPS, they must register their algorithm with each Exchange where the algorithm is intended to be used.",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 42,
+                "quote": "If a client wishes to place orders at a speed exceeding the Threshold Order Per Second (OPS) i.e. 10 OPS, they must register their algorithm with each Exchange where the algorithm is intended to be used."
+              }
+            ]
+          },
+          {
+            "step": "The discount broker must forward client algorithm registration details to the relevant exchange, communicate the issued registration ID back to the client, and ensure orders are tagged with the exchange-provided algorithm ID.",
+            "why": "To register the algorithm, the client must provide the necessary details to the broker, who will forward this information to the relevant exchange(s). The exchange(s) will register the algorithm and issue a registration ID",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 43,
+                "quote": "To register the algorithm, the client must provide the necessary details to the broker, who will forward this information to the relevant exchange(s)."
+              }
+            ]
+          },
+          {
+            "step": "The discount broker must permit registered client algos to be used by the retail investor for their family (self, spouse, dependent children, and dependent parents) but not for other investors.",
+            "why": "the same registered Algo shall be permitted to be used by such retail investors for their family (but not for other investors). \u2018Family\u2019 for this purpose would mean self, spouse, dependent children and dependent parents.",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 40,
+                "quote": "the same registered Algo shall be permitted to be used by such retail investors for their family (but not for other investors). \u2018Family\u2019 for this purpose would mean self, spouse, dependent children and dependent parents."
+              }
+            ]
+          },
+          {
+            "step": "The discount broker must maintain a sound audit trail for all API orders and trades, ensuring identification of the actual user and user-ID, and keep audit trail data available for at least 5 years.",
+            "why": "The trading member should ensure sound audit trail for all API /Algo Provider orders and trades and be able to provide identification of actual user-id for all such orders and trades. The audit trail data should be available for at least 5 years.",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 45,
+                "quote": "The trading member should ensure sound audit trail for all API /Algo Provider orders and trades and be able to provide identification of actual user-id for all such orders and trades. The audit trail data should be available for at least 5 years."
+              }
+            ]
+          },
+          {
+            "step": "The discount broker must provide the required 'Terms and Conditions' to the client for availing the API facility as per the specified format.",
+            "why": "The \u201cTerms and Conditions\u201d shall be provided to the client for availing the API /Algo Provider facility as per format attached Annexure 11.",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 46,
+                "quote": "The \u201cTerms and Conditions\u201d shall be provided to the client for availing the API /Algo Provider facility as per format attached Annexure 11."
+              }
+            ]
+          },
+          {
+            "step": "The discount broker must ensure that all API orders are routed through the member's trading system located in India and must not cross trades of their clients with each other.",
+            "why": "Trading members providing API /Algo Provider facility for routing client orders shall not be allowed to cross trades of their clients with each other. All orders must be offered to the market for matching.",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 45,
+                "quote": "Trading members providing API /Algo Provider facility for routing client orders shall not be allowed to cross trades of their clients with each other. All orders must be offered to the market for matching."
+              }
+            ]
+          },
+          {
+            "step": "Retail client algorithm developer must register their algorithm with each Exchange where it is intended to be used if they wish to place orders at a speed exceeding the Threshold Order Per Second (OPS) i.e. 10 OPS.",
+            "why": "Registration is mandatory if the client crosses the specified order per second threshold.",
+            "citations": [
+              {
+                "document": "03_NSE_2025-05-05_Implementation-Standards.pdf",
+                "page": 3,
+                "quote": "If a client wishes to place orders at a speed exceeding the Threshold Order Per Second (OPS) i.e. 10 OPS, they must register their algorithm with each Exchange"
+              }
+            ]
+          },
+          {
+            "step": "Retail client algorithm developer must inform the discount broker of any desired changes to the algorithm so the broker can notify the exchange and seek appropriate registration updation.",
+            "why": "It is the client's responsibility to inform the broker when making changes to the algorithm.",
+            "citations": [
+              {
+                "document": "03_NSE_2025-05-05_Implementation-Standards.pdf",
+                "page": 4,
+                "quote": "If a client desires to make any changes to the algorithm it is the client\u2019s responsibility to inform the broker."
+              }
+            ]
+          }
+        ],
+        "not_allowed": [
+          {
+            "what": "Permitting retail clients to use static IP access without qualifying as 'Tech-savvy Retail Investors' who develop their own algos using programming knowledge.",
+            "alternative": "Restrict static IP access exclusively to retail investors who genuinely develop their own algos using programming knowledge and have submitted the required undertaking.",
+            "citations": [
+              {
+                "document": "12_NSE_2026-11-20_Static-IP-Undertaking.pdf",
+                "page": 2,
+                "quote": "Trading Members and Algo Providers must not, under any circumstances, provide Static IP access to retail clients who do not fall under the category of \u2018Tech-savvy Retail Investors\u2019"
+              }
+            ]
+          },
+          {
+            "what": "Allowing open API access for retail client algorithmic trading.",
+            "alternative": "Provide access exclusively through a unique client-specific API key and a static IP whitelisted by the broker using OAuth or SEBI-mandated 2FA.",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 46,
+                "quote": "Trading members shall be required to put in place system, processes and policies to ensure that open API are not permitted,"
+              }
+            ]
+          },
+          {
+            "what": "Crossing trades of clients with each other when providing API / Algo Provider facilities for routing client orders.",
+            "alternative": "Ensure all orders are offered to the market for matching.",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 45,
+                "quote": "Trading members providing API /Algo Provider facility for routing client orders shall not be allowed to cross trades of their clients with each other. All orders must be offered to the market for matching."
+              }
+            ]
+          },
+          {
+            "what": "Failing to retain audit trail data for API orders and trades for at least 5 years.",
+            "alternative": "Maintain sound audit trail data for all API orders and trades available for at least 5 years.",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 45,
+                "quote": "The trading member should ensure sound audit trail for all API /Algo Provider orders and trades and be able to provide identification of actual user-id for all such orders and trades. The audit trail data should be available for at least 5 years."
+              }
+            ]
+          }
+        ],
+        "open_questions": [],
+        "documents_relied_on": [
+          "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf",
+          "03_NSE_2025-05-05_Implementation-Standards.pdf",
+          "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+          "12_NSE_2026-11-20_Static-IP-Undertaking.pdf"
+        ],
+        "usage": {
+          "cost_usd": 0.00789545,
+          "input_tokens": 53990,
+          "output_tokens": 5803,
+          "latency_ms": 21444,
+          "models": [
+            {
+              "step": "decompose",
+              "model": "groq-gpt-oss-120b"
+            },
+            {
+              "step": "draft",
+              "model": "gemini-flash-lite"
+            },
+            {
+              "step": "draft",
+              "model": "gemini-flash-lite"
+            },
+            {
+              "step": "verify",
+              "model": "gemini-flash-lite"
+            }
+          ]
+        }
+      },
+      "unsupported": []
+    },
+    {
+      "id": "s02",
+      "category": "plan",
+      "ok": true,
+      "error": "",
+      "key_point_coverage": 0.5,
+      "expectation_score": 0.5,
+      "citation_recall": 0.3333333333333333,
+      "citation_precision": 1.0,
+      "amended_ok": null,
+      "claims": 7,
+      "unsupported_claims": 0,
+      "quality": 0.55,
+      "cost_usd": 0.00590565,
+      "latency_ms": 20699,
+      "dropped_by_pipeline": 15,
+      "scorer": "llm_judge",
+      "semantic_verification_status": "verified",
+      "response": {
+        "plan": [
+          {
+            "step": "Research Analyst must obtain a certificate of registration from SEBI to act as a research analyst before providing research services.",
+            "why": "The research analyst must be properly registered under the RA Regulations before engaging in research activities.",
+            "citations": [
+              {
+                "document": "15_SEBI_2026-02-06_RA-Master-Circular.pdf",
+                "page": 87,
+                "quote": "No person shall act as a research analyst or research entity or hold itself out as a research analyst unless he has obtained a certificate of registration from SEBI"
+              }
+            ]
+          },
+          {
+            "step": "Research Analyst wishing to deploy a black-box options strategy must register as an Algo Provider before being able to provide a Black Box Algo.",
+            "why": "Any RA wishing to deploy any Black Box Algo shall be required to become an Algo Provider before being able to provide a Black Box Algo.",
+            "citations": [
+              {
+                "document": "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf",
+                "page": 2,
+                "quote": "Thus, any RA wishing to deploy any Black Box Algo shall be required to become an Algo Provider before being able to provide a Black Box Algo."
+              }
+            ]
+          },
+          {
+            "step": "Research Analyst acting as an Algo Provider must maintain a detailed research report for each black-box algo and confirm to the exchanges that such report has been maintained.",
+            "why": "For Black Box Algos, the algo provider must maintain a detailed research report for each such algo and confirm maintenance to the exchanges.",
+            "citations": [
+              {
+                "document": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf",
+                "page": 15,
+                "quote": "Register as a Research Analyst and maintain a detailed research report for each such algo and confirm to the exchanges that such report has been maintained."
+              }
+            ]
+          },
+          {
+            "step": "Research Analyst acting as an Algo Provider must register the black-box algo as a fresh algo and maintain a detailed research report in case of any change in the logic governing the algo.",
+            "why": "In case of any change in the logic governing the algo, the algo provider must register such algo as a fresh algo and maintain a detailed research report.",
+            "citations": [
+              {
+                "document": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf",
+                "page": 15,
+                "quote": "In case of any change in the logic governing the algo, register such algo as a fresh algo and maintain a detailed research report."
+              }
+            ]
+          },
+          {
+            "step": "Research Analyst acting as an Algo Provider must host the black-box strategy on the trading member's server and ensure order messages originate from the broker's server, rather than hosting it on external cloud servers or providing static IPs to retail clients.",
+            "why": "All strategies must be run on the broker's servers, and order messages must originate from the broker's server to ensure broker control over risk management and data confidentiality.",
+            "citations": [
+              {
+                "document": "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf",
+                "page": 2,
+                "quote": "all the strategies shall be run on the brokers servers. The order messages shall be originated from brokers server."
+              }
+            ]
+          }
+        ],
+        "not_allowed": [
+          {
+            "what": "Hosting a single third-party black-box strategy across multiple brokers where one provider hosts multiple third-party RAs' black boxes, or hosting a black-box algo anywhere other than on the trading member's server.",
+            "alternative": "The Algo Provider must host the black-box strategy on the trading member's server where the order messages originate from the broker's server, and one provider cannot host multiple third-party RAs' black boxes.",
+            "citations": [
+              {
+                "document": "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf",
+                "page": 2,
+                "quote": "Hence, the Algo Provider hosting black box algos of multiple third -party RAs is not possible."
+              }
+            ]
+          },
+          {
+            "what": "Providing static IP addresses to retail subscribers for running black-box algorithms under the guise of them being 'tech-savvy' retail clients when the strategy is hosted externally.",
+            "alternative": "Static IP is only for tech-savvy retail investors who develop their own algos and host the algo using a static IP at their end where algo logic resides.",
+            "citations": [
+              {
+                "document": "12_NSE_2026-11-20_Static-IP-Undertaking.pdf",
+                "page": 1,
+                "quote": "some Algo Providers are providing Static IPs to retail clients, under the guise of them being \u2018Tech-savvy\u2019 retail clients, which is in violation"
+              }
+            ]
+          }
+        ],
+        "open_questions": [],
+        "documents_relied_on": [
+          "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf",
+          "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf",
+          "12_NSE_2026-11-20_Static-IP-Undertaking.pdf",
+          "15_SEBI_2026-02-06_RA-Master-Circular.pdf"
+        ],
+        "usage": {
+          "cost_usd": 0.00590565,
+          "input_tokens": 35952,
+          "output_tokens": 5134,
+          "latency_ms": 20699,
+          "models": [
+            {
+              "step": "decompose",
+              "model": "groq-gpt-oss-120b"
+            },
+            {
+              "step": "draft",
+              "model": "gemini-flash-lite"
+            },
+            {
+              "step": "draft",
+              "model": "gemini-flash-lite"
+            },
+            {
+              "step": "verify",
+              "model": "gemini-flash-lite"
+            }
+          ]
+        }
+      },
+      "unsupported": []
+    },
+    {
+      "id": "s03",
+      "category": "not_allowed",
+      "ok": true,
+      "error": "",
+      "key_point_coverage": 1.0,
+      "expectation_score": 1.0,
+      "citation_recall": 0.8,
+      "citation_precision": 1.0,
+      "amended_ok": null,
+      "claims": 33,
+      "unsupported_claims": 0,
+      "quality": 0.97,
+      "cost_usd": 0.0157293,
+      "latency_ms": 27306,
+      "dropped_by_pipeline": 20,
+      "scorer": "llm_judge",
+      "semantic_verification_status": "verified",
+      "response": {
+        "plan": [
+          {
+            "step": "Fintech startup must apply for and obtain empanelment as an Algo Provider with the Stock Exchange.",
+            "why": "Any Algo Provider, providing the facility to place algo orders with Brokers through API, shall require to be empanelled with Exchanges in a manner as stipulated by Exchanges.",
+            "citations": [
+              {
+                "document": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf",
+                "page": 1,
+                "quote": "any Algo Provider, providing the facility to place algo orders with Brokers through API, shall require to be empanelled with Exchanges"
+              }
+            ]
+          },
+          {
+            "step": "Broker must perform necessary due diligence on the empanelled Fintech startup before onboarding it on its platform.",
+            "why": "Before onboarding an empanelled algo provider/vendor on its platform, the broker shall also do the necessary due diligence",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 47,
+                "quote": "Before onboarding an empanelled algo provider/vendor on its platform, the broker shall also do the necessary due diligence"
+              }
+            ]
+          },
+          {
+            "step": "Fintech startup and Broker must ensure that every app user has a unique client-specific API key and that master API keys shared across multiple clients are not used.",
+            "why": "allow access only through a unique vendor client specific API key and static IP whitelisted by the broker to ensure identification and traceability of the algo provider and the end user (i.e. investor)",
+            "citations": [
+              {
+                "document": "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf",
+                "page": 3,
+                "quote": "allow access only through a unique vendor client specific API key and static IP whitelisted by the broker to ensure identification and traceability of the algo provider and the end user (i.e. investor);"
+              }
+            ]
+          },
+          {
+            "step": "Broker must authenticate access to the API through OAuth or SEBI-mandated two-factor authentication (2FA).",
+            "why": "Trading members shall be required to have OAuth (Open Authentication) / SEBI mandated 2FA based authentication only",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 46,
+                "quote": "Trading members shall be required to have OAuth (Open Authentication) / SEBI mandated 2FA based authentication only"
+              }
+            ]
+          },
+          {
+            "step": "Broker and Fintech startup must ensure that static IP requirements apply only to tech-savvy retail investors who develop their own algos using programming knowledge, and must not provide static IP access to other retail clients.",
+            "why": "Trading Members and Algo Providers must not, under any circumstances, provide Static IP access to retail clients who do not fall under the category of \u2018Tech-savvy Retail Investors\u2019 for Algorithmic Trading.",
+            "citations": [
+              {
+                "document": "12_NSE_2026-11-20_Static-IP-Undertaking.pdf",
+                "page": 2,
+                "quote": "Trading Members and Algo Providers must not, under any circumstances, provide Static IP access to retail clients who do not fall under the category of \u2018Tech-savvy Retail Investors\u2019 for Algorithmic Trading."
+              }
+            ]
+          },
+          {
+            "step": "Broker must obtain exchange registration for each algo strategy before permitting algo trading.",
+            "why": "The facility of algo trading shall be provided by the broker only after obtaining requisite permission of the stock exchange for each algo",
+            "citations": [
+              {
+                "document": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf",
+                "page": 12,
+                "quote": "The facility of algo trading shall be provided by the broker only after obtaining requisite permission of the stock exchange for each algo"
+              }
+            ]
+          },
+          {
+            "step": "Broker and Fintech startup must route all algo orders through automated risk management systems enforcing individual order limits, position limits, trading limits, and exposure limits.",
+            "why": "Trading member shall ensure that all algorithmic orders are routed through electronic / automated risk management system and meets the minimum levels of risk controls",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 48,
+                "quote": "Trading member shall ensure that all algorithmic orders are routed through electronic / automated risk management system and meets the minimum levels of risk controls"
+              }
+            ]
+          },
+          {
+            "step": "Broker and Fintech startup must tag all algorithmic orders originating through APIs with the unique identifier provided by the Stock Exchange.",
+            "why": "All algo orders originating/flowing through Application Programming Interface (API) extended by brokers to algo providers, shall be tagged with a unique identifier provided by Stock Exchange.",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 40,
+                "quote": "All algo orders originating/flowing through Application Programming Interface (API) extended by brokers to algo providers, shall be tagged with a unique identifier provided by Stock Exchange."
+              }
+            ]
+          },
+          {
+            "step": "Fintech startup must ensure that its proprietor or directors or partners possess at least 2 years of securities market experience.",
+            "why": "Criteria for empanelment requires 2 years of securities market experience for proprietor, any one director, or any one partner.",
+            "citations": [
+              {
+                "document": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf",
+                "page": 5,
+                "quote": "2 years of Securities Market experience for the Proprietor/Directors (Any 1)/Partners (Any 1)"
+              }
+            ]
+          },
+          {
+            "step": "Fintech startup must apply for empanelment by submitting an empanelment application along with complete financial details and a CA or CS certified net worth certificate.",
+            "why": "Submission of empanelment application and CA/CS certified net worth certificate is required for vendor and Algo Provider empanelment.",
+            "citations": [
+              {
+                "document": "08_NSE_2025-09-19_Corrigendum.pdf",
+                "page": 3,
+                "quote": "Financial Details of applicant/proprietor (CA/CS certified net worth certificate to be enclosed)"
+              }
+            ]
+          },
+          {
+            "step": "Fintech startup must provide complete details of promoters, their background, number of years in the fintech business, fintech business turnover for the last five years, and complete details of ISO certification.",
+            "why": "Empanelment application details must include promoter background, fintech business years, turnover for last five years, and ISO certification details.",
+            "citations": [
+              {
+                "document": "08_NSE_2025-09-19_Corrigendum.pdf",
+                "page": 3,
+                "quote": "Details of promoters and their background: To be enclosed No. of years in the Fintech Business:"
+              }
+            ]
+          },
+          {
+            "step": "Fintech startup must obtain ISO 27001:2022 certification within 3 months from the date of provisional empanelment with the exchange.",
+            "why": "ISO certification is required under SEBI IT circular, granting a provisional empanelment subject to completion within 3 months.",
+            "citations": [
+              {
+                "document": "08_NSE_2025-09-19_Corrigendum.pdf",
+                "page": 3,
+                "quote": "Criteria related to ISO certification (New) - 27001:2022 (SEBI circular SEBI/HO/ ITD- 1/ITD_CSC_EXT/P/CIR/2024/113 dated 20 August 2024). However, the empanelment will be a provisional empanelment subject to completion of the ISO certification within 3 months"
+              }
+            ]
+          },
+          {
+            "step": "Fintech startup must submit a self-declaration on its letterhead regarding any cyber or adverse technical incidents for the previous 3 years.",
+            "why": "Empanelment criteria requires a self-declaration of cyber or adverse technical incidents for the previous 3 years signed on letterhead.",
+            "citations": [
+              {
+                "document": "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf",
+                "page": 2,
+                "quote": "This declaration is not required from any auditor and shall be provided by the Algo Provider s on their letterhead."
+              }
+            ]
+          },
+          {
+            "step": "Fintech startup must submit half-yearly VAPT reports covering assessment of the application, APIs, and infrastructure along with a closure report (ATR) from a CERT-In empanelled auditor.",
+            "why": "Criteria for empanelment mandates half-yearly VAPT reports and closure reports from a CERT-In empanelled auditor under SEBI IT circular.",
+            "citations": [
+              {
+                "document": "08_NSE_2025-09-19_Corrigendum.pdf",
+                "page": 3,
+                "quote": "half yearly) VAPT reports covering assessment of the Application, APIs, Infrastructure along with Closure report (ATR) from CERT-In empanelled auditor"
+              }
+            ]
+          },
+          {
+            "step": "Fintech startup must register separately for various algorithmic trading software to be provided by it as a separate process.",
+            "why": "Registration for various algorithmic trading software provided by the vendor is a separate process requiring separate application.",
+            "citations": [
+              {
+                "document": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf",
+                "page": 5,
+                "quote": "Registration for various algorithmic trading software to be provided by vendor is a separate process. Accordingly, Algo Providers are required to apply separately for registration of the same."
+              }
+            ]
+          },
+          {
+            "step": "Fintech startup must act as an agent of the broker while using the API provided by the broker.",
+            "why": "For the provision of algo trading through Client Direct API, brokers act as principal while the fintech vendor or algo provider acts as its agent.",
+            "citations": [
+              {
+                "document": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf",
+                "page": 4,
+                "quote": "brokers shall be the principal while algo provider shall act as its agent, while using the API provided by the broker."
+              }
+            ]
+          },
+          {
+            "step": "Fintech startup must ensure that its product design is compatible with NSEIL's trading system, using only specified messages and structures, and must not interface directly with the trading system or NEAT but solely through Trading Member APIs.",
+            "why": "Algo Providers do not develop products by directly interfacing with NEAT or exchange software and must operate solely through APIs made available by Trading Members.",
+            "citations": [
+              {
+                "document": "08_NSE_2025-09-19_Corrigendum.pdf",
+                "page": 2,
+                "quote": "It is further clarified that Algo Providers do not develop products by directly interfacing with NEAT or any Exchange-provided software. Such products operate solely through the APIs made available by Trading Members,"
+              }
+            ]
+          },
+          {
+            "step": "Fintech startup must regularly seek guidance from the Trading Member to align its product with the specifications of NEAT or other exchange software and upgrades.",
+            "why": "Algo Provider shall regularly seek guidance from the Trading Member to align its product with specifications of exchange software and upgrades stipulated from time to time.",
+            "citations": [
+              {
+                "document": "08_NSE_2025-09-19_Corrigendum.pdf",
+                "page": 2,
+                "quote": "Accordingly, the Algo Provider shall regularly seek guidance from the Trading Member to align its product with the specifications of NEAT or other Exchange software."
+              }
+            ]
+          },
+          {
+            "step": "Fintech startup must maintain internal system logs, audit trails, and internally generated unique numbering for all client orders and trades.",
+            "why": "API and Algo Provider servers must maintain activity logs, audit trails, and internally generated unique numbering for all client orders and trades.",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 46,
+                "quote": "The API /Algo Provider Server should have internally generated unique numbering for all such client order/trades."
+              }
+            ]
+          },
+          {
+            "step": "Fintech startup must ensure that its system features password protection with automatic expiry and re-initialisation of access, and supports OAuth or SEBI-mandated two-factor authentication.",
+            "why": "API and Algo Provider systems must have security features including password protection, automatic expiry, re-initialisation, and authentication mechanisms.",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 46,
+                "quote": "The API /Algo Provider system shall have sufficient security features including password protection for the user ID, automatic expiry of passwords at the end of a reasonable duration, and re-initialisation of access on entering fresh passwords."
+              }
+            ]
+          },
+          {
+            "step": "Fintech startup must submit to periodic system audits of its API and Algo Provider systems and software carried out by the broker, with certificates submitted to the exchange.",
+            "why": "Systems audit of API and Algo Provider systems and software must be periodically carried out by the broker and certificates submitted to the exchange.",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 46,
+                "quote": "A systems audit of the API /Algo Provider systems and software shall be periodically carried out by the broker as may be specified by the exchange and certificate in this regard shall be submitted to the exchange."
+              }
+            ]
+          },
+          {
+            "step": "Fintech startup must apply for fresh registration of an algorithm in case of any change in logic governing the algorithms, or re-register upon changes in OMS/RMS, versions, exchange mandates, new SEBI circulars, login policies, URLs, or APIs.",
+            "why": "Re-registration or fresh registration is required for any change in logic governing algorithms or other operational parameters.",
+            "citations": [
+              {
+                "document": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf",
+                "page": 11,
+                "quote": "9. Circumstances in which re-registration shall be required by the Trading Members for Algo\u2019s by Algo Provider: 9.1. In case of any change in logic governing the algos"
+              }
+            ]
+          },
+          {
+            "step": "Fintech startup must register as a Research Analyst with SEBI if it offers a Black Box Algo, and one provider cannot host multiple third-party RAs' black boxes.",
+            "why": "In all cases where there is a Black Box Algo, the algo provider needs to be registered as RA with SEBI, and one provider cannot host multiple third-party RAs' black boxes.",
+            "citations": [
+              {
+                "document": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf",
+                "page": 3,
+                "quote": "2.7. In all cases where there is a Black Box Algo, the ALGO provider needs to be registered as RA with SEBI."
+              }
+            ]
+          },
+          {
+            "step": "App users must provide a static IP address to the stockbroker only if they fall under the category of tech-savvy retail investors who develop their own algos using programming knowledge.",
+            "why": "The evidence states that static IP is intended only for tech-savvy retail investors who develop their own algos and prohibits providing static IP to other retail clients.",
+            "citations": [
+              {
+                "document": "12_NSE_2026-11-20_Static-IP-Undertaking.pdf",
+                "page": 1,
+                "quote": "The Static IP is intended only for \u2018Tech-savvy Retail Investors\u2019 who develop their own algos using programming knowledge"
+              },
+              {
+                "document": "12_NSE_2026-11-20_Static-IP-Undertaking.pdf",
+                "page": 2,
+                "quote": "Trading Members and Algo Providers must not, under any circumstances, provide Static IP access to retail clients who do not fall under the category of \u2018Tech-savvy Retail Investors\u2019"
+              }
+            ]
+          },
+          {
+            "step": "App users must ensure that their password and/or representative credentials are not revealed to any third party and must use required authentication technologies and strict security measures.",
+            "why": "Client terms require app users to ensure their passwords are not revealed to third parties for routing orders through the API facility.",
+            "citations": [
+              {
+                "document": "07_NSE_2025-07-22_Annexure-9_Client-Terms.docx",
+                "page": 1,
+                "quote": "undertakes to ensure that the password of the client and/or his representative are not revealed to any third party."
+              }
+            ]
+          },
+          {
+            "step": "App users must provide information, details, documents, and records relating to algorithmic trading or incidental thereto within the prescribed time to the trading member.",
+            "why": "Client terms mandate that the client provide such information to the trading member when required.",
+            "citations": [
+              {
+                "document": "07_NSE_2025-07-22_Annexure-9_Client-Terms.docx",
+                "page": 1,
+                "quote": "The client shall be required to provide information/details/documents/records (physical or electronic) relating to Algorithmic Trading or incidental thereof within the prescribed time to Trading Member."
+              }
+            ]
+          },
+          {
+            "step": "App users using real-time or near-real-time data provisioned via APIs must use the data strictly for their own trading purposes and must not redistribute the data.",
+            "why": "Consolidated circular rules restrict clients to using data strictly for trading purposes without redistribution.",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 19,
+                "quote": "Clients being provided real-time or near-real-time data as permitted will use the same strictly for their trading purposes and shall not be permitted to or redistribute the data"
+              }
+            ]
+          }
+        ],
+        "not_allowed": [
+          {
+            "what": "Placing algo orders as an unregistered fintech startup not empanelled with any exchange.",
+            "alternative": "The fintech startup must obtain empanelment as an Algo Provider with the Stock Exchange prior to providing any algorithmic trading facility through brokers.",
+            "citations": [
+              {
+                "document": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf",
+                "page": 1,
+                "quote": "any Algo Provider, providing the facility to place algo orders with Brokers through API, shall require to be empanelled with Exchanges"
+              }
+            ]
+          },
+          {
+            "what": "Using a single master API key shared across every app user.",
+            "alternative": "Access must be provided strictly through a unique client-specific API key and authentication mechanism for each user.",
+            "citations": [
+              {
+                "document": "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+                "page": 46,
+                "quote": "a unique client specific API key and static IP whitelisted by the broker to ensure identification and traceability the end user i.e. investor."
+              }
+            ]
+          },
+          {
+            "what": "Operating as an unregistered fintech startup and placing algo orders without exchange empanelment.",
+            "alternative": "Fintech startup must apply for and obtain empanelment as an Algo Provider with the Stock Exchange meeting net worth and experience requirements before providing any algo services.",
+            "citations": [
+              {
+                "document": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf",
+                "page": 1,
+                "quote": "any Algo Provider, providing the facility to place algo orders with Brokers through API, shall require to be empanelled with Exchanges in a manner as stipulated by Exchanges"
+              }
+            ]
+          },
+          {
+            "what": "Sharing a single master API key across every app user.",
+            "alternative": "Broker and Fintech startup must ensure that access is provided only through a unique client-specific API key and static IP whitelisted by the broker for retail users, or unique vendor API key for algo providers.",
+            "citations": [
+              {
+                "document": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf",
+                "page": 12,
+                "quote": "allow access only through a unique vendor client specific API key and static IP whitelisted by the broker to ensure identification and traceability of the algo provider and the end user"
+              },
+              {
+                "document": "03_NSE_2025-05-05_Implementation-Standards.pdf",
+                "page": 2,
+                "quote": "Multiple API keys can be given to the same client"
+              }
+            ]
+          },
+          {
+            "what": "Providing static IP access to retail clients who are not tech-savvy retail investors developing their own algos using programming knowledge.",
+            "alternative": "Trading Members and Algo Providers must restrict Static IP access strictly to Tech-savvy Retail Investors who develop their own algos using programming knowledge and provide the required undertaking.",
+            "citations": [
+              {
+                "document": "12_NSE_2026-11-20_Static-IP-Undertaking.pdf",
+                "page": 2,
+                "quote": "Trading Members and Algo Providers must not, under any circumstances, provide Static IP access to retail clients who do not fall under the category of \u2018Tech-savvy Retail Investors\u2019 for Algorithmic Trading."
+              },
+              {
+                "document": "12_NSE_2026-11-20_Static-IP-Undertaking.pdf",
+                "page": 1,
+                "quote": "The Static IP is intended only for \u2018Tech-savvy Retail Investors\u2019 who develop their own algos using programming knowledge"
+              }
+            ]
+          },
+          {
+            "what": "Modifying registered black box algorithms or making changes to approved algorithms without prior exchange approval or fresh registration.",
+            "alternative": "No modification shall be allowed for registered black box algos; the Algo Provider shall be required to apply for fresh registration in case of any change in logic governing the algos.",
+            "citations": [
+              {
+                "document": "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf",
+                "page": 11,
+                "quote": "Note: No modification shall be allowed for registered Blackbox algos. Algo Provider shall be required to apply for fresh registration in case of any change in logic governing the algo\u2019s"
+              },
+              {
+                "document": "07_NSE_2025-07-22_Annexure-9_Client-Terms.docx",
+                "page": 1,
+                "quote": "The client shall ensure that new algorithms and changes to existing approved algorithms are not used through the API/ALGO PROVIDER facility without prior approval of concerned stock exchanges."
+              }
+            ]
+          }
+        ],
+        "open_questions": [],
+        "documents_relied_on": [
+          "01_SEBI_2025-02-04_Retail-Algo-Framework.pdf",
+          "03_NSE_2025-05-05_Implementation-Standards.pdf",
+          "05_NSE_2025-07-22_Annexure-I_Operational-Modalities.pdf",
+          "07_NSE_2025-07-22_Annexure-9_Client-Terms.docx",
+          "08_NSE_2025-09-19_Corrigendum.pdf",
+          "09_NSE_2025-11-03_Retail-Algo-FAQ.pdf",
+          "11_NSE_2026-04-30_Trading-Software-Circular.pdf",
+          "12_NSE_2026-11-20_Static-IP-Undertaking.pdf"
+        ],
+        "usage": {
+          "cost_usd": 0.0157293,
+          "input_tokens": 110816,
+          "output_tokens": 11241,
+          "latency_ms": 27306,
+          "models": [
+            {
+              "step": "decompose",
+              "model": "groq-gpt-oss-120b"
+            },
+            {
+              "step": "draft",
+              "model": "gemini-flash-lite"
+            },
+            {
+              "step": "draft",
+              "model": "gemini-flash-lite"
+            },
+            {
+              "step": "draft",
+              "model": "gemini-flash-lite"
+            },
+            {
+              "step": "draft",
+              "model": "gemini-flash-lite"
+            },
+            {
+              "step": "verify",
+              "model": "gemini-flash-lite"
+            }
+          ]
+        }
+      },
+      "unsupported": []
+    }
+  ]
+}

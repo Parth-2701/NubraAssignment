@@ -1,0 +1,11 @@
+[HANG TEST] primary model accepts connections and never replies
+hang server connections received: 1
+wall time: 43.1s (request deadline 180s)
+status: 200
+plan non-empty: yes (28), not_allowed non-empty: yes (6), open_questions non-empty: no (0)
+models per step: {"decompose": "groq-gpt-oss-120b", "draft": "gemini-flash-lite", "verify": "gemini-flash-lite"}
+check status 200: yes
+check answer non-empty: yes
+check backup answered every step: yes
+check wall time below deadline: yes
+HANG TEST: PASS
